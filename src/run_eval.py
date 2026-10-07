@@ -110,6 +110,17 @@ def _lm_eval_commit():
         return None
 
 
+def _model_commit(args, model):
+    sha = getattr(model.config, "_commit_hash", None)
+    if sha or Path(args.model).exists():
+        return sha
+    try:
+        from huggingface_hub import snapshot_download
+        return Path(snapshot_download(args.model, local_files_only=True)).name
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def collect_metadata(args, model, run_dir):
     gpu_name = torch.cuda.get_device_name(0)
     pkgs = ["torch", "transformers", "accelerate", "bitsandbytes", "lm_eval", "datasets",
@@ -130,7 +141,7 @@ def collect_metadata(args, model, run_dir):
         "repo_commit": _cmd(["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"]),
         "repo_dirty": bool(_cmd(["git", "-C", str(REPO_ROOT), "status", "--porcelain"])),
         "model": args.model,
-        "model_commit": getattr(model.config, "_commit_hash", None),
+        "model_commit": _model_commit(args, model),
         "method": args.method,
         "batch_size": args.batch_size,
         "dtype": args.dtype,

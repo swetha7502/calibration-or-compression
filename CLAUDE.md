@@ -19,7 +19,11 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   Default dtype is fp16 here; do not run bf16 on this box.
 - Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).
   `/home` is NFS; `/tmp` is wiped at boot. `/var/tmp` persists.
-- Eval env: `uv` (`~/.local/bin/uv`), project venv `.venv`. Run with `uv run --frozen ...`.
+- Eval env: `uv` (`~/.local/bin/uv`). The venv lives on LOCAL disk, not in the repo (NFS makes lm-eval's
+  task-YAML scan hang for minutes). Always export before any uv/python command:
+      export UV_PROJECT_ENVIRONMENT=/var/tmp/smv5809/qnf/venv UV_CACHE_DIR=/var/tmp/smv5809/qnf/uv_cache \
+             HF_HOME=/var/tmp/smv5809/qnf/hf_home
+  then `uv run --frozen ...`.
   Quantization tools (gptqmodel, llmcompressor) get their own separate env later — don't add them here.
 
 ## Commands
