@@ -2,8 +2,8 @@
 # Pilot (dev-only, Quadro RTX 6000): Qwen2.5-1.5B-Instruct, arc_easy, fp16, sdpa.
 #   3 runs at batch 1 -> check bit-identical; 1 run at batch 16 -> compare to batch 1 run1.
 #
-# Launch:   cd ~/projects/quant-noise-floor && nohup scripts/pilot_arc_easy.sh > /dev/null 2>&1 &
-# Runtime:  ~15 min total (each batch-1 run ~4 min incl. startup; batch 16 ~1-2 min).
+# Launch:   tmux new -d -s pilot 'cd ~/projects/quant-noise-floor && scripts/pilot_arc_easy.sh'
+# Runtime:  ~11 min total (each batch-1 run ~3.5 min incl. startup; batch 16 ~1 min).
 # Resume:   re-run the same command; finished configs are skipped.
 # Smoke:    LIMIT=5 scripts/pilot_arc_easy.sh   (writes *_limit5 dirs, ~1.5 min)
 # Output:   logs/pilot_arc_easy_<timestamp>.log; check reports in results/_checks/pilot_arc_easy/

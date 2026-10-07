@@ -22,6 +22,7 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   logs to `logs/{script_name}_{timestamp}.log`; skips configs whose results already exist
   (resume after a crash); copies results to `results_backup/` when done.
 - Top of each script: a comment with the exact launch command and the expected runtime.
+  The user launches long jobs in tmux, so the launch command is a `tmux new -d -s ...` line (not nohup).
 - After writing a script, tell the user only: what it runs, how long it should take,
   and which file to send back when it's done.
 
