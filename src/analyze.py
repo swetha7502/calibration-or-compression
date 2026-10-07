@@ -1,0 +1,122 @@
+"""Accuracy, calibration and run-vs-run disagreement with paired item-bootstrap CIs (no GPU).
+
+    python src/analyze.py RUN_DIR [RUN_DIR ...] [--task arc_easy] [--pairs all|ref] [--out DIR]
+
+Reads logliks_{task}.jsonl from each run dir (written by run_eval.py). Pairs: `all` = every (i, j), i < j,
+with run i as the reference; `ref` = first run vs each other run. Metric definitions: see src/metrics.py.
+Prints tables per scoring mode: raw = primary (accuracy, calibration, flips, KL, paired deltas);
+norm = length-normalized, accuracy + flips only. Items with a non-finite loglik in any run are dropped from
+all runs; the count is in every header. With --out also writes analysis.json (all estimates + CIs, incl.
+deltas not shown in the tables) and the printed tables to analysis.txt.
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+from itertools import combinations
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import metrics as M  # noqa: E402
+
+FMT = {"acc": ".4f", "brier": ".4f", "nll": ".4f", "ece_em": ".4f", "ece_l2db_sqrt": ".4f", "ece_ew": ".4f",
+       "ace": ".4f", "kl": ".2e"}
+HEAD = {"ece_em": "ECE(L1,eq-mass)", "ece_l2db_sqrt": "debiasedL2-CE(sqrt)", "ece_ew": "ECE(L1,eq-width)",
+        "ace": "ACE", "acc": "acc", "brier": "Brier", "nll": "NLL", "kl": "KL(a||b)"}
+FLIP_COLS = ("n10", "n01", "flips", "allflips", "kl")
+DELTA_COLS = ("d_acc", "d_ece_em", "d_ece_l2db_sqrt", "d_brier", "d_nll")  # d_ece_em is primary
+
+
+def labels(run_dirs):
+    """Shortest distinguishing labels: drop the common leading path parts."""
+    parts = [Path(os.path.abspath(d)).parts for d in run_dirs]
+    i = 0
+    while len(parts) > 1 and all(len(p) > i + 1 and p[i] == parts[0][i] for p in parts):
+        i += 1
+    if len(parts) == 1:
+        i = max(len(parts[0]) - 2, 0)
+    return ["/".join(p[i:]) for p in parts]
+
+
+def cell(k, v):
+    if k in M.PAIR_COUNTS:
+        return f"{v['est']:.0f} [{v['lo']:.0f},{v['hi']:.0f}]"
+    fmt = "+.4f" if k.startswith("d_") else FMT[k]
+    return f"{v['est']:{fmt}} [{v['lo']:{fmt}},{v['hi']:{fmt}}]"
+
+
+def head(k):
+    return "d_" + HEAD[k[2:]] if k.startswith("d_") else HEAD.get(k, k)
+
+
+def table(header, rows):
+    w = [max(len(str(r[c])) for r in [header, *rows]) for c in range(len(header))]
+    line = lambda r: "  ".join(str(x).ljust(w[c]) if c == 0 else str(x).rjust(w[c]) for c, x in enumerate(r))  # noqa: E731
+    return "\n".join([line(header), line(["-" * x for x in w]), *map(line, rows)])
+
+
+def render(res, names, pairs, dropped):
+    rcols = M.MODE_RUN_METRICS[res["mode"]]
+    out = [f"== mode={res['mode']}  items={res['n_items']} used, {len(dropped)} dropped (non-finite loglik in some run)"
+           f"  B={res['B']}  {int(res['ci'] * 100)}% percentile CIs"
+           + (f"  bins={res['n_bins']}  ace_classes={res['ace_classes']}" if res["mode"] == "raw" else
+              "  [acc + flips only: length-normalized softmax is near-uniform]")]
+    out.append(table(["run", *map(head, rcols)], [[nm] + [cell(m, r[m]) for m in rcols]
+                                                   for nm, r in zip(names, res["runs"])]))
+    if pairs:
+        pname = [f"{names[i]} -> {names[j]}" for i, j in pairs]
+        fcols = [c for c in FLIP_COLS if c in res["pairs"][0]]
+        dcols = [c for c in DELTA_COLS if c in res["pairs"][0]]
+        out += ["", "flips (a -> b; n10 = drops a-correct/b-wrong, n01 = leapfrogs a-wrong/b-correct, "
+                    "allflips = prediction changed):",
+                table(["pair", *map(head, fcols)], [[nm] + [cell(c, p[c]) for c in fcols]
+                                                     for nm, p in zip(pname, res["pairs"])]),
+                "", "paired deltas d_x = x(b) - x(a), joint item bootstrap:",
+                table(["pair", *map(head, dcols)], [[nm] + [cell(c, p[c]) for c in dcols]
+                                                     for nm, p in zip(pname, res["pairs"])])]
+    return "\n".join(out)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("run_dirs", nargs="+", type=Path)
+    p.add_argument("--task", default="arc_easy")
+    p.add_argument("--pairs", choices=("all", "ref"), default="all")
+    p.add_argument("--modes", default="raw,norm")
+    p.add_argument("--B", type=int, default=10_000)
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--n_bins", type=int, default=15)
+    p.add_argument("--out", type=Path, default=None)
+    args = p.parse_args()
+
+    names = labels(args.run_dirs)
+    runs, dropped = M.align([M.load_run(d, args.task) for d in args.run_dirs])
+    if dropped:
+        print(f"WARNING: dropped {len(dropped)} items with non-finite logliks in some run (from all runs): "
+              f"doc_ids {dropped[:20]}{' ...' if len(dropped) > 20 else ''}", file=sys.stderr)
+    n = len(runs)
+    pairs = list(combinations(range(n), 2)) if args.pairs == "all" else [(0, j) for j in range(1, n)]
+
+    t0 = time.perf_counter()
+    results, text = [], []
+    for mode in args.modes.split(","):
+        res = M.analyze(runs, pairs, mode, B=args.B, seed=args.seed, n_bins=args.n_bins)
+        results.append(res)
+        text.append(render(res, names, pairs, dropped))
+    text = "\n\n".join(text) + f"\n\n(n_dropped_nonfinite={len(dropped)}, {time.perf_counter() - t0:.0f}s)"
+    print(text)
+
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+        report = {"task": args.task, "run_dirs": [str(d) for d in args.run_dirs], "labels": names,
+                  "pairs": pairs, "n_dropped_nonfinite": len(dropped), "dropped_doc_ids": dropped,
+                  "results": results}
+        (args.out / "analysis.json").write_text(json.dumps(report, indent=2))
+        (args.out / "analysis.txt").write_text(text + "\n")
+        print(f"wrote {args.out}/analysis.{{json,txt}}")
+
+
+if __name__ == "__main__":
+    main()

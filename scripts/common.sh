@@ -77,6 +77,43 @@ backup_results() {
   rsync -a "$QNF_RESULTS/" "$REPO/results_backup/" && echo "== backed up results to $REPO/results_backup/"
 }
 
+# prefetch_model MODEL — download weights before timing anything (download time would land in wallclock_load_s).
+prefetch_model() {
+  echo "== prefetch $1  $(date +%T)"
+  "$UV" run --frozen python -c "import sys; from huggingface_hub import snapshot_download as s; print(s(sys.argv[1]))" "$1" \
+    || { echo "!! prefetch of $1 failed"; exit 1; }
+}
+
+# summarize_runs RUN_DIR... — one line per run (time, peak mem, accuracy, non-finite logliks).
+# Prints '!! NONFINITE' for any run with NaN/inf logliks and sets N_NONFINITE.
+N_NONFINITE=0
+summarize_runs() {
+  echo "== run summary"
+  local out
+  out=$("$UV" run --frozen python - "$@" <<'EOF'
+import json, sys
+from pathlib import Path
+bad = 0
+for d in map(Path, sys.argv[1:]):
+    f = d / "metadata.json"
+    if not f.exists():
+        print(f"  MISSING  {d}"); continue
+    m = json.loads(f.read_text())
+    res = json.loads((d / "results.json").read_text())["results"]
+    acc = " ".join(f"{t}:acc={r.get('acc,none', float('nan')):.4f}" for t, r in res.items())
+    nf = sum(m["n_nonfinite_logliks"].values())
+    bad += nf > 0
+    print(f"  {'!! NONFINITE ' if nf else ''}{'/'.join(d.parts[-2:])}: eval={m['wallclock_eval_s']}s "
+          f"load={m['wallclock_load_s']}s peak_mem={m['peak_gpu_mem_gb']}GB {acc} nonfinite={m['n_nonfinite_logliks']}")
+print(f"N_NONFINITE={bad}")
+EOF
+)
+  echo "$out" | grep -v '^N_NONFINITE='
+  N_NONFINITE=$(echo "$out" | sed -n 's/^N_NONFINITE=//p')
+  [[ ${N_NONFINITE:-0} -gt 0 ]] && echo "!! $N_NONFINITE run(s) have NaN/inf logliks; analyze.py drops those items from ALL runs"
+  return 0
+}
+
 finish() {
   echo "== $SCRIPT_NAME finished $(date '+%F %T')  done=$N_DONE skipped=$N_SKIPPED failed=$N_FAILED"
   echo "== log: $LOG"
