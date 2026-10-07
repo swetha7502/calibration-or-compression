@@ -1,0 +1,19 @@
+[project]
+name = "quant-noise-floor"
+version = "0.1.0"
+requires-python = "==3.11.*"
+dependencies = [
+    "accelerate==1.15.0",
+    "bitsandbytes==0.50.2",
+    "datasets==5.1.0",
+    "lm-eval==0.4.13",
+    "numpy==2.4.6",
+    "torch==2.14.1",
+    "transformers==5.19.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+lm-eval = { git = "https://github.com/EleutherAI/lm-evaluation-harness", rev = "ddd67220430a2470529f25fd5c05a576ca1057a0" }

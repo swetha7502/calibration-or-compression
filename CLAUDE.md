@@ -1,0 +1,29 @@
+# quant-noise-floor
+
+Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/design.md`.
+
+## HARD RULES
+
+- Never use `--batch_size auto` (or `batch_size="auto"` in code). Batch size is always an explicit integer.
+- Always set `CUBLAS_WORKSPACE_CONFIG=:4096:8` and `torch.use_deterministic_algorithms(True)`
+  (before any CUDA work).
+- Always run lm-eval with `--log_samples` (`log_samples=True` in `simple_evaluate`); never discard per-item outputs.
+- Pin all package versions (`pyproject.toml` exact pins + `uv.lock`; lm-eval pinned to a git commit).
+  Record harness commit, GPU, driver, CUDA, torch, transformers versions in a `metadata.json` for every run.
+- Output dirs named by config: `results/{model}/{method}/bs{B}_{dtype}_{attn}/run{k}/`.
+
+## Machine / paths (current dev box)
+
+- GPU: Quadro RTX 6000 (Turing, sm_75). **Pre-Ampere: no native bf16, no flash SDPA.**
+  All results from this machine are DEV-ONLY (`metadata.json` has `dev_only: true` + GPU name).
+  Default dtype is fp16 here; do not run bf16 on this box.
+- Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).
+  `/home` is NFS; `/tmp` is wiped at boot. `/var/tmp` persists.
+- Eval env: `uv` (`~/.local/bin/uv`), project venv `.venv`. Run with `uv run --frozen ...`.
+  Quantization tools (gptqmodel, llmcompressor) get their own separate env later — don't add them here.
+
+## Commands
+
+    uv run --frozen python src/run_eval.py --model Qwen/Qwen2.5-1.5B-Instruct --method fp \
+        --batch_size 1 --dtype float16 --attn_impl sdpa --tasks arc_easy --run_id 1
+    uv run --frozen python src/check_identical.py RUN_DIR [RUN_DIR ...]
