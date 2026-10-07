@@ -12,6 +12,19 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   Record harness commit, GPU, driver, CUDA, torch, transformers versions in a `metadata.json` for every run.
 - Output dirs named by config: `results/{model}/{method}/bs{B}_{dtype}_{attn}/run{k}/`.
 
+## WORKING RULE: who runs what
+
+- Claude writes code and runs scripts; the user runs the long jobs.
+- Claude may only run quick tests: `--limit` ≤ 20, the smallest model (Qwen/Qwen2.5-1.5B-Instruct),
+  under ~2 minutes. Never launch full evals or quantization jobs.
+- Every experiment gets a shell script in `scripts/` (e.g. `scripts/pilot_arc_easy.sh`) that:
+  sets HF_HOME, CUBLAS_WORKSPACE_CONFIG and the other env vars; loops over the configs;
+  logs to `logs/{script_name}_{timestamp}.log`; skips configs whose results already exist
+  (resume after a crash); copies results to `results_backup/` when done.
+- Top of each script: a comment with the exact launch command and the expected runtime.
+- After writing a script, tell the user only: what it runs, how long it should take,
+  and which file to send back when it's done.
+
 ## Machine / paths (current dev box)
 
 - GPU: Quadro RTX 6000 (Turing, sm_75). **Pre-Ampere: no native bf16, no flash SDPA.**
