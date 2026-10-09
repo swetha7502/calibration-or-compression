@@ -1,8 +1,8 @@
 #!/bin/bash
 # Quantize Qwen2.5-7B-Instruct: GPTQ W4 g128 sym (GPTQModel) and AWQ W4A16_ASYM g128 (llm-compressor),
 #   3 calibration seeds each.
-#   Calibration: 128 x 2048-token C4 samples per seed {0,1,2} (src/make_calib.py; sample IDs logged in the JSON;
-#   the same set feeds GPTQ and AWQ for a seed). Quantization runs in the QUANT env (envs/quant).
+#   Calibration: 128 x 2048-token C4 samples per seed {0,1,2} (src/make_calib.py; sample IDs logged in the JSON).
+#   GPTQ uses the full 128 x 2048; AWQ the first 512 tokens of the same samples (128 x 512, standard AWQ). Quantization runs in the QUANT env (envs/quant).
 #   Checkpoints: $QNF/checkpoints/{gptq,awq}_s{seed}/ with recipe.json (recipe, seed, calibration sha + sample IDs,
 #   library versions, GPU, wall-clock), written last = checkpoint complete.
 #   After each checkpoint: a 20-item arc_easy load test in the EVAL env (GPTQ with --gptq_kernel triton),
@@ -14,10 +14,10 @@
 #           SMOKE=1 scripts/quantize_qwen.sh
 # Launch:   normally via scripts/overnight_2.sh; alone:
 #           tmux new -d -s quant 'cd ~/projects/quant-noise-floor && scripts/quantize_qwen.sh'
-# Runtime:  ~9-15 h (scaled from the 1.5B smoke run, 2026-10-09: 8 x 512 -> 128 x 2048 tokens = 64x, layers ~5x):
-#           AWQ  ~2.2-4 h per checkpoint (fp32 grid search = 20 forwards/layer over all tokens, ~8.8e16 FLOP;
+# Runtime:  ~4-6.5 h (scaled from the 1.5B smoke run, 2026-10-09; 7B layers ~5x the 1.5B ones):
+#           AWQ  ~0.6-1.1 h per checkpoint: 128 x 512 = 16x the smoke tokens (fp32 grid search, ~2.2e16 FLOP;
 #                smoke: 49 s of smoothing at ~5.7 TFLOP/s fp32), x3.
-#           GPTQ ~0.7-1 h per checkpoint (fp16 forwards ~4.4 s x 320 + per-module solve ~10-13x smoke), x3.
+#           GPTQ ~0.7-1 h per checkpoint (128 x 2048: fp16 forwards ~4.4 s x 320 + per-module solve ~10-13x smoke), x3.
 #           Load tests ~1 min each.
 #           Each checkpoint's log: $QNF/checkpoints/logs/{method}_s{seed}.log; invalid ones -> *.FAILED_<ts>/.
 # Resume:   re-run the same command; complete checkpoints (recipe.json) and finished load tests are skipped.

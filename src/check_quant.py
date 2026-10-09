@@ -5,10 +5,12 @@
 Checks (any failure -> exit 1 with the reasons; pass -> writes CHECKPOINT_DIR/validation.json):
   all   recipe.json present (quantize.py finished); no log line with a NaN/inf word (\\bnan\\b / \\binf\\b,
         case-insensitive); no "Skipping smooth_layer".
-  awq   recipe.json awq_smoothing: smoothed == resolved == expected (3 x decoder layers), skipped == 0.
+  awq   recipe.json awq_smoothing: smoothed == resolved == expected (3 x decoder layers), skipped == 0;
+        recipe max_seq_len == min(512, calibration seqlen) (standard AWQ 128 x 512).
   gptq  the per-module log lines {'process': 'gptq', 'layer': .., 'module': .., 'loss': ..} cover exactly
         7 x decoder layers modules (q,k,v,o,gate,up,down), each with a finite numeric loss (a fallback module
-        logs loss "fallback(rtn): ..."), each having seen all n_samples x seqlen calibration tokens; no
+        logs loss "fallback(rtn): ..."), each having seen all n_samples x seqlen calibration tokens
+        (recipe max_seq_len == the full calibration seqlen); no
         "fallback quantization" log line; recipe.json records the fallback as disabled (None).
 """
 
@@ -49,6 +51,11 @@ def check(method, log_text, ckpt):
             problems.append(f"AWQ smoothing incomplete: {sm}")
         elif n_layers and sm["expected"] != 3 * n_layers:
             problems.append(f"AWQ expected {sm['expected']} != 3 x {n_layers} layers")
+        rec = json.loads(recipe_path.read_text())
+        want_len = min(512, rec["calibration"]["seqlen"])
+        info["max_seq_len"] = rec["recipe"].get("max_seq_len")
+        if info["max_seq_len"] != want_len:
+            problems.append(f"AWQ max_seq_len {info['max_seq_len']}, expected {want_len}")
     if method == "gptq":
         mods, samples, fallback_mods = {}, {}, []
         for ln in lines:
@@ -76,6 +83,9 @@ def check(method, log_text, ckpt):
             rec = json.loads(recipe_path.read_text())
             if rec["recipe"].get("fallback", "missing") is not None:
                 problems.append(f"recipe.json fallback is {rec['recipe'].get('fallback', 'missing')!r}, expected None")
+            info["max_seq_len"] = rec["recipe"].get("max_seq_len")
+            if info["max_seq_len"] != rec["calibration"]["seqlen"]:
+                problems.append(f"GPTQ max_seq_len {info['max_seq_len']}, expected the full {rec['calibration']['seqlen']}")
             want = rec["calibration"]["n_samples"] * rec["calibration"]["seqlen"]
             short = {k: v for k, v in samples.items() if v != want}
             info["gptq_samples_per_module"] = sorted(set(samples.values()))

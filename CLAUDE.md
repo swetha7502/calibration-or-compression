@@ -70,7 +70,10 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   recipe.json records calibration_dtype and calibration_attention. GPTQ RTN fallback is DISABLED (fallback=None;
   GPTQModel 7.5 default is RTN for modules seeing < 0.5% of calibration tokens); check_quant.py fails on any
   fallback module or any module that did not see all n_samples x seqlen tokens.
-  Cost (scaled from the 1.5B smoke run): AWQ fp32 ~2.2-4 h and GPTQ ~0.7-1 h per 7B checkpoint.
+  **Calibration length: GPTQ 128 x 2048 tokens; AWQ 128 x 512 = the first 512 tokens of the same samples**
+  (standard AWQ / AutoAWQ defaults). recipe.json records max_seq_len; check_quant.py requires 512 for AWQ and
+  the full 2048 for GPTQ. Cost (scaled from the 1.5B smoke run): AWQ fp32 ~0.6-1.1 h, GPTQ ~0.7-1 h per 7B
+  checkpoint.
 - Quantization must fail loudly (quantize_qwen.sh): src/check_quant.py on each checkpoint's own log
   (`$CKPT/logs/`) rejects any NaN/inf log line, any "Skipping smooth_layer", AWQ smoothed != resolved != 3 x
   layers, GPTQ modules != 7 x layers or a non-finite loss. Invalid checkpoints are moved to `*.FAILED_<ts>/`.

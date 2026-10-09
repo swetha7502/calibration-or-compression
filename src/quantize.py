@@ -9,18 +9,21 @@ Recipes (every knob explicit; library defaults that differ from the classic algo
         static_groups=False, fallback=None (GPTQModel 7.5 defaults to an RTN fallback for modules that see
         < 0.5% of the calibration tokens -- meant for MoE experts; disabled here: classic GPTQ only).
         Saved in GPTQ format (config.json quant_method "gptq").
-        Calibration forward in fp16 with sdpa attention (set explicitly; recorded).
+        Calibration forward in fp16 with sdpa attention (set explicitly; recorded). Full calibration samples
+        (128 x 2048 tokens).
   awq   llm-compressor AWQModifier (duo_scaling, n_grid=20) + QuantizationModifier scheme W4A16_ASYM
         (int4, asymmetric with int8 zero-points as in standard AWQ, group 128), lm_head ignored.
         Saved compressed-tensors (quant_method "compressed-tensors"). In the eval env transformers dequantizes
         it to dense fp16 (no int4 kernel), so AWQ results are fp16 matmuls on dequantized weights.
-        Calibration runs in FP32: llm-compressor forces EAGER attention during calibration (utils/helpers.py
+        Calibration uses the FIRST --awq_max_seq_len (default 512) tokens of the same samples: 128 x 512, the
+        standard AWQ recipe (AutoAWQ defaults). Calibration runs in FP32: llm-compressor forces EAGER attention during calibration (utils/helpers.py
         use_eager_attention, needed for its subgraph tracing; not configurable), and Qwen2.5 + fp16 + eager
         overflows to NaN from layer 0, which made AWQ silently skip every smoothing (= plain RTN). The model is
         cast to fp16 after quantization and saved fp16 (scales rounded to fp16, as in standard AWQ checkpoints).
         Fails (exit 4, no recipe.json) unless every resolved AWQ mapping was smoothed (expected 3 per decoder
         layer for GQA models: v_proj->o_proj is shape-incompatible) and no smoothing was skipped.
-The calibration set (make_calib.py) is the same for both methods for a given seed; samples are fed in file order.
+The calibration set (make_calib.py) is the same for both methods for a given seed (AWQ uses each sample's first
+512 tokens); samples are fed in file order. recipe.json records max_seq_len (tokens per sample actually used).
 Writes recipe.json LAST (it marks the checkpoint complete): recipe, seed, calibration file + sha256, library
 versions, GPU, determinism settings, wall-clock.
 """
@@ -83,12 +86,14 @@ def quantize_gptq(args, samples):
     attn = getattr(model.model.config, "_attn_implementation", None)
     if attn != "sdpa":
         raise SystemExit(f"GPTQ calibration attention is {attn!r}, expected 'sdpa' (fp16 eager overflows on Qwen2.5)")
+    max_seq_len = len(samples[0]["input_ids"])
     calib = [{"input_ids": s["input_ids"], "attention_mask": [1] * len(s["input_ids"])} for s in samples]
     # calibration_sort=None keeps file order (samples all have the same length anyway)
     model.quantize(calib, batch_size=1, calibration_sort=None)
     model.save(args.out)  # also saves the tokenizer (gptqmodel models/writer.py)
     return {"library": "gptqmodel", "quantize_config": qc.to_dict(), "batch_size": 1, "calibration_sort": None,
             "calibration_dtype": "float16", "calibration_attention": attn, "saved_dtype": "float16",
+            "n_samples": len(samples), "max_seq_len": max_seq_len,
             "fallback": None, "fallback_note": "disabled (QuantizeConfig fallback=None): no RTN fallback, classic GPTQ"}
 
 
@@ -126,13 +131,14 @@ def quantize_awq(args, samples):
     # FP32 calibration: llm-compressor forces eager attention; fp16 + eager overflows on Qwen2.5 (see docstring).
     model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32)  # CPU; oneshot onloads layers
     tok = AutoTokenizer.from_pretrained(args.model)
-    ds = Dataset.from_dict({"input_ids": [s["input_ids"] for s in samples],
-                            "attention_mask": [[1] * len(s["input_ids"]) for s in samples]})
+    max_seq_len = min(args.awq_max_seq_len, len(samples[0]["input_ids"]))  # first N tokens of each sample
+    ids = [s["input_ids"][:max_seq_len] for s in samples]
+    ds = Dataset.from_dict({"input_ids": ids, "attention_mask": [[1] * len(x) for x in ids]})
     recipe = [AWQModifier(duo_scaling=True, n_grid=20),
               QuantizationModifier(scheme="W4A16_ASYM", targets=["Linear"], ignore=["lm_head"])]
     try:
         oneshot(model=model, tokenizer=tok, dataset=ds, recipe=recipe, num_calibration_samples=len(samples),
-                max_seq_length=len(samples[0]["input_ids"]), shuffle_calibration_samples=False, batch_size=1)
+                max_seq_length=max_seq_len, shuffle_calibration_samples=False, batch_size=1)
     finally:
         cls._set_resolved_mappings, cls._compute_best_scale = orig_resolve, orig_best
         llmc_logger.remove(sink)
@@ -155,7 +161,8 @@ def quantize_awq(args, samples):
     return {"library": "llmcompressor", "modifiers": [json.loads(json.dumps(m.model_dump(exclude_none=True),
                                                                            default=str)) for m in recipe],
             "scheme": "W4A16_ASYM (int4, asymmetric, int8 zero-points, group 128)", "shuffle_calibration_samples": False,
-            "batch_size": 1, "calibration_dtype": "float32",
+            "batch_size": 1, "calibration_dtype": "float32", "n_samples": len(samples), "max_seq_len": max_seq_len,
+            "max_seq_len_note": "first max_seq_len tokens of each calibration sample (standard AWQ: 128 x 512)",
             "calibration_attention": "eager (forced by llm-compressor calibration_forward_context; not configurable)",
             "saved_dtype": "float16",
             "awq_smoothing": {k: stats[k] for k in ("expected", "resolved", "smoothed")} | {"skipped": 0}}
@@ -168,6 +175,8 @@ def main():
     p.add_argument("--model", required=True)
     p.add_argument("--calib", required=True, help="calibration JSON from make_calib.py")
     p.add_argument("--out", required=True)
+    p.add_argument("--awq_max_seq_len", type=int, default=512,
+                   help="AWQ: tokens per calibration sample (first N of each); GPTQ always uses the full samples")
     args = p.parse_args()
 
     out = Path(args.out)
