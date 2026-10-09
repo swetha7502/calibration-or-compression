@@ -30,26 +30,28 @@ echo "== repo commit $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- src
 nvidia-smi --query-gpu=name,driver_version,memory.used,memory.total --format=csv,noheader
 
 # Mirror of run_eval.py:run_dir_for() — keep in sync.
-run_dir() {  # model method bs dtype_short attn run_id
-  local d="$QNF_RESULTS/${1//\//__}/$2/bs$3_$4_$5"
+run_dir() {  # model method bs dtype_short attn run_id [gptq_kernel]
+  local d="$QNF_RESULTS/${1//\//__}/$2${7:+_$7}/bs$3_$4_$5"
   [[ -n "$LIMIT" ]] && d+="_limit$LIMIT"
   echo "$d/run$6"
 }
 
 declare -A DTYPE_SHORT=([float16]=fp16 [bfloat16]=bf16 [float32]=fp32)
 
-# run_config MODEL METHOD BATCH DTYPE ATTN TASKS RUN_ID
+# run_config MODEL METHOD BATCH DTYPE ATTN TASKS RUN_ID [GPTQ_KERNEL]
+# GPTQ_KERNEL (exllamav2|triton) is required for prequant GPTQ checkpoints, never AUTO.
 # Skips if metadata.json exists (written last => run completed). Re-runs partial dirs with --overwrite.
 run_config() {
-  local model=$1 method=$2 bs=$3 dtype=$4 attn=$5 tasks=$6 k=$7
-  local dir; dir=$(run_dir "$model" "$method" "$bs" "${DTYPE_SHORT[$dtype]}" "$attn" "$k")
-  local tag="$method bs$bs $dtype $attn run$k"
+  local model=$1 method=$2 bs=$3 dtype=$4 attn=$5 tasks=$6 k=$7 kernel=${8:-}
+  local dir; dir=$(run_dir "$model" "$method" "$bs" "${DTYPE_SHORT[$dtype]}" "$attn" "$k" "$kernel")
+  local tag="$method${kernel:+_$kernel} bs$bs $dtype $attn run$k"
   if [[ -f "$dir/metadata.json" ]]; then
     echo "-- SKIP  $tag (exists: $dir)"; N_SKIPPED=$((N_SKIPPED + 1)); return 0
   fi
   local extra=()
   [[ -d "$dir" ]] && { echo "-- partial dir found, overwriting: $dir"; extra+=(--overwrite); }
   [[ -n "$LIMIT" ]] && extra+=(--limit "$LIMIT")
+  [[ -n "$kernel" ]] && extra+=(--gptq_kernel "$kernel")
   echo "-- START $tag  $(date +%T)"
   local t0=$SECONDS
   if "$UV" run --frozen python src/run_eval.py --model "$model" --method "$method" --batch_size "$bs" \

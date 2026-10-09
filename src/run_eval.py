@@ -41,6 +41,12 @@ DEFAULT_RESULTS_ROOT = os.environ.get("QNF_RESULTS", "/var/tmp/smv5809/qnf/resul
 DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
 DTYPE_SHORT = {"float16": "fp16", "bfloat16": "bf16", "float32": "fp32"}
 METHODS = ("fp", "bnb_int8", "bnb_nf4", "prequant")
+# GPTQ inference kernels that build and run on sm_75. Always explicit, never AUTO: GPTQModel's AUTO picks
+# Marlin first on this GPU, and Marlin does NOT work here. gptqmodel 7.5.0 validates it for sm_75, but its CUDA
+# source (gptqmodel_ext/marlin/dequant.h) is guarded by __CUDA_ARCH__ >= 800, so the JIT build fails.
+# Values are gptqmodel BACKEND names / QuantLinear classes.
+GPTQ_KERNELS = {"exllamav2": ("gptq_exllama_v2", "ExllamaV2Linear"),
+                "triton": ("gptq_triton", "TritonV2Linear")}
 SEED = 1234
 
 
@@ -55,13 +61,39 @@ def parse_args():
     p.add_argument("--attn_impl", default="sdpa", choices=("sdpa", "eager"))
     p.add_argument("--tasks", required=True, help="comma-separated lm-eval task names")
     p.add_argument("--run_id", required=True, type=int)
+    p.add_argument("--gptq_kernel", default=None, choices=GPTQ_KERNELS,
+                   help="REQUIRED for prequant GPTQ checkpoints (never AUTO); not allowed otherwise. "
+                        "Part of the run dir: method dir becomes prequant_{kernel}")
     p.add_argument("--softmax_dtype", default=None, choices=(None, *DTYPES),
                    help="dtype for log_softmax in lm-eval; default None = model dtype (harness default)")
     p.add_argument("--limit", type=int, default=None, help="debug only: cap docs per task")
     p.add_argument("--results_root", default=DEFAULT_RESULTS_ROOT)
     p.add_argument("--model_label", default=None, help="dir name for the model (default: derived from --model)")
     p.add_argument("--overwrite", action="store_true")
-    return p.parse_args()
+    args = p.parse_args()
+    args.quant_method = checkpoint_quant_method(args.model) if args.method == "prequant" else None
+    if args.quant_method == "gptq" and args.gptq_kernel is None:
+        p.error("prequant GPTQ checkpoint: --gptq_kernel is required (exllamav2 | triton)")
+    if args.quant_method != "gptq" and args.gptq_kernel is not None:
+        p.error(f"--gptq_kernel only applies to prequant GPTQ checkpoints (got method={args.method}, "
+                f"quant_method={args.quant_method})")
+    return args
+
+
+def checkpoint_quant_method(model):
+    """quantization_config.quant_method from the checkpoint's config.json: 'gptq' or 'compressed-tensors'."""
+    if Path(model).exists():
+        cfg_path = Path(model) / "config.json"
+    else:
+        from huggingface_hub import hf_hub_download
+        cfg_path = hf_hub_download(model, "config.json")
+    qc = json.loads(Path(cfg_path).read_text()).get("quantization_config")
+    if qc is None:
+        sys.exit(f"--method prequant but {model} has no quantization_config")
+    qm = qc.get("quant_method")
+    if qm not in ("gptq", "compressed-tensors"):
+        sys.exit(f"unsupported prequant quant_method {qm!r} (supported: gptq, compressed-tensors)")
+    return qm
 
 
 def run_dir_for(args) -> Path:
@@ -69,7 +101,8 @@ def run_dir_for(args) -> Path:
     cfg = f"bs{args.batch_size}_{DTYPE_SHORT[args.dtype]}_{args.attn_impl}"
     if args.limit is not None:
         cfg += f"_limit{args.limit}"
-    return Path(args.results_root) / label / args.method / cfg / f"run{args.run_id}"
+    method = f"{args.method}_{args.gptq_kernel}" if args.gptq_kernel else args.method
+    return Path(args.results_root) / label / method / cfg / f"run{args.run_id}"
 
 
 def load_model(args):
@@ -80,10 +113,32 @@ def load_model(args):
     elif args.method == "bnb_nf4":
         kwargs["quantization_config"] = transformers.BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype)
-    model = transformers.AutoModelForCausalLM.from_pretrained(args.model, **kwargs)
+    if args.quant_method == "gptq":
+        # GPTQModel's own loader: the kernel is passed explicitly as `backend` (transformers' GPTQ path needs optimum).
+        from gptqmodel import GPTQModel
+        qmodel = GPTQModel.load(args.model, device="cuda:0", backend=GPTQ_KERNELS[args.gptq_kernel][0],
+                                dtype=dtype, attn_implementation=args.attn_impl)
+        model = qmodel.model
+    else:  # fp, bnb_*, and compressed-tensors checkpoints (transformers loads those natively)
+        model = transformers.AutoModelForCausalLM.from_pretrained(args.model, **kwargs)
     model.eval()
+    if args.quant_method == "gptq":
+        want = GPTQ_KERNELS[args.gptq_kernel][1]
+        got = quant_linear_classes(model)
+        if got != {want}:
+            sys.exit(f"GPTQ kernel mismatch: requested {args.gptq_kernel} ({want}), model has {sorted(got)}")
     tokenizer = transformers.AutoTokenizer.from_pretrained(args.model)
     return model, tokenizer
+
+
+def quant_linear_classes(model):
+    """Class names of the quantized linear modules actually in the model (records the kernel really used)."""
+    names = set()
+    for m in model.modules():
+        n = type(m).__name__
+        if any(base.__name__ == "BaseQuantLinear" for base in type(m).__mro__) or "Compressed" in n:
+            names.add(n)
+    return names
 
 
 def _cmd(cmd):
@@ -91,6 +146,13 @@ def _cmd(cmd):
         return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
     except Exception as e:  # noqa: BLE001
         return f"unavailable: {e}"
+
+
+def _quant_config(model):
+    qc = getattr(model.config, "quantization_config", None)
+    if qc is None:
+        return None
+    return qc if isinstance(qc, dict) else qc.to_dict()
 
 
 def _pkg_version(name):
@@ -140,6 +202,10 @@ def collect_metadata(args, model, run_dir):
         "model": args.model,
         "model_commit": _model_commit(args, model),
         "method": args.method,
+        "quant_method": args.quant_method,
+        "gptq_kernel": args.gptq_kernel,
+        "quant_linear_classes": sorted(quant_linear_classes(model)),
+        "quantization_config": _quant_config(model),
         "batch_size": args.batch_size,
         "dtype": args.dtype,
         "attn_impl": args.attn_impl,
@@ -236,7 +302,7 @@ def main():
         "n_nonfinite_logliks": nonfinite,
     })
     with open(run_dir / "metadata.json", "w") as f:
-        json.dump(meta, f, indent=2)
+        json.dump(meta, f, indent=2, default=str)
 
     summary = {t: {k: v for k, v in r.items() if "," in k} for t, r in results["results"].items()}
     print(json.dumps({"run_dir": str(run_dir), "results": summary, "nonfinite": nonfinite,

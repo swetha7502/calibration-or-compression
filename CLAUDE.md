@@ -11,6 +11,12 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
 - Pin all package versions (`pyproject.toml` exact pins + `uv.lock`; lm-eval pinned to a git commit).
   Record harness commit, GPU, driver, CUDA, torch, transformers versions in a `metadata.json` for every run.
 - Output dirs named by config: `results/{model}/{method}/bs{B}_{dtype}_{attn}/run{k}/`.
+  For GPTQ checkpoints `{method}` is `prequant_{kernel}` (e.g. `prequant_exllamav2`).
+- GPTQ kernel is ALWAYS explicit (`--gptq_kernel exllamav2|triton`), never AUTO (GPTQModel's AUTO picks
+  Marlin on sm_75). ExLlamaV2 is primary; the kernel is a grid factor for GPTQ models: {exllamav2, triton}.
+  **Marlin does not work on Turing**: gptqmodel 7.5.0's validator accepts sm_75, but the CUDA source is guarded
+  by `__CUDA_ARCH__ >= 800` and the JIT build fails. `metadata.json` records
+  `gptq_kernel` and `quant_linear_classes` (the classes actually in the loaded model); a mismatch aborts the run.
 
 ## WORKING RULE: who runs what
 
