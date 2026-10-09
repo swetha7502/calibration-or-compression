@@ -23,7 +23,7 @@ exec > >(tee -a "$LOG") 2>&1
 cd "$REPO"
 
 LIMIT="${LIMIT:-}"          # smoke tests only, e.g. LIMIT=5; adds _limit{N} to run dirs
-N_DONE=0; N_SKIPPED=0; N_FAILED=0
+N_DONE=0; N_SKIPPED=0; N_FAILED=0; N_OOM=0
 
 echo "== $SCRIPT_NAME  started $(date '+%F %T')  host=$(hostname)  log=$LOG"
 echo "== repo commit $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- src scripts || echo ' (DIRTY src/scripts)')"
@@ -41,6 +41,8 @@ declare -A DTYPE_SHORT=([float16]=fp16 [bfloat16]=bf16 [float32]=fp32)
 # run_config MODEL METHOD BATCH DTYPE ATTN TASKS RUN_ID [GPTQ_KERNEL]
 # GPTQ_KERNEL (exllamav2|triton) is required for prequant GPTQ checkpoints, never AUTO.
 # Skips if metadata.json exists (written last => run completed). Re-runs partial dirs with --overwrite.
+# Out of memory: run_eval.py writes FAILED_OOM.json and exits 3 -> counted as FAILED_OOM, the script continues.
+# A cell already marked FAILED_OOM is skipped on resume (OOM is deterministic); RETRY_OOM=1 retries it.
 run_config() {
   local model=$1 method=$2 bs=$3 dtype=$4 attn=$5 tasks=$6 k=$7 kernel=${8:-}
   local dir; dir=$(run_dir "$model" "$method" "$bs" "${DTYPE_SHORT[$dtype]}" "$attn" "$k" "$kernel")
@@ -48,17 +50,24 @@ run_config() {
   if [[ -f "$dir/metadata.json" ]]; then
     echo "-- SKIP  $tag (exists: $dir)"; N_SKIPPED=$((N_SKIPPED + 1)); return 0
   fi
+  if [[ -f "$dir/FAILED_OOM.json" && -z "${RETRY_OOM:-}" ]]; then
+    echo "-- SKIP  $tag (FAILED_OOM earlier: $dir; RETRY_OOM=1 to retry)"; N_OOM=$((N_OOM + 1)); return 0
+  fi
   local extra=()
   [[ -d "$dir" ]] && { echo "-- partial dir found, overwriting: $dir"; extra+=(--overwrite); }
   [[ -n "$LIMIT" ]] && extra+=(--limit "$LIMIT")
   [[ -n "$kernel" ]] && extra+=(--gptq_kernel "$kernel")
   echo "-- START $tag  $(date +%T)"
   local t0=$SECONDS
-  if "$UV" run --frozen python src/run_eval.py --model "$model" --method "$method" --batch_size "$bs" \
-       --dtype "$dtype" --attn_impl "$attn" --tasks "$tasks" --run_id "$k" "${extra[@]}"; then
+  "$UV" run --frozen python src/run_eval.py --model "$model" --method "$method" --batch_size "$bs" \
+       --dtype "$dtype" --attn_impl "$attn" --tasks "$tasks" --run_id "$k" "${extra[@]}"
+  local rc=$?
+  if [[ $rc -eq 0 ]]; then
     echo "-- DONE  $tag  $((SECONDS - t0))s"; N_DONE=$((N_DONE + 1))
+  elif [[ $rc -eq 3 ]]; then
+    echo "!! FAILED_OOM $tag  $((SECONDS - t0))s  (marker: $dir/FAILED_OOM.json)"; N_OOM=$((N_OOM + 1))
   else
-    echo "-- FAILED $tag  (exit $?)"; N_FAILED=$((N_FAILED + 1))
+    echo "-- FAILED $tag  (exit $rc)"; N_FAILED=$((N_FAILED + 1))
   fi
 }
 
@@ -99,7 +108,8 @@ bad = 0
 for d in map(Path, sys.argv[1:]):
     f = d / "metadata.json"
     if not f.exists():
-        print(f"  MISSING  {d}"); continue
+        oom = d / "FAILED_OOM.json"
+        print(f"  !! FAILED_OOM  {'/'.join(d.parts[-2:])}" if oom.exists() else f"  MISSING  {d}"); continue
     m = json.loads(f.read_text())
     res = json.loads((d / "results.json").read_text())["results"]
     acc = " ".join(f"{t}:acc={r.get('acc,none', float('nan')):.4f}" for t, r in res.items())
@@ -117,7 +127,7 @@ EOF
 }
 
 finish() {
-  echo "== $SCRIPT_NAME finished $(date '+%F %T')  done=$N_DONE skipped=$N_SKIPPED failed=$N_FAILED"
+  echo "== $SCRIPT_NAME finished $(date '+%F %T')  done=$N_DONE skipped=$N_SKIPPED failed_oom=$N_OOM failed=$N_FAILED"
   echo "== log: $LOG"
   [[ $N_FAILED -eq 0 ]]
 }

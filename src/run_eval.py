@@ -251,9 +251,26 @@ def write_logliks(path, samples, target_delimiter):
     return n_nonfinite
 
 
+EXIT_OOM = 3  # scripts/common.sh records this as FAILED_OOM
+
+
 def main():
     args = parse_args()
     run_dir = run_dir_for(args)
+    try:
+        _main(args, run_dir)
+    except torch.OutOfMemoryError as e:
+        # Record the cell as FAILED_OOM (marker read by common.sh and analyze.py) instead of a bare crash.
+        run_dir.mkdir(parents=True, exist_ok=True)
+        (run_dir / "FAILED_OOM.json").write_text(json.dumps({
+            "error": str(e)[:2000], "argv": sys.argv, "gpu_name": torch.cuda.get_device_name(0),
+            "max_memory_allocated_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3),
+            "at": datetime.datetime.now().astimezone().isoformat()}, indent=2))
+        print(f"FAILED_OOM: {run_dir}", file=sys.stderr)
+        sys.exit(EXIT_OOM)
+
+
+def _main(args, run_dir):
     if run_dir.exists() and any(run_dir.iterdir()) and not args.overwrite:
         sys.exit(f"refusing to overwrite non-empty {run_dir} (pass --overwrite)")
     run_dir.mkdir(parents=True, exist_ok=True)

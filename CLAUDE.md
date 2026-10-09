@@ -12,14 +12,17 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   Record harness commit, GPU, driver, CUDA, torch, transformers versions in a `metadata.json` for every run.
 - Output dirs named by config: `results/{model}/{method}/bs{B}_{dtype}_{attn}/run{k}/`.
   For GPTQ checkpoints `{method}` is `prequant_{kernel}` (e.g. `prequant_exllamav2`).
-- GPTQ kernel is ALWAYS explicit (`--gptq_kernel exllamav2|triton`), never AUTO (GPTQModel's AUTO picks
-  Marlin on sm_75). ExLlamaV2 is primary; the kernel is a grid factor for GPTQ models: {exllamav2, triton}.
+- GPTQ kernel is ALWAYS explicit (`--gptq_kernel triton|exllamav2`), never AUTO (GPTQModel's AUTO picks
+  Marlin on sm_75). **Triton is the primary GPTQ kernel** (deterministic, error = dense fp16). The kernel is a grid
+  factor for GPTQ models: {triton, exllamav2}. **ExLlamaV2 configs get 3 repeats (run1-3)**: its within-config
+  non-determinism is a noise source we measure, not a bug. All other configs: one run (determinism verified).
+  analyze.py groups run dirs by config and reports repeats as a within-config spread table.
   **Marlin does not work on Turing**: gptqmodel 7.5.0's validator accepts sm_75, but the CUDA source is guarded
   by `__CUDA_ARCH__ >= 800` and the JIT build fails.
   **ExLlamaV2 is NOT deterministic** (src/check_gptq_kernels.py, 2026-10-08): for M <= 16 rows, 10 identical calls
   give 10 different outputs, and two identical 20-item evals (Qwen2.5-1.5B-GPTQ-Int4, bs1) differ on 19/20 items
   (max |Δ| 0.125). Its error is 3-17x a dense fp16 matmul. Triton and torch are deterministic and match dense fp16.
-  So "one run per config" does not hold for ExLlamaV2 runs. `metadata.json` records
+  Hence the 3 repeats for ExLlamaV2 configs. `metadata.json` records
   `gptq_kernel` and `quant_linear_classes` (the classes actually in the loaded model); a mismatch aborts the run.
 
 ## WORKING RULE: who runs what
@@ -46,6 +49,8 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   - **Qwen2.5-7B + fp16 + eager = invalid on Turing (overflow).** ~95% of logliks non-finite, acc at chance,
     at every batch size. sdpa is fine.
 - Memory: Qwen2.5-7B fp16, arc_easy: **max batch 32 (bs32 peaks at 18.8 GB)**.
+- Out of memory: run_eval.py writes `FAILED_OOM.json` in the run dir and exits 3; common.sh logs FAILED_OOM and
+  continues (skipped on resume unless RETRY_OOM=1); analyze.py lists it as FAILED_OOM.
 - Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).
   `/home` is NFS; `/tmp` is wiped at boot. `/var/tmp` persists.
 - Eval env: `uv` (`~/.local/bin/uv`). The venv lives on LOCAL disk, not in the repo (NFS makes lm-eval's

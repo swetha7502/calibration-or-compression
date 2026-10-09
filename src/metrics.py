@@ -39,6 +39,10 @@ Tests:
               p = min(1, 2 * P(X <= min(n10, n01))), X ~ Bin(n10 + n01, 1/2); p = 1 if there are none.
               (The percentile bootstrap is unreliable with a handful of discordant items, e.g. 4-0.)
   calibration (ECE, debiased L2, Brier, NLL, KL) and their deltas: paired item bootstrap.
+Repeats of one config (e.g. the non-deterministic ExLlamaV2 kernel): within_config() summarizes them as
+within-config spread (no bootstrap): per metric min/max/range/SD over repeats; between repeats: flips,
+allflips, mean KL, max |delta loglik|; plus whether all repeats are bit-identical. This spread is a noise
+source being measured, not an error.
 Bootstrap: B replicates; each draws n item indices with replacement ONCE and applies them to every run,
 so pairwise deltas keep the item pairing. 95% percentile CIs. (Counts and d_acc are bootstrapped too and
 kept in the JSON, but McNemar is the test to report for them.)
@@ -46,6 +50,7 @@ kept in the JSON, but McNemar is the test to report for them.)
 
 import json
 import math
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -280,6 +285,31 @@ def analyze(runs, pairs, mode, B=10_000, seed=0, n_bins=15, chunk=500, ci=0.95):
             "ties": [int(it["tied"].sum()) for it in items],
             "mcnemar": [mcnemar_dict(pit) for pit in pits],
             "pairs": [summarize(p, r) for p, r in zip(point_p, reps_p)]}
+
+
+def within_config(runs, mode, n_bins=15):
+    """Spread over repeats of ONE config (aligned runs). Point estimates only."""
+    names = MODE_RUN_METRICS[mode]
+    items = [per_item(r, mode) for r in runs]
+    n = len(items[0]["target"])
+    classes = ace_classes(items[0]["mask"], n_bins)
+    vals = [run_metrics(it, np.arange(n)[None], n_bins, classes, names) for it in items]
+    metrics = {}
+    for m in names:
+        v = np.array([float(x[m][0]) for x in vals])
+        metrics[m] = {"values": v.tolist(), "min": float(v.min()), "max": float(v.max()),
+                      "range": float(v.max() - v.min()), "sd": float(v.std(ddof=1)) if len(v) > 1 else 0.0}
+    pairs = {"allflips": [], "flips": [], "max_abs_dll": []} | ({"kl": []} if mode == "raw" else {})
+    for i, j in combinations(range(len(runs)), 2):
+        pit = pair_items(items[i], items[j])
+        pairs["allflips"].append(int(pit["allflips"].sum()))
+        pairs["flips"].append(int(pit["flips"].sum()))
+        d = np.where(runs[i]["mask"], np.abs(runs[i]["lls"] - runs[j]["lls"]), 0.0)
+        pairs["max_abs_dll"].append(float(d.max()))
+        if "kl" in pairs:
+            pairs["kl"].append(float(pit["kl"].mean()))
+    bit_identical = all(np.array_equal(r["lls"], runs[0]["lls"], equal_nan=True) for r in runs[1:])
+    return {"n_runs": len(runs), "bit_identical": bit_identical, "metrics": metrics, "pairs": pairs}
 
 
 def mcnemar_dict(pit):

@@ -2,13 +2,18 @@
 
     python src/analyze.py RUN_DIR [RUN_DIR ...] [--task arc_easy] [--pairs all|ref] [--out DIR]
 
-Reads logliks_{task}.jsonl from each run dir (written by run_eval.py). Pairs: `all` = every (i, j), i < j,
-with run i as the reference; `ref` = first run vs each other run. Metric definitions: see src/metrics.py.
+Reads logliks_{task}.jsonl from each run dir (written by run_eval.py). Run dirs are grouped by config (their
+parent dir). Between-config comparisons use the FIRST given run of each config; configs with several runs
+(repeats, e.g. the non-deterministic ExLlamaV2 kernel) also get a within-config spread table.
+Pairs: `all` = every (i, j), i < j, with config i as the reference; `ref` = first config vs each other one.
+Run dirs holding FAILED_OOM.json (run_eval.py ran out of memory) are listed as FAILED_OOM and skipped.
+Metric definitions: see src/metrics.py.
 Prints tables per scoring mode: raw = primary (accuracy, calibration, flips, KL, paired deltas);
 norm = length-normalized, accuracy + flips only. A run with > --max_nonfinite_frac (1%) non-finite option
 logliks is a FAILED_CONFIG: excluded entirely and listed at the top with its count. Among the other runs,
-items with a non-finite loglik in any run are dropped from all of them; the count is in every header. With --out also writes analysis.json (all estimates + CIs, incl.
-deltas not shown in the tables) and the printed tables to analysis.txt.
+items with a non-finite loglik in any run are dropped from all of them; the count is in every header.
+With --out also writes analysis.json (all estimates + CIs, incl. deltas not shown in the tables) and the
+printed tables to analysis.txt.
 """
 
 import argparse
@@ -18,6 +23,8 @@ import sys
 import time
 from itertools import combinations
 from pathlib import Path
+
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import metrics as M  # noqa: E402
@@ -55,6 +62,24 @@ def table(header, rows):
     w = [max(len(str(r[c])) for r in [header, *rows]) for c in range(len(header))]
     line = lambda r: "  ".join(str(x).ljust(w[c]) if c == 0 else str(x).rjust(w[c]) for c, x in enumerate(r))  # noqa: E731
     return "\n".join([line(header), line(["-" * x for x in w]), *map(line, rows)])
+
+
+def render_spread(spread, mode):
+    """Within-config spread table: {config label: within_config() result}."""
+    if not spread:
+        return ""
+    cols = M.MODE_RUN_METRICS[mode]
+    rows = []
+    for name, w in spread.items():
+        rows.append([name, w["n_runs"], "yes" if w["bit_identical"] else "NO"]
+                    + [f"{w['metrics'][m]['range']:.4f}" for m in cols]
+                    + [max(w["pairs"]["allflips"]), max(w["pairs"]["flips"])]
+                    + ([f"{np.mean(w['pairs']['kl']):.2e}"] if "kl" in w["pairs"] else [])
+                    + [f"{max(w['pairs']['max_abs_dll']):.3g}"])
+    head_ = (["config", "runs", "bit-identical"] + [f"range {head(m)}" for m in cols]
+             + ["max allflips", "max flips"] + (["mean KL"] if mode == "raw" else []) + ["max |dLL|"])
+    return ("\nwithin-config spread over repeats (a measured noise source; between-config tables use run 1):\n"
+            + table(head_, rows))
 
 
 def render(res, names, pairs, dropped):
@@ -99,18 +124,32 @@ def main():
     args = p.parse_args()
 
     all_names = labels(args.run_dirs)
-    loaded = [M.load_run(d, args.task) for d in args.run_dirs]
-    ok, failed = M.split_failed(loaded, args.max_nonfinite_frac)
-    failed_info = [{"run": all_names[i], "run_dir": str(args.run_dirs[i]), "n_nonfinite": b, "n_logliks": t,
-                    "frac": b / t} for i, b, t in failed]
-    header = [f"== FAILED_CONFIG (excluded: > {args.max_nonfinite_frac:.0%} non-finite option logliks): "
-              + (str(len(failed)) if failed else "none")]
+    oom = [i for i, d in enumerate(args.run_dirs) if (d / "FAILED_OOM.json").exists()]
+    present = [i for i in range(len(args.run_dirs)) if i not in oom]
+    loaded = {i: M.load_run(args.run_dirs[i], args.task) for i in present}
+    ok_local, failed = M.split_failed([loaded[i] for i in present], args.max_nonfinite_frac)
+    ok = [present[k] for k in ok_local]
+    failed_info = [{"run": all_names[present[k]], "run_dir": str(args.run_dirs[present[k]]), "n_nonfinite": b,
+                    "n_logliks": t, "frac": b / t} for k, b, t in failed]
+    oom_info = [{"run": all_names[i], "run_dir": str(args.run_dirs[i])} for i in oom]
+    header = [f"== FAILED_OOM (out of memory, no results): " + (str(len(oom)) if oom else "none")]
+    header += [f"   {f['run']}" for f in oom_info]
+    header += [f"== FAILED_CONFIG (excluded: > {args.max_nonfinite_frac:.0%} non-finite option logliks): "
+               + (str(len(failed)) if failed else "none")]
     header += [f"   {f['run']}: non-finite {f['n_nonfinite']}/{f['n_logliks']} ({f['frac']:.1%})" for f in failed_info]
     print("\n".join(header))
     if not ok:
-        sys.exit("no usable runs left after FAILED_CONFIG exclusion")
-    names = [all_names[i] for i in ok]
-    runs, dropped = M.align([loaded[i] for i in ok])
+        sys.exit("no usable runs left after FAILED_OOM / FAILED_CONFIG exclusion")
+    aligned, dropped = M.align([loaded[i] for i in ok])
+    by_run = dict(zip(ok, aligned))
+    # group usable runs by config (= parent dir); the first given run represents the config
+    configs = {}
+    for i in ok:
+        configs.setdefault(Path(os.path.abspath(args.run_dirs[i])).parent, []).append(i)
+    reps = [members[0] for members in configs.values()]
+    names = [all_names[i] for i in reps]
+    runs = [by_run[i] for i in reps]
+    repeat_groups = {all_names[m[0]].rsplit("/", 1)[0]: m for m in configs.values() if len(m) > 1}
     if dropped:
         print(f"WARNING: dropped {len(dropped)} items with non-finite logliks in some run (from all runs): "
               f"doc_ids {dropped[:20]}{' ...' if len(dropped) > 20 else ''}", file=sys.stderr)
@@ -123,16 +162,20 @@ def main():
     results, text = [], []
     for mode in args.modes.split(","):
         res = M.analyze(runs, pairs, mode, B=args.B, seed=args.seed, n_bins=args.n_bins)
+        res["within_config"] = {name: M.within_config([by_run[i] for i in members], mode, args.n_bins)
+                                for name, members in repeat_groups.items()}
         results.append(res)
-        text.append(render(res, names, pairs, dropped))
+        text.append(render(res, names, pairs, dropped) + render_spread(res["within_config"], mode))
     text = "\n\n".join(text) + f"\n\n(n_dropped_nonfinite={len(dropped)}, {time.perf_counter() - t0:.0f}s)"
     print(text)
     text = "\n".join(header) + "\n\n" + text
 
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
-        report = {"task": args.task, "run_dirs": [str(args.run_dirs[i]) for i in ok], "labels": names,
+        report = {"task": args.task, "run_dirs": [str(args.run_dirs[i]) for i in reps], "labels": names,
+                  "repeat_groups": {k: [str(args.run_dirs[i]) for i in v] for k, v in repeat_groups.items()},
                   "max_nonfinite_frac": args.max_nonfinite_frac, "failed_configs": failed_info,
+                  "failed_oom": oom_info,
                   "pairs": pairs, "n_dropped_nonfinite": len(dropped), "dropped_doc_ids": dropped,
                   "results": results}
         (args.out / "analysis.json").write_text(json.dumps(report, indent=2))

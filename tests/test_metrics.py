@@ -251,6 +251,40 @@ class TestMcNemar(unittest.TestCase):
         self.assertEqual(res["mcnemar"][0], {"n10": 3, "n01": 1, "p": M.mcnemar_exact(3, 1)})
 
 
+class TestWithinConfig(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(5)
+        self.target = rng.integers(0, 4, 200).tolist()
+        self.base = rng.normal(0, 2, (200, 4))
+
+    def test_identical_repeats_zero_spread(self):
+        r = make_run(self.base.tolist(), self.target)
+        w = M.within_config([r, r, r], "raw")
+        self.assertTrue(w["bit_identical"])
+        self.assertEqual(w["n_runs"], 3)
+        self.assertTrue(all(v["range"] == 0.0 and v["sd"] == 0.0 for v in w["metrics"].values()))
+        self.assertEqual(w["pairs"]["allflips"], [0, 0, 0])
+        self.assertEqual(w["pairs"]["max_abs_dll"], [0.0, 0.0, 0.0])
+
+    def test_nondeterministic_repeats(self):
+        a = make_run(self.base.tolist(), self.target)
+        b_lls = self.base.copy()
+        b_lls[0] = b_lls[0][::-1]                     # changes item 0's prediction (unless symmetric)
+        b = make_run(b_lls.tolist(), self.target)
+        w = M.within_config([a, b], "raw")
+        self.assertFalse(w["bit_identical"])
+        ia, ib = M.per_item(a, "raw"), M.per_item(b, "raw")
+        self.assertEqual(w["pairs"]["allflips"], [int((ia["pred"] != ib["pred"]).sum())])
+        self.assertAlmostEqual(w["metrics"]["acc"]["range"], abs(ia["correct"].mean() - ib["correct"].mean()))
+        self.assertAlmostEqual(w["pairs"]["max_abs_dll"][0], float(np.abs(self.base[0] - self.base[0][::-1]).max()))
+
+    def test_norm_mode_only_acc(self):
+        r = make_run(self.base.tolist(), self.target)
+        w = M.within_config([r, r], "norm")
+        self.assertEqual(list(w["metrics"]), ["acc"])
+        self.assertNotIn("kl", w["pairs"])
+
+
 class TestFailedConfig(unittest.TestCase):
     def test_split_failed_threshold(self):
         good = make_run([[0.0, -1.0]] * 100, [0] * 100)                      # 200 logliks
