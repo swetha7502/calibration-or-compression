@@ -18,6 +18,7 @@ from gptqmodel.nn_modules.qlinear.marlin import MarlinLinear
 from gptqmodel.nn_modules.qlinear.torch import TorchLinear
 from gptqmodel.nn_modules.qlinear.tritonv2 import TritonV2Linear
 from gptqmodel.utils.backend import BACKEND
+from gptqmodel.models._const import DEVICE
 from gptqmodel.utils.importer import select_quant_linear
 
 KERNELS = [TorchLinear, TritonV2Linear, ExllamaV2Linear, MarlinLinear, MacheteLinear, BitblasLinear]
@@ -31,9 +32,10 @@ for desc_act in (False, True):
         t0 = time.perf_counter()
         try:
             ok, err = K.validate(bits=4, group_size=128, desc_act=desc_act, sym=True, in_features=4096,
-                                 out_features=4096, pack_dtype=torch.int32, dtype=torch.float16, device=dev)
+                                 out_features=4096, pack_dtype=torch.int32, dtype=torch.float16,
+                                 device=DEVICE.CUDA)  # DEVICE enum: TorchLinear's declaration check rejects torch.device
             if ok:
-                K.validate_device(dev)
+                K.validate_device(DEVICE.CUDA)
             msg = "OK" if ok else f"NO  {type(err).__name__}: {str(err)[:160]}"
         except Exception as e:  # noqa: BLE001
             msg = f"NO  {type(e).__name__}: {str(e)[:160]}"
@@ -41,8 +43,9 @@ for desc_act in (False, True):
                 traceback.print_exc()
         print(f"  {K.__name__:16s} {msg}   ({time.perf_counter() - t0:.0f}s)")
     try:
-        auto = select_quant_linear(bits=4, group_size=128, desc_act=desc_act, sym=True, device=dev,
-                                   backend=BACKEND.AUTO, dtype=torch.float16, multi_select=True)
+        auto = select_quant_linear(bits=4, group_size=128, desc_act=desc_act, sym=True, device=DEVICE.CUDA,
+                                   backend=BACKEND.AUTO, dtype=torch.float16, pack_dtype=torch.int32,
+                                   multi_select=True)
         print(f"  AUTO candidates (in priority order): {[k.__name__ for k in auto]}")
     except Exception as e:  # noqa: BLE001
         print(f"  AUTO selection failed: {type(e).__name__}: {str(e)[:160]}")
