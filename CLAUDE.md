@@ -15,7 +15,11 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
 - GPTQ kernel is ALWAYS explicit (`--gptq_kernel exllamav2|triton`), never AUTO (GPTQModel's AUTO picks
   Marlin on sm_75). ExLlamaV2 is primary; the kernel is a grid factor for GPTQ models: {exllamav2, triton}.
   **Marlin does not work on Turing**: gptqmodel 7.5.0's validator accepts sm_75, but the CUDA source is guarded
-  by `__CUDA_ARCH__ >= 800` and the JIT build fails. `metadata.json` records
+  by `__CUDA_ARCH__ >= 800` and the JIT build fails.
+  **ExLlamaV2 is NOT deterministic** (src/check_gptq_kernels.py, 2026-10-08): for M <= 16 rows, 10 identical calls
+  give 10 different outputs, and two identical 20-item evals (Qwen2.5-1.5B-GPTQ-Int4, bs1) differ on 19/20 items
+  (max |Δ| 0.125). Its error is 3-17x a dense fp16 matmul. Triton and torch are deterministic and match dense fp16.
+  So "one run per config" does not hold for ExLlamaV2 runs. `metadata.json` records
   `gptq_kernel` and `quant_linear_classes` (the classes actually in the loaded model); a mismatch aborts the run.
 
 ## WORKING RULE: who runs what
