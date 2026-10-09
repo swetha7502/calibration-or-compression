@@ -6,7 +6,9 @@
 Recipes (every knob explicit; library defaults that differ from the classic algorithms are overridden):
   gptq  W4, group 128, sym, desc_act=False, damp 0.01 (GPTQModel 7.5 default is 0.05), true_sequential,
         act_group_aware=False (GPTQModel's GAR reordering, on by default in 7.5, is not classic GPTQ),
-        static_groups=False. Saved in GPTQ format (config.json quant_method "gptq").
+        static_groups=False, fallback=None (GPTQModel 7.5 defaults to an RTN fallback for modules that see
+        < 0.5% of the calibration tokens -- meant for MoE experts; disabled here: classic GPTQ only).
+        Saved in GPTQ format (config.json quant_method "gptq").
         Calibration forward in fp16 with sdpa attention (set explicitly; recorded).
   awq   llm-compressor AWQModifier (duo_scaling, n_grid=20) + QuantizationModifier scheme W4A16_ASYM
         (int4, asymmetric with int8 zero-points as in standard AWQ, group 128), lm_head ignored.
@@ -74,7 +76,9 @@ def quantize_gptq(args, samples):
     offload = Path(args.out).parent / f".offload_{Path(args.out).name}"
     qc = QuantizeConfig(bits=4, group_size=128, sym=True, desc_act=False, damp_percent=0.01,
                         damp_auto_increment=0.01, true_sequential=True, act_group_aware=False,
-                        static_groups=False, offload_to_disk_path=str(offload))
+                        static_groups=False, fallback=None, offload_to_disk_path=str(offload))
+    if qc.fallback is not None:
+        raise SystemExit(f"GPTQ fallback could not be disabled: {qc.fallback}")
     model = GPTQModel.load(args.model, qc, dtype=torch.float16, attn_implementation="sdpa")
     attn = getattr(model.model.config, "_attn_implementation", None)
     if attn != "sdpa":
@@ -84,7 +88,8 @@ def quantize_gptq(args, samples):
     model.quantize(calib, batch_size=1, calibration_sort=None)
     model.save(args.out)  # also saves the tokenizer (gptqmodel models/writer.py)
     return {"library": "gptqmodel", "quantize_config": qc.to_dict(), "batch_size": 1, "calibration_sort": None,
-            "calibration_dtype": "float16", "calibration_attention": attn, "saved_dtype": "float16"}
+            "calibration_dtype": "float16", "calibration_attention": attn, "saved_dtype": "float16",
+            "fallback": None, "fallback_note": "disabled (QuantizeConfig fallback=None): no RTN fallback, classic GPTQ"}
 
 
 def quantize_awq(args, samples):

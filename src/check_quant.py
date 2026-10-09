@@ -7,7 +7,9 @@ Checks (any failure -> exit 1 with the reasons; pass -> writes CHECKPOINT_DIR/va
         case-insensitive); no "Skipping smooth_layer".
   awq   recipe.json awq_smoothing: smoothed == resolved == expected (3 x decoder layers), skipped == 0.
   gptq  the per-module log lines {'process': 'gptq', 'layer': .., 'module': .., 'loss': ..} cover exactly
-        7 x decoder layers modules (q,k,v,o,gate,up,down), each with a finite loss.
+        7 x decoder layers modules (q,k,v,o,gate,up,down), each with a finite numeric loss (a fallback module
+        logs loss "fallback(rtn): ..."), each having seen all n_samples x seqlen calibration tokens; no
+        "fallback quantization" log line; recipe.json records the fallback as disabled (None).
 """
 
 import argparse
@@ -48,7 +50,7 @@ def check(method, log_text, ckpt):
         elif n_layers and sm["expected"] != 3 * n_layers:
             problems.append(f"AWQ expected {sm['expected']} != 3 x {n_layers} layers")
     if method == "gptq":
-        mods = {}
+        mods, samples, fallback_mods = {}, {}, []
         for ln in lines:
             if "'process': 'gptq'" not in ln or "{" not in ln:
                 continue
@@ -57,8 +59,29 @@ def check(method, log_text, ckpt):
             except (ValueError, SyntaxError):
                 problems.append(f"unparseable GPTQ log line: {ln.strip()[:120]}")
                 continue
-            mods[(int(d["layer"]), d["module"])] = float(d["loss"])
+            key = (int(d["layer"]), d["module"])
+            if str(d["loss"]).startswith("fallback"):
+                fallback_mods.append(key)
+                continue
+            mods[key] = float(d["loss"])
+            if "samples" in d:
+                samples[key] = int(d["samples"])
         nonfinite = [k for k, v in mods.items() if not math.isfinite(v)]
+        if fallback_mods:
+            problems.append(f"{len(fallback_mods)} GPTQ module(s) used the RTN fallback, e.g. {fallback_mods[:3]}")
+        fb_lines = sum("fallback quantization" in ln for ln in lines)
+        if fb_lines:
+            problems.append(f"{fb_lines} 'fallback quantization' log line(s)")
+        if recipe_path.exists():
+            rec = json.loads(recipe_path.read_text())
+            if rec["recipe"].get("fallback", "missing") is not None:
+                problems.append(f"recipe.json fallback is {rec['recipe'].get('fallback', 'missing')!r}, expected None")
+            want = rec["calibration"]["n_samples"] * rec["calibration"]["seqlen"]
+            short = {k: v for k, v in samples.items() if v != want}
+            info["gptq_samples_per_module"] = sorted(set(samples.values()))
+            if not samples or short:
+                problems.append(f"{len(short) if samples else 'no'} GPTQ module(s) without all {want} calibration "
+                                f"tokens, e.g. {list(short.items())[:3]}")
         info["gptq_modules"] = len(mods)
         info["gptq_max_loss"] = max(mods.values()) if mods else None
         if n_layers is None or len(mods) != 7 * n_layers:

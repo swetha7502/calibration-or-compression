@@ -14,9 +14,11 @@
 #           SMOKE=1 scripts/quantize_qwen.sh
 # Launch:   normally via scripts/overnight_2.sh; alone:
 #           tmux new -d -s quant 'cd ~/projects/quant-noise-floor && scripts/quantize_qwen.sh'
-# Runtime:  ~5-9 h (estimate, not measured at 7B yet). GPTQ (fp16): smoke 1.5B took 2 min -> ~20-40 min per 7B
-#           checkpoint. AWQ now calibrates in FP32 (no tensor cores on Turing for fp32): ~1-2 h per 7B checkpoint.
-#           6 checkpoints + load tests (~1 min each). The re-run smoke test gives the AWQ fp32 number to scale.
+# Runtime:  ~9-15 h (scaled from the 1.5B smoke run, 2026-10-09: 8 x 512 -> 128 x 2048 tokens = 64x, layers ~5x):
+#           AWQ  ~2.2-4 h per checkpoint (fp32 grid search = 20 forwards/layer over all tokens, ~8.8e16 FLOP;
+#                smoke: 49 s of smoothing at ~5.7 TFLOP/s fp32), x3.
+#           GPTQ ~0.7-1 h per checkpoint (fp16 forwards ~4.4 s x 320 + per-module solve ~10-13x smoke), x3.
+#           Load tests ~1 min each.
 #           Each checkpoint's log: $QNF/checkpoints/logs/{method}_s{seed}.log; invalid ones -> *.FAILED_<ts>/.
 # Resume:   re-run the same command; complete checkpoints (recipe.json) and finished load tests are skipped.
 # Output:   logs/quantize_qwen_<timestamp>.log

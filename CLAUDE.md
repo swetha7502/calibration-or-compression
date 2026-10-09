@@ -65,8 +65,12 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   AWQ), duo_scaling, n_grid 20, lm_head not quantized. `SMOKE=1` = 1.5B, 8 x 512 tokens, separate dirs.
   **AWQ calibrates in FP32**: llm-compressor forces EAGER attention during calibration (not configurable), and
   Qwen2.5 + fp16 + eager overflows to NaN from layer 0. In fp16 every AWQ smoothing was silently skipped
-  (= plain RTN; smoke test 2026-10-09). The model is cast to fp16 before saving. GPTQ calibrates in fp16 with sdpa.
-  recipe.json records calibration_dtype and calibration_attention.
+  (= plain RTN; smoke test 2026-10-09). The model is cast to fp16 before saving.
+  **Calibration numerics: GPTQ = fp16 + sdpa; AWQ = fp32 + eager (eager forced by llm-compressor).**
+  recipe.json records calibration_dtype and calibration_attention. GPTQ RTN fallback is DISABLED (fallback=None;
+  GPTQModel 7.5 default is RTN for modules seeing < 0.5% of calibration tokens); check_quant.py fails on any
+  fallback module or any module that did not see all n_samples x seqlen tokens.
+  Cost (scaled from the 1.5B smoke run): AWQ fp32 ~2.2-4 h and GPTQ ~0.7-1 h per 7B checkpoint.
 - Quantization must fail loudly (quantize_qwen.sh): src/check_quant.py on each checkpoint's own log
   (`$CKPT/logs/`) rejects any NaN/inf log line, any "Skipping smooth_layer", AWQ smoothed != resolved != 3 x
   layers, GPTQ modules != 7 x layers or a non-finite loss. Invalid checkpoints are moved to `*.FAILED_<ts>/`.
