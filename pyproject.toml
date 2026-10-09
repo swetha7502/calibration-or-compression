@@ -5,9 +5,11 @@ requires-python = "==3.11.*"
 dependencies = [
     "accelerate==1.15.0",
     "bitsandbytes==0.50.2",
+    "compressed-tensors==0.19.0",  # load llm-compressor checkpoints (AWQ etc.)
     "datasets==5.1.0",
+    "gptqmodel==7.5.0",  # GPTQ inference kernels; single eval stack for fp and quantized models
     "lm-eval==0.4.13",
-    "numpy==2.4.6",
+    "numpy==2.2.6",  # gptqmodel 7.5.0 pins numpy==2.2.6 (was 2.4.6)
     "torch==2.14.1",
     "transformers==5.19.0",
 ]

@@ -43,7 +43,11 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
       export UV_PROJECT_ENVIRONMENT=/var/tmp/smv5809/qnf/venv UV_CACHE_DIR=/var/tmp/smv5809/qnf/uv_cache \
              HF_HOME=/var/tmp/smv5809/qnf/hf_home
   then `uv run --frozen ...`.
-  Quantization tools (gptqmodel, llmcompressor) live in a SEPARATE env — don't add them to the eval env:
+  **Single eval stack:** the eval env also has gptqmodel 7.5.0 (GPTQ inference kernels) and compressed-tensors
+  0.19.0 (llm-compressor checkpoints), so fp and quantized models are evaluated with the same torch/transformers.
+  gptqmodel pins numpy==2.2.6 (verified bit-identical to the numpy 2.4.6 stack on 20 items; 7B recheck:
+  scripts/recheck_baseline.sh).
+  Quantization tools (llmcompressor, gptqmodel quantization) run in a SEPARATE env that only PRODUCES checkpoints:
       cd envs/quant && export UV_PROJECT_ENVIRONMENT=/var/tmp/smv5809/qnf/venv-quant \
              UV_CACHE_DIR=/var/tmp/smv5809/qnf/uv_cache HF_HOME=/var/tmp/smv5809/qnf/hf_home
   then `uv run --frozen ...` (pins in `envs/quant/pyproject.toml` + `envs/quant/uv.lock`; torch 2.14.0 /

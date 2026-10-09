@@ -122,7 +122,7 @@ def _model_commit(args, model):
 def collect_metadata(args, model, run_dir):
     gpu_name = torch.cuda.get_device_name(0)
     pkgs = ["torch", "transformers", "accelerate", "bitsandbytes", "lm_eval", "datasets",
-            "numpy", "tokenizers", "safetensors", "huggingface_hub"]
+            "numpy", "tokenizers", "safetensors", "huggingface_hub", "gptqmodel", "compressed-tensors"]
     return {
         "gpu_name": gpu_name,
         "gpu_capability": ".".join(map(str, torch.cuda.get_device_capability(0))),
