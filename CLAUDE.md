@@ -26,11 +26,16 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
 - After writing a script, tell the user only: what it runs, how long it should take,
   and which file to send back when it's done.
 
-## Machine / paths (current dev box)
+## Hardware (final): Quadro RTX 6000 only, fp16 only
 
-- GPU: Quadro RTX 6000 (Turing, sm_75). **Pre-Ampere: no native bf16, no flash SDPA.**
-  All results from this machine are DEV-ONLY (`metadata.json` has `dev_only: true` + GPU name).
-  Default dtype is fp16 here; do not run bf16 on this box.
+- GPU: Quadro RTX 6000 (Turing, sm_75, 24 GB). **This is the study hardware; results from it are the real
+  results.** No other GPU is coming. Pre-Ampere: no native bf16, no flash SDPA, so **fp16 only** (`run_eval.py`
+  no longer accepts bfloat16). (Run dirs from before 2026-10-08 still say `dev_only: true` in metadata.json;
+  ignore that field.)
+- Known-invalid configs (do not use; analyze.py excludes them as FAILED_CONFIG at > 1% non-finite logliks):
+  - **Qwen2.5-7B + fp16 + eager = invalid on Turing (overflow).** ~95% of logliks non-finite, acc at chance,
+    at every batch size. sdpa is fine.
+- Memory: Qwen2.5-7B fp16, arc_easy: **max batch 32 (bs32 peaks at 18.8 GB)**.
 - Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).
   `/home` is NFS; `/tmp` is wiped at boot. `/var/tmp` persists.
 - Eval env: `uv` (`~/.local/bin/uv`). The venv lives on LOCAL disk, not in the repo (NFS makes lm-eval's
@@ -38,10 +43,17 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
       export UV_PROJECT_ENVIRONMENT=/var/tmp/smv5809/qnf/venv UV_CACHE_DIR=/var/tmp/smv5809/qnf/uv_cache \
              HF_HOME=/var/tmp/smv5809/qnf/hf_home
   then `uv run --frozen ...`.
-  Quantization tools (gptqmodel, llmcompressor) get their own separate env later — don't add them here.
+  Quantization tools (gptqmodel, llmcompressor) live in a SEPARATE env — don't add them to the eval env:
+      cd envs/quant && export UV_PROJECT_ENVIRONMENT=/var/tmp/smv5809/qnf/venv-quant \
+             UV_CACHE_DIR=/var/tmp/smv5809/qnf/uv_cache HF_HOME=/var/tmp/smv5809/qnf/hf_home
+  then `uv run --frozen ...` (pins in `envs/quant/pyproject.toml` + `envs/quant/uv.lock`; torch 2.14.0 /
+  transformers 5.17.0 there, because llmcompressor caps them). GPTQModel JIT-compiles its CUDA kernels on first use:
+  needs `CUDA_HOME=/usr/local/cuda` (nvcc 13.2) and `TORCH_CUDA_ARCH_LIST=7.5`.
 
 ## Commands
 
     uv run --frozen python src/run_eval.py --model Qwen/Qwen2.5-1.5B-Instruct --method fp \
         --batch_size 1 --dtype float16 --attn_impl sdpa --tasks arc_easy --run_id 1
     uv run --frozen python src/check_identical.py RUN_DIR [RUN_DIR ...]
+    uv run --frozen python src/analyze.py RUN_DIR [RUN_DIR ...] --out DIR    # CPU only; ~1 min for 5 runs
+    uv run --frozen python -m unittest discover -s tests

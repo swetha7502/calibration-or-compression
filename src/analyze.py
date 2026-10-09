@@ -5,8 +5,9 @@
 Reads logliks_{task}.jsonl from each run dir (written by run_eval.py). Pairs: `all` = every (i, j), i < j,
 with run i as the reference; `ref` = first run vs each other run. Metric definitions: see src/metrics.py.
 Prints tables per scoring mode: raw = primary (accuracy, calibration, flips, KL, paired deltas);
-norm = length-normalized, accuracy + flips only. Items with a non-finite loglik in any run are dropped from
-all runs; the count is in every header. With --out also writes analysis.json (all estimates + CIs, incl.
+norm = length-normalized, accuracy + flips only. A run with > --max_nonfinite_frac (1%) non-finite option
+logliks is a FAILED_CONFIG: excluded entirely and listed at the top with its count. Among the other runs,
+items with a non-finite loglik in any run are dropped from all of them; the count is in every header. With --out also writes analysis.json (all estimates + CIs, incl.
 deltas not shown in the tables) and the printed tables to analysis.txt.
 """
 
@@ -63,8 +64,8 @@ def render(res, names, pairs, dropped):
            f"  B={res['B']}  {int(res['ci'] * 100)}% percentile CIs"
            + (f"  bins={res['n_bins']}  ace_classes={res['ace_classes']}" if res["mode"] == "raw" else
               "  [acc + flips only: length-normalized softmax is near-uniform]")]
-    out.append(table(["run", *map(head, rcols)], [[nm] + [cell(m, r[m]) for m in rcols]
-                                                   for nm, r in zip(names, res["runs"])]))
+    out.append(table(["run", *map(head, rcols), "ties"], [[nm] + [cell(m, r[m]) for m in rcols] + [t]
+                                                           for nm, r, t in zip(names, res["runs"], res["ties"])]))
     if pairs:
         pname = [f"{names[i]} -> {names[j]}" for i, j in pairs]
         fcols = [c for c in FLIP_COLS if c in res["pairs"][0]]
@@ -88,15 +89,29 @@ def main():
     p.add_argument("--B", type=int, default=10_000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n_bins", type=int, default=15)
+    p.add_argument("--max_nonfinite_frac", type=float, default=M.MAX_NONFINITE_FRAC)
     p.add_argument("--out", type=Path, default=None)
     args = p.parse_args()
 
-    names = labels(args.run_dirs)
-    runs, dropped = M.align([M.load_run(d, args.task) for d in args.run_dirs])
+    all_names = labels(args.run_dirs)
+    loaded = [M.load_run(d, args.task) for d in args.run_dirs]
+    ok, failed = M.split_failed(loaded, args.max_nonfinite_frac)
+    failed_info = [{"run": all_names[i], "run_dir": str(args.run_dirs[i]), "n_nonfinite": b, "n_logliks": t,
+                    "frac": b / t} for i, b, t in failed]
+    header = [f"== FAILED_CONFIG (excluded: > {args.max_nonfinite_frac:.0%} non-finite option logliks): "
+              + (str(len(failed)) if failed else "none")]
+    header += [f"   {f['run']}: non-finite {f['n_nonfinite']}/{f['n_logliks']} ({f['frac']:.1%})" for f in failed_info]
+    print("\n".join(header))
+    if not ok:
+        sys.exit("no usable runs left after FAILED_CONFIG exclusion")
+    names = [all_names[i] for i in ok]
+    runs, dropped = M.align([loaded[i] for i in ok])
     if dropped:
         print(f"WARNING: dropped {len(dropped)} items with non-finite logliks in some run (from all runs): "
               f"doc_ids {dropped[:20]}{' ...' if len(dropped) > 20 else ''}", file=sys.stderr)
     n = len(runs)
+    if n < 2:
+        print("(only one usable run: no pairs)")
     pairs = list(combinations(range(n), 2)) if args.pairs == "all" else [(0, j) for j in range(1, n)]
 
     t0 = time.perf_counter()
@@ -107,10 +122,12 @@ def main():
         text.append(render(res, names, pairs, dropped))
     text = "\n\n".join(text) + f"\n\n(n_dropped_nonfinite={len(dropped)}, {time.perf_counter() - t0:.0f}s)"
     print(text)
+    text = "\n".join(header) + "\n\n" + text
 
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
-        report = {"task": args.task, "run_dirs": [str(d) for d in args.run_dirs], "labels": names,
+        report = {"task": args.task, "run_dirs": [str(args.run_dirs[i]) for i in ok], "labels": names,
+                  "max_nonfinite_frac": args.max_nonfinite_frac, "failed_configs": failed_info,
                   "pairs": pairs, "n_dropped_nonfinite": len(dropped), "dropped_doc_ids": dropped,
                   "results": results}
         (args.out / "analysis.json").write_text(json.dumps(report, indent=2))

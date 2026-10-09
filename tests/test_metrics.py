@@ -49,6 +49,15 @@ class TestPerItem(unittest.TestCase):
         np.testing.assert_allclose(it["p"][0], it["p"][1])
         self.assertTrue(np.isfinite(it["nll"]).all())
 
+    def test_ties_first_index_and_count(self):
+        run = make_run([[-1.0, -2.0, -1.0], [-3.0, -1.0, -1.0], [-1.0, -2.0]], target=[2, 1, 0])
+        it = M.per_item(run, "raw")
+        self.assertEqual(it["pred"].tolist(), [0, 1, 0])          # first max wins, like np.argmax / lm-eval
+        self.assertEqual(it["correct"].tolist(), [0.0, 1.0, 1.0])  # item 0: target is the 2nd tied option
+        self.assertEqual(it["tied"].tolist(), [True, True, False])
+        res = M.analyze([run], [], "raw", B=50, seed=0)
+        self.assertEqual(res["ties"], [2])
+
     def test_norm_mode_matches_acc_norm(self):
         # raw prefers option 0 (-4 > -6); per-char prefers option 1 (-6/6 = -1 > -4/2 = -2)
         run = make_run([[-4.0, -6.0]], target=[1], lens=[[2, 6]])
@@ -214,6 +223,27 @@ class TestBootstrapAndAnalyze(unittest.TestCase):
         b["target"][0] = (b["target"][0] + 1) % 4
         with self.assertRaises(ValueError):
             M.align([self.a, b])
+
+
+class TestFailedConfig(unittest.TestCase):
+    def test_split_failed_threshold(self):
+        good = make_run([[0.0, -1.0]] * 100, [0] * 100)                      # 200 logliks
+        one_bad = {k: v.copy() for k, v in good.items()}
+        one_bad["lls"][3, 1] = np.nan                                         # 1/200 = 0.5% -> usable
+        overflow = {k: v.copy() for k, v in good.items()}
+        overflow["lls"][:90, :] = np.inf                                      # 180/200 -> FAILED
+        ok, failed = M.split_failed([good, one_bad, overflow])
+        self.assertEqual(ok, [0, 1])
+        self.assertEqual(failed, [(2, 180, 200)])
+        self.assertEqual(M.nonfinite_count(one_bad), (1, 200))
+        # threshold is strict ">": exactly 1% stays usable
+        edge = {k: v.copy() for k, v in good.items()}
+        edge["lls"][0, :] = np.nan
+        self.assertEqual(M.split_failed([edge])[0], [0])
+
+    def test_padding_not_counted_as_nonfinite(self):
+        run = make_run([[0.0, -1.0, -2.0], [0.0, -1.0]], [0, 0])               # padded slot is NaN in lls
+        self.assertEqual(M.nonfinite_count(run), (0, 5))
 
 
 class TestLoad(unittest.TestCase):

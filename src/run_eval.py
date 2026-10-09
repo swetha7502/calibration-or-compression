@@ -38,9 +38,6 @@ from lm_eval.utils import handle_non_serializable  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RESULTS_ROOT = os.environ.get("QNF_RESULTS", "/var/tmp/smv5809/qnf/results")
-# GPUs whose results are dev-only (not comparable to the real study hardware).
-DEV_ONLY_GPU_SUBSTRINGS = ("RTX 6000",)  # Quadro RTX 6000 (Turing)
-
 DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
 DTYPE_SHORT = {"float16": "fp16", "bfloat16": "bf16", "float32": "fp32"}
 METHODS = ("fp", "bnb_int8", "bnb_nf4", "prequant")
@@ -53,7 +50,8 @@ def parse_args():
     p.add_argument("--method", required=True, choices=METHODS,
                    help="fp: unquantized; bnb_*: bitsandbytes on-the-fly; prequant: load an already-quantized checkpoint as-is")
     p.add_argument("--batch_size", required=True, type=int, help="explicit integer; 'auto' is forbidden")
-    p.add_argument("--dtype", default="float16", choices=DTYPES)
+    p.add_argument("--dtype", default="float16", choices=("float16", "float32"),
+                   help="study hardware (Quadro RTX 6000, sm_75) has no native bf16: fp16 is the study dtype")
     p.add_argument("--attn_impl", default="sdpa", choices=("sdpa", "eager"))
     p.add_argument("--tasks", required=True, help="comma-separated lm-eval task names")
     p.add_argument("--run_id", required=True, type=int)
@@ -126,7 +124,6 @@ def collect_metadata(args, model, run_dir):
     pkgs = ["torch", "transformers", "accelerate", "bitsandbytes", "lm_eval", "datasets",
             "numpy", "tokenizers", "safetensors", "huggingface_hub"]
     return {
-        "dev_only": any(s in gpu_name for s in DEV_ONLY_GPU_SUBSTRINGS),
         "gpu_name": gpu_name,
         "gpu_capability": ".".join(map(str, torch.cuda.get_device_capability(0))),
         "gpu_driver": _cmd(["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader", "-i", "0"]),

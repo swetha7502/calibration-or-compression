@@ -1,7 +1,9 @@
 #!/bin/bash
-# Dev grid (dev-only, Quadro RTX 6000): Qwen2.5-7B-Instruct, arc_easy, fp16.
+# Dev grid (Quadro RTX 6000): Qwen2.5-7B-Instruct, arc_easy, fp16.
 #   batch {1,4,16,32} x attn {sdpa,eager}, 1 run each, + a repeat of bs16/sdpa (determinism check).
-#   Then: NaN/inf summary per run, check_identical (repeat; and bs1/sdpa vs all), analyze.py on all 8 configs.
+#   Then: NaN/inf summary per run, check_identical (repeat; and bs1/sdpa vs all), analyze.py on all 8 configs
+#   (runs with > 1% non-finite logliks are excluded there as FAILED_CONFIG).
+#   Result (2026-10-07): all 4 eager runs FAILED (fp16 overflow, ~95% non-finite); sdpa fine. See CLAUDE.md.
 #
 # Launch:   tmux new -d -s grid 'cd ~/projects/quant-noise-floor && scripts/grid_dev.sh'
 # Runtime:  ~1-1.5 h (estimate; nothing 7B has run on this box yet). First launch also downloads ~15 GB

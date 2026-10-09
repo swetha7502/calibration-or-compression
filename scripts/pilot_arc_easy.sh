@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pilot (dev-only, Quadro RTX 6000): Qwen2.5-1.5B-Instruct, arc_easy, fp16, sdpa.
+# Pilot (Quadro RTX 6000): Qwen2.5-1.5B-Instruct, arc_easy, fp16, sdpa.
 #   3 runs at batch 1 -> check bit-identical; 1 run at batch 16 -> compare to batch 1 run1.
 #
 # Launch:   tmux new -d -s pilot 'cd ~/projects/quant-noise-floor && scripts/pilot_arc_easy.sh'

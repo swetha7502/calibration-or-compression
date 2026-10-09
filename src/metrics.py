@@ -8,7 +8,16 @@ Scoring modes (both a softmax over the options, temperature 1):
   norm  softmax(loglik / choice_len)    -- robustness; argmax == lm-eval `acc_norm`. acc + flips ONLY:
         per-char normalization shrinks score gaps ~40x, so this softmax is near-uniform and its
         calibration / KL numbers are meaningless.
-Prediction = argmax score (first max on ties, like np.argmax in lm-eval); confidence = max prob.
+Prediction = argmax score; confidence = max prob.
+Ties: when several options share the max score, the prediction is the FIRST (lowest-index) of them, i.e.
+np.argmax -- the same rule lm-eval uses (lm_eval/api/task.py: `pred = np.argmax(lls)`, and
+`np.argmax(lls / completion_len)` for acc_norm; pinned commit ddd6722). So a tied item is correct only if
+the target is the first tied option, and its confidence is the (shared) max prob. Ties are rare; the
+per-run count (`ties`, items whose max score is attained by >= 2 options) is reported next to each run.
+
+Run-level exclusion: a run whose fraction of non-finite option logliks exceeds max_nonfinite_frac (default
+1%) is a FAILED_CONFIG (e.g. fp16 overflow) and is excluded entirely. Among the remaining runs, items with
+any non-finite loglik in any run are dropped from all of them (joint drop, keeps pairing).
 
 Per-run metrics (means over items):
   acc, brier (multiclass: sum_k (p_k - y_k)^2), nll (-log p_target),
@@ -47,6 +56,8 @@ def pair_metric_names(mode):
 
 # ---------------------------------------------------------------- loading
 
+MAX_NONFINITE_FRAC = 0.01
+
 def load_logliks(path):
     """-> dict(doc_ids (n,), target (n,), lls (n, K) NaN-padded, mask (n, K) bool, lens (n, K))."""
     with open(path) as f:
@@ -59,6 +70,20 @@ def load_logliks(path):
         lls[i, :m], lens[i, :m], mask[i, :m] = r["lls"], r["choice_lens"], True
     return {"doc_ids": np.array([r["doc_id"] for r in rows]), "target": np.array([int(r["target"]) for r in rows]),
             "lls": lls, "mask": mask, "lens": lens}
+
+
+def nonfinite_count(run):
+    """-> (number of non-finite option logliks, number of option logliks)."""
+    return int((run["mask"] & ~np.isfinite(run["lls"])).sum()), int(run["mask"].sum())
+
+
+def split_failed(runs, max_frac=MAX_NONFINITE_FRAC):
+    """-> (indices of usable runs, [(index, n_nonfinite, n_total)] of FAILED_CONFIG runs)."""
+    ok, failed = [], []
+    for i, r in enumerate(runs):
+        bad, tot = nonfinite_count(r)
+        (failed.append((i, bad, tot)) if bad > max_frac * tot else ok.append(i))
+    return ok, failed
 
 
 def align(runs):
@@ -91,11 +116,13 @@ def per_item(run, mode):
     mask, target = run["mask"], run["target"]
     logp = option_logprobs(scores, mask)
     p = np.exp(logp)
-    pred = np.argmax(np.where(mask, scores, -np.inf), -1)  # from scores, not p: avoids underflow ties
+    valid = np.where(mask, scores, -np.inf)
+    pred = np.argmax(valid, -1)  # first max on ties (= lm-eval); from scores, not p: avoids underflow ties
+    tied = (valid == valid.max(-1, keepdims=True)).sum(-1) > 1
     onehot = np.eye(p.shape[1])[target]
     return {"logp": logp, "p": p, "mask": mask, "target": target, "pred": pred,
             "conf": p[np.arange(len(p)), pred], "correct": (pred == target).astype(np.float64),
-            "nll": -logp[np.arange(len(p)), target], "brier": ((p - onehot) ** 2).sum(-1)}
+            "nll": -logp[np.arange(len(p)), target], "brier": ((p - onehot) ** 2).sum(-1), "tied": tied}
 
 
 def pair_items(a, b):
@@ -153,6 +180,8 @@ def ece_l2_debiased_sq(conf, correct, bin_ids, n_bins):
 
 def ace(p, mask, target, n_bins, classes):
     """Nixon et al. 2019 ACE over the given option positions; equal-mass bins within each class."""
+    if not classes:  # no position has >= n_bins items (tiny inputs): ACE undefined
+        return np.full(p.shape[:-2], np.nan)
     per_class = []
     for k in classes:
         pk, vk = p[..., k], mask[..., k]
@@ -233,6 +262,7 @@ def analyze(runs, pairs, mode, B=10_000, seed=0, n_bins=15, chunk=500, ci=0.95):
     return {"mode": mode, "n_items": n, "B": B, "seed": seed, "n_bins": n_bins, "ci": ci,
             "ace_classes": classes if mode == "raw" else None,
             "runs": [summarize(p, r) for p, r in zip(point_r, reps_r)],
+            "ties": [int(it["tied"].sum()) for it in items],
             "pairs": [summarize(p, r) for p, r in zip(point_p, reps_p)]}
 
 
