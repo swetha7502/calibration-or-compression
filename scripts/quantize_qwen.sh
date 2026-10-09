@@ -14,8 +14,10 @@
 #           SMOKE=1 scripts/quantize_qwen.sh
 # Launch:   normally via scripts/overnight_2.sh; alone:
 #           tmux new -d -s quant 'cd ~/projects/quant-noise-floor && scripts/quantize_qwen.sh'
-# Runtime:  ~3-5 h (estimate, nothing measured on this GPU yet: GPTQ ~20-40 min and AWQ ~30-60 min per
-#           checkpoint on 7B; 6 checkpoints; load tests ~1 min each). The smoke run gives the first real numbers.
+# Runtime:  ~5-9 h (estimate, not measured at 7B yet). GPTQ (fp16): smoke 1.5B took 2 min -> ~20-40 min per 7B
+#           checkpoint. AWQ now calibrates in FP32 (no tensor cores on Turing for fp32): ~1-2 h per 7B checkpoint.
+#           6 checkpoints + load tests (~1 min each). The re-run smoke test gives the AWQ fp32 number to scale.
+#           Each checkpoint's log: $QNF/checkpoints/logs/{method}_s{seed}.log; invalid ones -> *.FAILED_<ts>/.
 # Resume:   re-run the same command; complete checkpoints (recipe.json) and finished load tests are skipped.
 # Output:   logs/quantize_qwen_<timestamp>.log
 
@@ -42,6 +44,23 @@ quant_py() {
 
 prefetch_model $MODEL
 
+# Base model on the same 20 load-test items (fp16, sdpa, bs1), so a do-nothing or broken quantization is visible.
+BASE_LT="$LOADTEST_ROOT/${LABEL_PREFIX}-base/fp/bs1_fp16_sdpa_limit20/run1"
+if [[ ! -f $BASE_LT/metadata.json ]]; then
+  echo "-- load test base model  $(date +%T)"
+  "$UV" run --frozen python src/run_eval.py --model $MODEL --model_label "${LABEL_PREFIX}-base" --method fp \
+    --batch_size 1 --dtype float16 --attn_impl sdpa --tasks arc_easy --run_id 1 --limit 20 \
+    --results_root "$LOADTEST_ROOT" $([[ -d $BASE_LT ]] && echo --overwrite) > /dev/null 2> "$QNF/tmp/loadtest_base.err" \
+    || echo "!! base-model load test failed (stderr: $QNF/tmp/loadtest_base.err)"
+fi
+
+# mark_invalid DIR REASON — move an invalid checkpoint aside (kept for inspection; resume re-quantizes).
+mark_invalid() {
+  local dest="$1.FAILED_$(date +%Y%m%d_%H%M%S)"
+  [[ -d $1 ]] && mv "$1" "$dest" && echo "$2" > "$dest/FAILED_REASON.txt"
+  echo "!! INVALID checkpoint $(basename "$1"): $2  (moved to $dest)"
+}
+
 for seed in "${SEEDS[@]}"; do
   calib="$CALIB/c4_${LABEL_PREFIX}_n${N_SAMPLES}_l${SEQLEN}_s${seed}.json"
   if [[ ! -f $calib ]]; then
@@ -51,21 +70,42 @@ for seed in "${SEEDS[@]}"; do
   fi
   for method in "${METHODS[@]}"; do
     out="$CKPT/${method}_s${seed}"
+    qlog="$CKPT/logs/${method}_s${seed}.log"
     tag="$method seed $seed"
-    if [[ -f $out/recipe.json ]]; then
-      echo "-- SKIP  quantize $tag (complete: $out)"; N_SKIPPED=$((N_SKIPPED + 1))
+    mkdir -p "$CKPT/logs"
+    if [[ -f $out/validation.json ]]; then
+      echo "-- SKIP  quantize $tag (validated: $out)"; N_SKIPPED=$((N_SKIPPED + 1))
     else
-      echo "-- START quantize $tag  $(date +%T)"
-      t0=$SECONDS
-      if quant_py ../../src/quantize.py --method $method --seed $seed --model $MODEL --calib "$calib" --out "$out"; then
-        echo "-- DONE  quantize $tag  $(( (SECONDS - t0) / 60 )) min"; N_DONE=$((N_DONE + 1))
-      else
-        echo "!! FAILED quantize $tag  (exit $?)  $(( (SECONDS - t0) / 60 )) min"; N_FAILED=$((N_FAILED + 1)); continue
+      valid=
+      if [[ -f $out/recipe.json ]]; then       # finished earlier but never validated: validate from its log
+        echo "-- validate existing $tag"
+        if "$UV" run --frozen python src/check_quant.py --method $method --log "$qlog" --ckpt "$out"; then
+          valid=1
+        else
+          mark_invalid "$out" "existing checkpoint failed check_quant.py (log: $qlog); re-quantizing"
+        fi
       fi
-      rm -rf "$CKPT/.offload_${method}_s${seed}"
+      if [[ -z $valid ]]; then
+        [[ -d $out ]] && mark_invalid "$out" "partial checkpoint (no recipe.json) from an interrupted run"
+        echo "-- START quantize $tag  $(date +%T)"
+        t0=$SECONDS
+        quant_py ../../src/quantize.py --method $method --seed $seed --model $MODEL --calib "$calib" --out "$out" 2>&1 | tee "$qlog"
+        rc=${PIPESTATUS[0]}
+        rm -rf "$CKPT/.offload_${method}_s${seed}"
+        if [[ $rc -ne 0 ]]; then
+          echo "!! FAILED quantize $tag  (exit $rc)  $(( (SECONDS - t0) / 60 )) min"; N_FAILED=$((N_FAILED + 1))
+          mark_invalid "$out" "quantize.py exit $rc (see $qlog)"; continue
+        fi
+        echo "-- DONE  quantize $tag  $(( (SECONDS - t0) / 60 )) min"
+        # Fail loudly: NaN/inf in the log, skipped AWQ smoothings, wrong smoothed/quantized module counts.
+        if ! "$UV" run --frozen python src/check_quant.py --method $method --log "$qlog" --ckpt "$out"; then
+          N_FAILED=$((N_FAILED + 1)); mark_invalid "$out" "check_quant.py failed (see $qlog)"; continue
+        fi
+      fi
+      N_DONE=$((N_DONE + 1))
     fi
 
-    # load test in the EVAL env
+    # load test in the EVAL env + comparison with the base model on the same 20 items
     label="${LABEL_PREFIX}-${method}_s${seed}"
     kernel_args=(); kdir=prequant
     [[ $method == gptq ]] && { kernel_args=(--gptq_kernel triton); kdir=prequant_triton; }
@@ -76,31 +116,16 @@ for seed in "${SEEDS[@]}"; do
         "${kernel_args[@]}" --batch_size 1 --dtype float16 --attn_impl sdpa --tasks arc_easy --run_id 1 \
         --limit 20 --results_root "$LOADTEST_ROOT" $([[ -d $lt ]] && echo --overwrite) > /dev/null 2> "$QNF/tmp/loadtest_$label.err"
     fi
-    "$UV" run --frozen python - "$lt" "$method" <<'EOF' || N_LOAD_FAIL=$((N_LOAD_FAIL + 1))
-import json, sys
-from pathlib import Path
-d, method = Path(sys.argv[1]), sys.argv[2]
-if not (d / "metadata.json").exists():
-    print(f"  !! LOAD TEST FAILED {method}: no results ({d})"); sys.exit(1)
-m = json.loads((d / "metadata.json").read_text())
-acc = json.loads((d / "results.json").read_text())["results"]["arc_easy"]["acc,none"]
-nf = sum(m["n_nonfinite_logliks"].values())
-# gptq: the requested kernel's QuantLinear class must be present (run_eval.py aborts on mismatch);
-# awq (compressed-tensors): transformers dequantizes int4 to dense fp16 Linear, so check quant_method instead.
-expect = {"gptq": m["quant_method"] == "gptq" and m["quant_linear_classes"] == ["TritonV2Linear"],
-          "awq": m["quant_method"] == "compressed-tensors"}[method]
-ok = nf == 0 and expect
-print(f"  {'PASS' if ok else '!! LOAD TEST FAILED'} {method}: quant_method={m['quant_method']} "
-      f"kernel_classes={m['quant_linear_classes']} executed={m.get('executed_linears')} nonfinite={nf} acc@20={acc:.2f}")
-sys.exit(0 if ok else 1)
-EOF
+    "$UV" run --frozen python src/loadtest_check.py --method $method --quant "$lt" --base "$BASE_LT" \
+      || N_LOAD_FAIL=$((N_LOAD_FAIL + 1))
   done
 done
 
 echo "== checkpoints:"
 for d in "$CKPT"/*_s*; do
-  [[ -f $d/recipe.json ]] && python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"  {sys.argv[2]}: {r['wallclock_quantize_s']/60:.1f} min, peak {r['peak_gpu_mem_gb']} GB, calib sha {r['calibration']['tokens_sha256'][:12]}\")" "$d/recipe.json" "$(basename $d)"
+  [[ -f $d/validation.json ]] && python3 -c "import json,sys; r=json.load(open(sys.argv[1])); s=r['recipe'].get('awq_smoothing'); print(f\"  {sys.argv[2]}: {r['wallclock_quantize_s']/60:.1f} min, peak {r['peak_gpu_mem_gb']} GB, calib {r['recipe'].get('calibration_dtype')}/{r['recipe'].get('calibration_attention', '')[:5]}, calib sha {r['calibration']['tokens_sha256'][:12]}\" + (f\", AWQ smoothed {s['smoothed']}/{s['expected']}\" if s else ''))" "$d/recipe.json" "$(basename $d)"
 done
+ls -d "$CKPT"/*.FAILED_* 2>/dev/null | sed 's/^/  !! invalid (moved aside): /'
 [[ $N_LOAD_FAIL -gt 0 ]] && echo "!! $N_LOAD_FAIL load test(s) failed (stderr in $QNF/tmp/loadtest_*.err)"
 N_FAILED=$((N_FAILED + N_LOAD_FAIL))
 backup_results

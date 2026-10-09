@@ -7,10 +7,17 @@ Recipes (every knob explicit; library defaults that differ from the classic algo
   gptq  W4, group 128, sym, desc_act=False, damp 0.01 (GPTQModel 7.5 default is 0.05), true_sequential,
         act_group_aware=False (GPTQModel's GAR reordering, on by default in 7.5, is not classic GPTQ),
         static_groups=False. Saved in GPTQ format (config.json quant_method "gptq").
+        Calibration forward in fp16 with sdpa attention (set explicitly; recorded).
   awq   llm-compressor AWQModifier (duo_scaling, n_grid=20) + QuantizationModifier scheme W4A16_ASYM
         (int4, asymmetric with int8 zero-points as in standard AWQ, group 128), lm_head ignored.
         Saved compressed-tensors (quant_method "compressed-tensors"). In the eval env transformers dequantizes
         it to dense fp16 (no int4 kernel), so AWQ results are fp16 matmuls on dequantized weights.
+        Calibration runs in FP32: llm-compressor forces EAGER attention during calibration (utils/helpers.py
+        use_eager_attention, needed for its subgraph tracing; not configurable), and Qwen2.5 + fp16 + eager
+        overflows to NaN from layer 0, which made AWQ silently skip every smoothing (= plain RTN). The model is
+        cast to fp16 after quantization and saved fp16 (scales rounded to fp16, as in standard AWQ checkpoints).
+        Fails (exit 4, no recipe.json) unless every resolved AWQ mapping was smoothed (expected 3 per decoder
+        layer for GQA models: v_proj->o_proj is shape-incompatible) and no smoothing was skipped.
 The calibration set (make_calib.py) is the same for both methods for a given seed; samples are fed in file order.
 Writes recipe.json LAST (it marks the checkpoint complete): recipe, seed, calibration file + sha256, library
 versions, GPU, determinism settings, wall-clock.
@@ -68,12 +75,16 @@ def quantize_gptq(args, samples):
     qc = QuantizeConfig(bits=4, group_size=128, sym=True, desc_act=False, damp_percent=0.01,
                         damp_auto_increment=0.01, true_sequential=True, act_group_aware=False,
                         static_groups=False, offload_to_disk_path=str(offload))
-    model = GPTQModel.load(args.model, qc, dtype=torch.float16)
+    model = GPTQModel.load(args.model, qc, dtype=torch.float16, attn_implementation="sdpa")
+    attn = getattr(model.model.config, "_attn_implementation", None)
+    if attn != "sdpa":
+        raise SystemExit(f"GPTQ calibration attention is {attn!r}, expected 'sdpa' (fp16 eager overflows on Qwen2.5)")
     calib = [{"input_ids": s["input_ids"], "attention_mask": [1] * len(s["input_ids"])} for s in samples]
     # calibration_sort=None keeps file order (samples all have the same length anyway)
     model.quantize(calib, batch_size=1, calibration_sort=None)
     model.save(args.out)  # also saves the tokenizer (gptqmodel models/writer.py)
-    return {"library": "gptqmodel", "quantize_config": qc.to_dict(), "batch_size": 1, "calibration_sort": None}
+    return {"library": "gptqmodel", "quantize_config": qc.to_dict(), "batch_size": 1, "calibration_sort": None,
+            "calibration_dtype": "float16", "calibration_attention": attn, "saved_dtype": "float16"}
 
 
 def quantize_awq(args, samples):
@@ -82,19 +93,67 @@ def quantize_awq(args, samples):
     from llmcompressor.modifiers.quantization import QuantizationModifier
     from llmcompressor.modifiers.transform.awq import AWQModifier
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float16)  # CPU; oneshot onloads layers
+    from llmcompressor.modifiers.transform.awq import base as awq_base
+    from loguru import logger as llmc_logger
+
+    # Account for every AWQ smoothing: resolved mappings, mappings smoothed (one best-scale search each), skipped.
+    stats = {"resolved": None, "resolved_names": [], "smoothed": 0, "smoothed_names": [], "skipped_warnings": []}
+    cls = awq_base.AWQModifier
+    orig_resolve, orig_best = cls._set_resolved_mappings, cls._compute_best_scale
+
+    def counting_resolve(self, model):
+        orig_resolve(self, model)
+        stats["resolved"] = len(self._resolved_mappings)
+        stats["resolved_names"] = [m.smooth_name for m in self._resolved_mappings]
+
+    def counting_best(self, mapping, *a, **k):
+        scales = orig_best(self, mapping, *a, **k)
+        if not torch.isfinite(scales).all():
+            stats["skipped_warnings"].append(f"non-finite best scales for {mapping.smooth_name}")
+        stats["smoothed"] += 1
+        stats["smoothed_names"].append(mapping.smooth_name)
+        return scales
+
+    cls._set_resolved_mappings, cls._compute_best_scale = counting_resolve, counting_best
+    sink = llmc_logger.add(lambda msg: stats["skipped_warnings"].append(str(msg).strip())
+                           if "Skipping smooth_layer" in str(msg) else None, level="WARNING")
+
+    # FP32 calibration: llm-compressor forces eager attention; fp16 + eager overflows on Qwen2.5 (see docstring).
+    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32)  # CPU; oneshot onloads layers
     tok = AutoTokenizer.from_pretrained(args.model)
     ds = Dataset.from_dict({"input_ids": [s["input_ids"] for s in samples],
                             "attention_mask": [[1] * len(s["input_ids"]) for s in samples]})
     recipe = [AWQModifier(duo_scaling=True, n_grid=20),
               QuantizationModifier(scheme="W4A16_ASYM", targets=["Linear"], ignore=["lm_head"])]
-    oneshot(model=model, tokenizer=tok, dataset=ds, recipe=recipe, num_calibration_samples=len(samples),
-            max_seq_length=len(samples[0]["input_ids"]), shuffle_calibration_samples=False, batch_size=1)
+    try:
+        oneshot(model=model, tokenizer=tok, dataset=ds, recipe=recipe, num_calibration_samples=len(samples),
+                max_seq_length=len(samples[0]["input_ids"]), shuffle_calibration_samples=False, batch_size=1)
+    finally:
+        cls._set_resolved_mappings, cls._compute_best_scale = orig_resolve, orig_best
+        llmc_logger.remove(sink)
+    n_layers = model.config.num_hidden_layers
+    stats["expected"] = 3 * n_layers
+    problems = []
+    if stats["skipped_warnings"]:
+        problems.append(f"{len(stats['skipped_warnings'])} smoothings skipped / non-finite")
+    if stats["resolved"] != stats["expected"]:
+        problems.append(f"resolved {stats['resolved']} mappings, expected {stats['expected']} (3 x {n_layers} layers)")
+    if stats["smoothed"] != stats["resolved"]:
+        problems.append(f"smoothed {stats['smoothed']} of {stats['resolved']} resolved mappings")
+    if problems:
+        Path(args.out, "FAILED_awq_stats.json").write_text(json.dumps(stats | {"problems": problems}, indent=2))
+        print("AWQ INVALID: " + "; ".join(problems), file=sys.stderr)
+        raise SystemExit(4)
+    model.to(torch.float16)  # save a standard fp16 checkpoint (scales -> fp16; zero-points stay int8)
     model.save_pretrained(args.out, save_compressed=True)
     tok.save_pretrained(args.out)
     return {"library": "llmcompressor", "modifiers": [json.loads(json.dumps(m.model_dump(exclude_none=True),
                                                                            default=str)) for m in recipe],
-            "scheme": "W4A16_ASYM (int4, asymmetric, int8 zero-points, group 128)", "shuffle_calibration_samples": False, "batch_size": 1}
+            "scheme": "W4A16_ASYM (int4, asymmetric, int8 zero-points, group 128)", "shuffle_calibration_samples": False,
+            "batch_size": 1, "calibration_dtype": "float32",
+            "calibration_attention": "eager (forced by llm-compressor calibration_forward_context; not configurable)",
+            "saved_dtype": "float16",
+            "awq_smoothing": {k: stats[k] for k in ("expected", "resolved", "smoothed")} | {"skipped": 0}}
 
 
 def main():

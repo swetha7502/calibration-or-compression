@@ -1,0 +1,89 @@
+"""Validate a quantization run from its own log + checkpoint; fail loudly on any sign it silently degraded.
+
+    python src/check_quant.py --method gptq|awq --log QUANT_LOG --ckpt CHECKPOINT_DIR
+
+Checks (any failure -> exit 1 with the reasons; pass -> writes CHECKPOINT_DIR/validation.json):
+  all   recipe.json present (quantize.py finished); no log line with a NaN/inf word (\\bnan\\b / \\binf\\b,
+        case-insensitive); no "Skipping smooth_layer".
+  awq   recipe.json awq_smoothing: smoothed == resolved == expected (3 x decoder layers), skipped == 0.
+  gptq  the per-module log lines {'process': 'gptq', 'layer': .., 'module': .., 'loss': ..} cover exactly
+        7 x decoder layers modules (q,k,v,o,gate,up,down), each with a finite loss.
+"""
+
+import argparse
+import ast
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+NAN_INF = re.compile(r"\b(nan|inf)\b", re.IGNORECASE)
+
+
+def check(method, log_text, ckpt):
+    problems, info = [], {}
+    lines = [ANSI.sub("", ln) for ln in log_text.replace("\r", "\n").splitlines()]
+    recipe_path = ckpt / "recipe.json"
+    if not recipe_path.exists():
+        problems.append("no recipe.json (quantization did not finish)")
+    bad = [ln.strip()[:200] for ln in lines if NAN_INF.search(ln)]
+    if bad:
+        problems.append(f"{len(bad)} log line(s) mention NaN/inf, first: {bad[0]}")
+    skips = sum("Skipping smooth_layer" in ln for ln in lines)
+    if skips:
+        problems.append(f"{skips} 'Skipping smooth_layer' warning(s)")
+    cfg = json.loads((ckpt / "config.json").read_text()) if (ckpt / "config.json").exists() else {}
+    n_layers = cfg.get("num_hidden_layers")
+    info["num_hidden_layers"] = n_layers
+
+    if method == "awq" and recipe_path.exists():
+        sm = json.loads(recipe_path.read_text())["recipe"].get("awq_smoothing")
+        info["awq_smoothing"] = sm
+        if not sm:
+            problems.append("recipe.json has no awq_smoothing accounting")
+        elif not (sm["smoothed"] == sm["resolved"] == sm["expected"] and sm["skipped"] == 0):
+            problems.append(f"AWQ smoothing incomplete: {sm}")
+        elif n_layers and sm["expected"] != 3 * n_layers:
+            problems.append(f"AWQ expected {sm['expected']} != 3 x {n_layers} layers")
+    if method == "gptq":
+        mods = {}
+        for ln in lines:
+            if "'process': 'gptq'" not in ln or "{" not in ln:
+                continue
+            try:
+                d = ast.literal_eval(ln[ln.index("{"):ln.rindex("}") + 1])
+            except (ValueError, SyntaxError):
+                problems.append(f"unparseable GPTQ log line: {ln.strip()[:120]}")
+                continue
+            mods[(int(d["layer"]), d["module"])] = float(d["loss"])
+        nonfinite = [k for k, v in mods.items() if not math.isfinite(v)]
+        info["gptq_modules"] = len(mods)
+        info["gptq_max_loss"] = max(mods.values()) if mods else None
+        if n_layers is None or len(mods) != 7 * n_layers:
+            problems.append(f"GPTQ quantized {len(mods)} modules, expected 7 x {n_layers}")
+        if nonfinite:
+            problems.append(f"{len(nonfinite)} GPTQ module loss(es) non-finite, e.g. {nonfinite[:3]}")
+    return problems, info
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--method", required=True, choices=("gptq", "awq"))
+    p.add_argument("--log", required=True, type=Path)
+    p.add_argument("--ckpt", required=True, type=Path)
+    args = p.parse_args()
+    if not args.log.exists():
+        print(f"  !! INVALID {args.method}: no quantization log {args.log}")
+        sys.exit(1)
+    problems, info = check(args.method, args.log.read_text(errors="replace"), args.ckpt)
+    if problems:
+        print(f"  !! INVALID {args.method} {args.ckpt.name}: " + " | ".join(problems))
+        sys.exit(1)
+    (args.ckpt / "validation.json").write_text(json.dumps({"valid": True, "log": str(args.log)} | info, indent=2))
+    print(f"  VALID {args.method} {args.ckpt.name}: {info}")
+
+
+if __name__ == "__main__":
+    main()

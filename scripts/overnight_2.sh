@@ -1,14 +1,14 @@
 #!/bin/bash
 # Overnight batch 2: runs these in sequence; a failing step is logged and the next step still runs.
 #   a) scripts/quantize_qwen.sh  Qwen2.5-7B GPTQ + AWQ W4A16 x calibration seeds {0,1,2} (quant env), each
-#                                followed by a 20-item load test in the eval env (GPTQ: triton kernel)  (~3-5 h)
+#                                followed by validation + a 20-item load test vs the base model (GPTQ: triton) (~5-9 h)
 #   b) scripts/llama_grid.sh     Llama-3.1-8B-Instruct fp16, bs {32,16,4,1} x attn {sdpa,eager} x 5 tasks,
 #                                OOM-tolerant, then analyze.py per task                                 (~4 h)
 # Each step also writes its own log (logs/<step>_<timestamp>.log); this log collects everything.
 # Recommended before the first launch: SMOKE=1 scripts/quantize_qwen.sh  (~5-10 min, 1.5B model, tiny calibration)
 #
 # Launch:   tmux new -d -s overnight2 'cd ~/projects/quant-noise-floor && scripts/overnight_2.sh'
-# Runtime:  ~7-9 h total (estimate; quantization time on this GPU is not measured yet).
+# Runtime:  ~9-13 h total (estimate; AWQ fp32 calibration time at 7B is not measured yet).
 # Resume:   re-run the same command; every step skips work that is already finished.
 # Send back: logs/overnight_2_<timestamp>.log
 

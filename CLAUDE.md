@@ -63,6 +63,15 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   Recipes (confirmed 2026-10-09): GPTQ W4 g128 sym desc_act=False, overriding GPTQModel 7.5 defaults to classic
   GPTQ: damp 0.01 (default 0.05), act_group_aware=False (default True). AWQ W4A16_ASYM g128 (zero-points, standard
   AWQ), duo_scaling, n_grid 20, lm_head not quantized. `SMOKE=1` = 1.5B, 8 x 512 tokens, separate dirs.
+  **AWQ calibrates in FP32**: llm-compressor forces EAGER attention during calibration (not configurable), and
+  Qwen2.5 + fp16 + eager overflows to NaN from layer 0. In fp16 every AWQ smoothing was silently skipped
+  (= plain RTN; smoke test 2026-10-09). The model is cast to fp16 before saving. GPTQ calibrates in fp16 with sdpa.
+  recipe.json records calibration_dtype and calibration_attention.
+- Quantization must fail loudly (quantize_qwen.sh): src/check_quant.py on each checkpoint's own log
+  (`$CKPT/logs/`) rejects any NaN/inf log line, any "Skipping smooth_layer", AWQ smoothed != resolved != 3 x
+  layers, GPTQ modules != 7 x layers or a non-finite loss. Invalid checkpoints are moved to `*.FAILED_<ts>/`.
+  Only checkpoints with validation.json count as done. Load test: src/loadtest_check.py compares each
+  checkpoint with the base model on the same 20 items (acc, mean KL, flips) and fails if bit-identical to base.
 - **Scoring modes (analyze.py): token-mean (loglik / continuation tokens) is the PRIMARY mode for calibration
   on all tasks; raw loglik is the robustness check**; length-normalized (acc_norm) = accuracy + flips only.
   Raw-loglik calibration on long, variable-length options mostly measures option length (hellaswag raw acc 0.62
