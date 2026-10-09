@@ -46,7 +46,7 @@ declare -A DTYPE_SHORT=([float16]=fp16 [bfloat16]=bf16 [float32]=fp32)
 run_config() {
   local model=$1 method=$2 bs=$3 dtype=$4 attn=$5 tasks=$6 k=$7 kernel=${8:-}
   local dir; dir=$(run_dir "$model" "$method" "$bs" "${DTYPE_SHORT[$dtype]}" "$attn" "$k" "$kernel")
-  local tag="$method${kernel:+_$kernel} bs$bs $dtype $attn run$k"
+  local tag="$method${kernel:+_$kernel} bs$bs $dtype $attn $tasks run$k"
   if [[ -f "$dir/metadata.json" ]]; then
     echo "-- SKIP  $tag (exists: $dir)"; N_SKIPPED=$((N_SKIPPED + 1)); return 0
   fi
