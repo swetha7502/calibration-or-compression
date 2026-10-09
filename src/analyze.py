@@ -9,7 +9,8 @@ Pairs: `all` = every (i, j), i < j, with config i as the reference; `ref` = firs
 Run dirs holding FAILED_OOM.json (run_eval.py ran out of memory) are listed as FAILED_OOM and skipped.
 Metric definitions: see src/metrics.py.
 Prints tables per scoring mode: raw = primary (accuracy, calibration, flips, KL, paired deltas);
-norm = length-normalized, accuracy + flips only. A run with > --max_nonfinite_frac (1%) non-finite option
+norm = length-normalized, accuracy + flips only; token = token-mean loglik, all metrics (robustness;
+needs samples_{task}.jsonl and the run's tokenizer in the local HF cache, else skipped with a warning). A run with > --max_nonfinite_frac (1%) non-finite option
 logliks is a FAILED_CONFIG: excluded entirely and listed at the top with its count. Among the other runs,
 items with a non-finite loglik in any run are dropped from all of them; the count is in every header.
 With --out also writes analysis.json (all estimates + CIs, incl. deltas not shown in the tables) and the
@@ -77,7 +78,7 @@ def render_spread(spread, mode):
                     + ([f"{np.mean(w['pairs']['kl']):.2e}"] if "kl" in w["pairs"] else [])
                     + [f"{max(w['pairs']['max_abs_dll']):.3g}"])
     head_ = (["config", "runs", "bit-identical"] + [f"range {head(m)}" for m in cols]
-             + ["max allflips", "max flips"] + (["mean KL"] if mode == "raw" else []) + ["max |dLL|"])
+             + ["max allflips", "max flips"] + (["mean KL"] if mode in M.CALIB_MODES else []) + ["max |dLL|"])
     return ("\nwithin-config spread over repeats (a measured noise source; between-config tables use run 1):\n"
             + table(head_, rows))
 
@@ -86,7 +87,7 @@ def render(res, names, pairs, dropped):
     rcols = M.MODE_RUN_METRICS[res["mode"]]
     out = [f"== mode={res['mode']}  items={res['n_items']} used, {len(dropped)} dropped (non-finite loglik in some run)"
            f"  B={res['B']}  {int(res['ci'] * 100)}% percentile CIs"
-           + (f"  bins={res['n_bins']}  ace_classes={res['ace_classes']}" if res["mode"] == "raw" else
+           + (f"  bins={res['n_bins']}  ace_classes={res['ace_classes']}" if res["mode"] in M.CALIB_MODES else
               "  [acc + flips only: length-normalized softmax is near-uniform]")]
     out.append(table(["run", *map(head, rcols), "ties"], [[nm] + [cell(m, r[m]) for m in rcols] + [t]
                                                            for nm, r, t in zip(names, res["runs"], res["ties"])]))
@@ -115,7 +116,8 @@ def main():
     p.add_argument("run_dirs", nargs="+", type=Path)
     p.add_argument("--task", default="arc_easy")
     p.add_argument("--pairs", choices=("all", "ref"), default="all")
-    p.add_argument("--modes", default="raw,norm")
+    p.add_argument("--modes", default="raw,norm,token",
+                   help="raw (primary), norm (acc+flips only), token (token-mean; needs samples + tokenizer)")
     p.add_argument("--B", type=int, default=10_000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n_bins", type=int, default=15)
@@ -126,7 +128,17 @@ def main():
     all_names = labels(args.run_dirs)
     oom = [i for i, d in enumerate(args.run_dirs) if (d / "FAILED_OOM.json").exists()]
     present = [i for i in range(len(args.run_dirs)) if i not in oom]
-    loaded = {i: M.load_run(args.run_dirs[i], args.task) for i in present}
+    modes = args.modes.split(",")
+    want_tokens = "token" in modes
+    try:
+        loaded = {i: M.load_run(args.run_dirs[i], args.task, with_tokens=want_tokens) for i in present}
+    except (OSError, KeyError, ValueError) as e:
+        if not want_tokens:
+            raise
+        print(f"WARNING: token mode skipped (continuation token counts unavailable: {type(e).__name__}: {e})",
+              file=sys.stderr)
+        modes = [m for m in modes if m != "token"]
+        loaded = {i: M.load_run(args.run_dirs[i], args.task) for i in present}
     ok_local, failed = M.split_failed([loaded[i] for i in present], args.max_nonfinite_frac)
     ok = [present[k] for k in ok_local]
     failed_info = [{"run": all_names[present[k]], "run_dir": str(args.run_dirs[present[k]]), "n_nonfinite": b,
@@ -160,7 +172,7 @@ def main():
 
     t0 = time.perf_counter()
     results, text = [], []
-    for mode in args.modes.split(","):
+    for mode in modes:
         res = M.analyze(runs, pairs, mode, B=args.B, seed=args.seed, n_bins=args.n_bins)
         res["within_config"] = {name: M.within_config([by_run[i] for i in members], mode, args.n_bins)
                                 for name, members in repeat_groups.items()}

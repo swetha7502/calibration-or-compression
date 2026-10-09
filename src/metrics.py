@@ -8,6 +8,10 @@ Scoring modes (both a softmax over the options, temperature 1):
   norm  softmax(loglik / choice_len)    -- robustness; argmax == lm-eval `acc_norm`. acc + flips ONLY:
         per-char normalization shrinks score gaps ~40x, so this softmax is near-uniform and its
         calibration / KL numbers are meaningless.
+  token softmax(loglik / n_tokens)      -- robustness, ALL metrics: token-mean loglik of the continuation.
+        n_tokens is recomputed offline with the run's own tokenizer exactly as lm-eval splits the pair
+        (api/model.py _encode_pair: context's trailing spaces move to the continuation; n_tokens =
+        len(enc(context + continuation)) - len(enc(context))). Needs samples_{task}.jsonl + metadata.json.
 Prediction = argmax score; confidence = max prob.
 Ties: when several options share the max score, the prediction is the FIRST (lowest-index) of them, i.e.
 np.argmax -- the same rule lm-eval uses (lm_eval/api/task.py: `pred = np.argmax(lls)`, and
@@ -55,15 +59,16 @@ from pathlib import Path
 
 import numpy as np
 
-MODES = ("raw", "norm")
+MODES = ("raw", "norm", "token")
+CALIB_MODES = ("raw", "token")  # modes whose softmax is meaningful enough for calibration / KL
 RUN_METRICS = ("acc", "brier", "nll", "ece_em", "ece_l2db_sqrt", "ece_ew", "ace")
-MODE_RUN_METRICS = {"raw": RUN_METRICS, "norm": ("acc",)}
+MODE_RUN_METRICS = {"raw": RUN_METRICS, "norm": ("acc",), "token": RUN_METRICS}
 PAIR_COUNTS = ("n10", "n01", "flips", "allflips")
 
 
 def pair_metric_names(mode):
     run = MODE_RUN_METRICS[mode]
-    return (*PAIR_COUNTS, *(("kl",) if mode == "raw" else ()), *(f"d_{m}" for m in run))
+    return (*PAIR_COUNTS, *(("kl",) if mode in CALIB_MODES else ()), *(f"d_{m}" for m in run))
 
 
 # ---------------------------------------------------------------- loading
@@ -124,7 +129,14 @@ def option_logprobs(scores, mask):
 
 def per_item(run, mode):
     """Per-item arrays for one run and scoring mode."""
-    scores = run["lls"] / run["lens"] if mode == "norm" else run["lls"]
+    if mode == "norm":
+        scores = run["lls"] / run["lens"]
+    elif mode == "token":
+        if "toklens" not in run:
+            raise ValueError("token mode needs run['toklens'] (load_run(..., with_tokens=True))")
+        scores = run["lls"] / run["toklens"]
+    else:
+        scores = run["lls"]
     mask, target = run["mask"], run["target"]
     logp = option_logprobs(scores, mask)
     p = np.exp(logp)
@@ -280,7 +292,7 @@ def analyze(runs, pairs, mode, B=10_000, seed=0, n_bins=15, chunk=500, ci=0.95):
         return out
 
     return {"mode": mode, "n_items": n, "B": B, "seed": seed, "n_bins": n_bins, "ci": ci,
-            "ace_classes": classes if mode == "raw" else None,
+            "ace_classes": classes if mode in CALIB_MODES else None,
             "runs": [summarize(p, r) for p, r in zip(point_r, reps_r)],
             "ties": [int(it["tied"].sum()) for it in items],
             "mcnemar": [mcnemar_dict(pit) for pit in pits],
@@ -299,7 +311,7 @@ def within_config(runs, mode, n_bins=15):
         v = np.array([float(x[m][0]) for x in vals])
         metrics[m] = {"values": v.tolist(), "min": float(v.min()), "max": float(v.max()),
                       "range": float(v.max() - v.min()), "sd": float(v.std(ddof=1)) if len(v) > 1 else 0.0}
-    pairs = {"allflips": [], "flips": [], "max_abs_dll": []} | ({"kl": []} if mode == "raw" else {})
+    pairs = {"allflips": [], "flips": [], "max_abs_dll": []} | ({"kl": []} if mode in CALIB_MODES else {})
     for i, j in combinations(range(len(runs)), 2):
         pit = pair_items(items[i], items[j])
         pairs["allflips"].append(int(pit["allflips"].sum()))
@@ -317,8 +329,56 @@ def mcnemar_dict(pit):
     return {"n10": n10, "n01": n01, "p": mcnemar_exact(n10, n01)}
 
 
-def load_run(run_dir, task):
+def load_run(run_dir, task, with_tokens=False):
     path = Path(run_dir) / f"logliks_{task}.jsonl"
     if not path.exists():
         raise FileNotFoundError(path)
-    return load_logliks(path)
+    run = load_logliks(path)
+    if with_tokens:
+        run["toklens"] = continuation_token_lens(run_dir, task, run["doc_ids"], run["mask"].shape[1])
+    return run
+
+
+def encode_pair_lens(tokenizer, pairs):
+    """Continuation token counts for (context, continuation) pairs, exactly as lm-eval's causal _encode_pair."""
+    ctxs, wholes = [], []
+    for ctx, cont in pairs:
+        n_sp = len(ctx) - len(ctx.rstrip())
+        if n_sp:
+            ctx, cont = ctx[:-n_sp], ctx[-n_sp:] + cont
+        ctxs.append(ctx)
+        wholes.append(ctx + cont)
+    uniq = sorted(set(ctxs))
+    ctx_len = dict(zip(uniq, map(len, tokenizer(uniq)["input_ids"])))
+    whole_len = list(map(len, tokenizer(wholes)["input_ids"]))
+    return [w - ctx_len[c] for w, c in zip(whole_len, ctxs)]
+
+
+_TOKENIZERS, _TOKLEN_CACHE = {}, {}
+
+
+def continuation_token_lens(run_dir, task, doc_ids, k):
+    """(n, k) continuation token counts (1 for padded options), tokenizer = metadata.json "model", offline."""
+    import hashlib
+    run_dir = Path(run_dir)
+    tok_id = json.loads((run_dir / "metadata.json").read_text())["model"]
+    rows = {}
+    with open(run_dir / f"samples_{task}.jsonl") as f:
+        for line in f:
+            s = json.loads(line)
+            rows[int(s["doc_id"])] = [tuple(a[:2]) for a in s["arguments"]]
+    key = (tok_id, hashlib.sha1(json.dumps([rows[int(d)] for d in doc_ids]).encode()).hexdigest())
+    if key not in _TOKLEN_CACHE:
+        if tok_id not in _TOKENIZERS:
+            from transformers import AutoTokenizer
+            _TOKENIZERS[tok_id] = AutoTokenizer.from_pretrained(tok_id, local_files_only=True)
+        flat = [pair for d in doc_ids for pair in rows[int(d)]]
+        lens = iter(encode_pair_lens(_TOKENIZERS[tok_id], flat))
+        out = np.ones((len(doc_ids), k))
+        for i, d in enumerate(doc_ids):
+            for j in range(len(rows[int(d)])):
+                out[i, j] = next(lens)
+        if (out < 1).any():
+            raise ValueError(f"{run_dir}: continuation with < 1 token")
+        _TOKLEN_CACHE[key] = out
+    return _TOKLEN_CACHE[key].copy()

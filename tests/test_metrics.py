@@ -285,6 +285,31 @@ class TestWithinConfig(unittest.TestCase):
         self.assertNotIn("kl", w["pairs"])
 
 
+class WsTok:
+    """Whitespace tokenizer with the HF call interface."""
+    def __call__(self, texts):
+        return {"input_ids": [t.split() for t in texts]}
+
+
+class TestTokenMode(unittest.TestCase):
+    def test_encode_pair_lens_moves_trailing_space(self):
+        # "Q: a " + "b c" -> context "Q: a", continuation " b c" -> 2 tokens
+        self.assertEqual(M.encode_pair_lens(WsTok(), [("Q: a ", "b c"), ("Q: a", " b")]), [2, 1])
+
+    def test_token_mode_scores(self):
+        run = make_run([[-6.0, -4.0]], target=[0])
+        run["toklens"] = np.array([[3.0, 1.0]])        # per-token: -2 vs -4 -> option 0 wins
+        self.assertEqual(M.per_item(run, "raw")["pred"][0], 1)
+        self.assertEqual(M.per_item(run, "token")["pred"][0], 0)
+        res = M.analyze([run, run], [(0, 1)], "token", B=20, seed=0)
+        self.assertIn("ece_em", res["runs"][0])
+        self.assertIn("kl", res["pairs"][0])
+
+    def test_token_mode_requires_toklens(self):
+        with self.assertRaises(ValueError):
+            M.per_item(make_run([[0.0, -1.0]], [0]), "token")
+
+
 class TestFailedConfig(unittest.TestCase):
     def test_split_failed_threshold(self):
         good = make_run([[0.0, -1.0]] * 100, [0] * 100)                      # 200 logliks
