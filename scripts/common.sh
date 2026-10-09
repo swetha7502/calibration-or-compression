@@ -128,6 +128,8 @@ EOF
 
 finish() {
   echo "== $SCRIPT_NAME finished $(date '+%F %T')  done=$N_DONE skipped=$N_SKIPPED failed_oom=$N_OOM failed=$N_FAILED"
+  # When run as a step of a wrapper script (overnight_*.sh), hand the cell counts back to it.
+  [[ -n "${STEP_COUNTS_FILE:-}" ]] && echo "$N_DONE $N_SKIPPED $N_OOM $N_FAILED" > "$STEP_COUNTS_FILE"
   echo "== log: $LOG"
   [[ $N_FAILED -eq 0 ]]
 }

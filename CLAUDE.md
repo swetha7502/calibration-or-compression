@@ -48,7 +48,10 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
 - Known-invalid configs (do not use; analyze.py excludes them as FAILED_CONFIG at > 1% non-finite logliks):
   - **Qwen2.5-7B + fp16 + eager = invalid on Turing (overflow).** ~95% of logliks non-finite, acc at chance,
     at every batch size. sdpa is fine.
-- Memory: Qwen2.5-7B fp16, arc_easy: **max batch 32 (bs32 peaks at 18.8 GB)**.
+- Memory: Qwen2.5-7B fp16, arc_easy: **max batch 32 (bs32 peaks at 18.8 GB)**. boolq (long passages): **OOM at
+  bs16 and bs32** (log_softmax over full logits; bs4 peaks at 18.4 GB), so boolq on 7B max bs4. piqa/obqa/hellaswag fit bs32
+  (peak 20.1 GB on piqa).
+- Llama-3.1-8B + fp16 + eager is VALID (0 non-finite; 1 flip vs sdpa on arc_easy), unlike Qwen2.5-7B.
 - Out of memory: run_eval.py writes `FAILED_OOM.json` in the run dir and exits 3; common.sh logs FAILED_OOM and
   continues (skipped on resume unless RETRY_OOM=1); analyze.py lists it as FAILED_OOM.
 - Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).

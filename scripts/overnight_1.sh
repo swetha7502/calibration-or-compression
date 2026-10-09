@@ -15,19 +15,28 @@
 
 source "$(dirname "$0")/common.sh"
 
+# Cells are run by the step scripts (child processes), so this script's own counters stay 0; each step writes
+# its counts to STEP_COUNTS_FILE (common.sh:finish) and they are summed here.
 STEPS=(recheck_baseline check_llama_eager tasks5_7b)
 declare -A STATUS
+N_STEPS_FAILED=0
 for step in "${STEPS[@]}"; do
   echo
   echo "==================== step $step  $(date '+%F %T')"
   t0=$SECONDS
-  if bash "$REPO/scripts/$step.sh"; then STATUS[$step]="OK"; else STATUS[$step]="FAILED (exit $?)"; fi
-  STATUS[$step]+="  $(( (SECONDS - t0) / 60 )) min"
+  export STEP_COUNTS_FILE; STEP_COUNTS_FILE=$(mktemp)
+  if bash "$REPO/scripts/$step.sh"; then STATUS[$step]="OK"; else STATUS[$step]="FAILED (exit $?)"; N_STEPS_FAILED=$((N_STEPS_FAILED + 1)); fi
+  read -r d s o f < "$STEP_COUNTS_FILE" || { d=0; s=0; o=0; f=0; STATUS[$step]+=" (no counts: step died before finish)"; }
+  rm -f "$STEP_COUNTS_FILE"
+  N_DONE=$((N_DONE + d)); N_SKIPPED=$((N_SKIPPED + s)); N_OOM=$((N_OOM + o)); N_FAILED=$((N_FAILED + f))
+  STATUS[$step]+="  $(( (SECONDS - t0) / 60 )) min  cells: done=$d skipped=$s failed_oom=$o failed=$f"
   echo "==================== step $step: ${STATUS[$step]}"
 done
+unset STEP_COUNTS_FILE
 
 echo
 echo "== overnight_1 summary"
 for step in "${STEPS[@]}"; do echo "   $step: ${STATUS[$step]}"; done
-N_FAILED=0; for step in "${STEPS[@]}"; do [[ ${STATUS[$step]} == OK* ]] || N_FAILED=$((N_FAILED + 1)); done
+echo "== steps failed: $N_STEPS_FAILED of ${#STEPS[@]}; cell totals below"
 finish
+[[ $N_STEPS_FAILED -eq 0 ]]
