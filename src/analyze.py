@@ -8,9 +8,9 @@ parent dir). Between-config comparisons use the FIRST given run of each config; 
 Pairs: `all` = every (i, j), i < j, with config i as the reference; `ref` = first config vs each other one.
 Run dirs holding FAILED_OOM.json (run_eval.py ran out of memory) are listed as FAILED_OOM and skipped.
 Metric definitions: see src/metrics.py.
-Prints tables per scoring mode: raw = primary (accuracy, calibration, flips, KL, paired deltas);
-norm = length-normalized, accuracy + flips only; token = token-mean loglik, all metrics (robustness;
-needs samples_{task}.jsonl and the run's tokenizer in the local HF cache, else skipped with a warning). A run with > --max_nonfinite_frac (1%) non-finite option
+Prints tables per scoring mode, primary first: token = token-mean loglik, PRIMARY for calibration (all metrics;
+needs samples_{task}.jsonl and the run's tokenizer in the local HF cache, else skipped with a loud warning);
+raw = summed loglik, robustness check (all metrics); norm = length-normalized, accuracy + flips only. A run with > --max_nonfinite_frac (1%) non-finite option
 logliks is a FAILED_CONFIG: excluded entirely and listed at the top with its count. Among the other runs,
 items with a non-finite loglik in any run are dropped from all of them; the count is in every header.
 With --out also writes analysis.json (all estimates + CIs, incl. deltas not shown in the tables) and the
@@ -85,7 +85,8 @@ def render_spread(spread, mode):
 
 def render(res, names, pairs, dropped):
     rcols = M.MODE_RUN_METRICS[res["mode"]]
-    out = [f"== mode={res['mode']}  items={res['n_items']} used, {len(dropped)} dropped (non-finite loglik in some run)"
+    role = {"token": " (PRIMARY for calibration)", "raw": " (robustness check)", "norm": " (acc/flips only)"}
+    out = [f"== mode={res['mode']}{role.get(res['mode'], '')}  items={res['n_items']} used, {len(dropped)} dropped (non-finite loglik in some run)"
            f"  B={res['B']}  {int(res['ci'] * 100)}% percentile CIs"
            + (f"  bins={res['n_bins']}  ace_classes={res['ace_classes']}" if res["mode"] in M.CALIB_MODES else
               "  [acc + flips only: length-normalized softmax is near-uniform]")]
@@ -116,8 +117,8 @@ def main():
     p.add_argument("run_dirs", nargs="+", type=Path)
     p.add_argument("--task", default="arc_easy")
     p.add_argument("--pairs", choices=("all", "ref"), default="all")
-    p.add_argument("--modes", default="raw,norm,token",
-                   help="raw (primary), norm (acc+flips only), token (token-mean; needs samples + tokenizer)")
+    p.add_argument("--modes", default="token,raw,norm",
+                   help="token (PRIMARY: token-mean; needs samples + tokenizer), raw (robustness), norm (acc+flips only)")
     p.add_argument("--B", type=int, default=10_000)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n_bins", type=int, default=15)
@@ -130,13 +131,15 @@ def main():
     present = [i for i in range(len(args.run_dirs)) if i not in oom]
     modes = args.modes.split(",")
     want_tokens = "token" in modes
+    token_skip = None
     try:
         loaded = {i: M.load_run(args.run_dirs[i], args.task, with_tokens=want_tokens) for i in present}
     except (OSError, KeyError, ValueError) as e:
         if not want_tokens:
             raise
-        print(f"WARNING: token mode skipped (continuation token counts unavailable: {type(e).__name__}: {e})",
-              file=sys.stderr)
+        msg = f"!! PRIMARY token mode SKIPPED (continuation token counts unavailable: {type(e).__name__}: {e})"
+        print(msg, file=sys.stderr)
+        token_skip = msg  # also goes into the report header
         modes = [m for m in modes if m != "token"]
         loaded = {i: M.load_run(args.run_dirs[i], args.task) for i in present}
     ok_local, failed = M.split_failed([loaded[i] for i in present], args.max_nonfinite_frac)
@@ -149,6 +152,8 @@ def main():
     header += [f"== FAILED_CONFIG (excluded: > {args.max_nonfinite_frac:.0%} non-finite option logliks): "
                + (str(len(failed)) if failed else "none")]
     header += [f"   {f['run']}: non-finite {f['n_nonfinite']}/{f['n_logliks']} ({f['frac']:.1%})" for f in failed_info]
+    if token_skip:
+        header.append(token_skip)
     print("\n".join(header))
     if not ok:
         sys.exit("no usable runs left after FAILED_OOM / FAILED_CONFIG exclusion")

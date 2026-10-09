@@ -7,8 +7,10 @@ Recipes (every knob explicit; library defaults that differ from the classic algo
   gptq  W4, group 128, sym, desc_act=False, damp 0.01 (GPTQModel 7.5 default is 0.05), true_sequential,
         act_group_aware=False (GPTQModel's GAR reordering, on by default in 7.5, is not classic GPTQ),
         static_groups=False. Saved in GPTQ format (config.json quant_method "gptq").
-  awq   llm-compressor AWQModifier (duo_scaling, n_grid=20) + QuantizationModifier scheme W4A16
-        (int4, symmetric, group 128), lm_head ignored. Saved compressed-tensors (quant_method "compressed-tensors").
+  awq   llm-compressor AWQModifier (duo_scaling, n_grid=20) + QuantizationModifier scheme W4A16_ASYM
+        (int4, asymmetric with int8 zero-points as in standard AWQ, group 128), lm_head ignored.
+        Saved compressed-tensors (quant_method "compressed-tensors"). In the eval env transformers dequantizes
+        it to dense fp16 (no int4 kernel), so AWQ results are fp16 matmuls on dequantized weights.
 The calibration set (make_calib.py) is the same for both methods for a given seed; samples are fed in file order.
 Writes recipe.json LAST (it marks the checkpoint complete): recipe, seed, calibration file + sha256, library
 versions, GPU, determinism settings, wall-clock.
@@ -85,14 +87,14 @@ def quantize_awq(args, samples):
     ds = Dataset.from_dict({"input_ids": [s["input_ids"] for s in samples],
                             "attention_mask": [[1] * len(s["input_ids"]) for s in samples]})
     recipe = [AWQModifier(duo_scaling=True, n_grid=20),
-              QuantizationModifier(scheme="W4A16", targets=["Linear"], ignore=["lm_head"])]
+              QuantizationModifier(scheme="W4A16_ASYM", targets=["Linear"], ignore=["lm_head"])]
     oneshot(model=model, tokenizer=tok, dataset=ds, recipe=recipe, num_calibration_samples=len(samples),
             max_seq_length=len(samples[0]["input_ids"]), shuffle_calibration_samples=False, batch_size=1)
     model.save_pretrained(args.out, save_compressed=True)
     tok.save_pretrained(args.out)
     return {"library": "llmcompressor", "modifiers": [json.loads(json.dumps(m.model_dump(exclude_none=True),
                                                                            default=str)) for m in recipe],
-            "scheme": "W4A16 (int4, symmetric, group 128)", "shuffle_calibration_samples": False, "batch_size": 1}
+            "scheme": "W4A16_ASYM (int4, asymmetric, int8 zero-points, group 128)", "shuffle_calibration_samples": False, "batch_size": 1}
 
 
 def main():

@@ -54,12 +54,19 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
 - Llama-3.1-8B + fp16 + eager is VALID (0 non-finite; 1 flip vs sdpa on arc_easy), unlike Qwen2.5-7B.
 - Quantized formats in the eval env (`metadata.json` `executed_linears` records what actually ran):
   GPTQ -> GPTQModel QuantLinear kernel (`--gptq_kernel`); bnb4 (`--method bnb4`) -> bitsandbytes NF4 Linear4bit,
-  fp16 compute, quantized on load, deterministic; compressed-tensors (llm-compressor AWQ W4A16) -> transformers
+  fp16 compute, quantized on load, deterministic; compressed-tensors (llm-compressor AWQ) -> transformers
   DEQUANTIZES int4 to dense fp16 Linear (no W4A16 kernel in transformers 5.19), deterministic.
+  **AWQ therefore runs as dense fp16 on dequantized weights**: its results reflect the quantized weight values,
+  not an int4 kernel's arithmetic (unlike GPTQ, where the kernel is a grid factor).
 - Quantization: `scripts/quantize_qwen.sh` (quant env) -> `$QNF/checkpoints/{gptq,awq}_s{seed}/` + recipe.json;
   calibration sets `$QNF/calib/` (C4 shard 00000, 128 x 2048, sample IDs logged; same set for GPTQ and AWQ per seed).
-  GPTQ recipe overrides GPTQModel 7.5 defaults to classic GPTQ: damp 0.01 (default 0.05), act_group_aware=False
-  (default True). `SMOKE=1` = 1.5B, 8 x 512 tokens, separate dirs.
+  Recipes (confirmed 2026-10-09): GPTQ W4 g128 sym desc_act=False, overriding GPTQModel 7.5 defaults to classic
+  GPTQ: damp 0.01 (default 0.05), act_group_aware=False (default True). AWQ W4A16_ASYM g128 (zero-points, standard
+  AWQ), duo_scaling, n_grid 20, lm_head not quantized. `SMOKE=1` = 1.5B, 8 x 512 tokens, separate dirs.
+- **Scoring modes (analyze.py): token-mean (loglik / continuation tokens) is the PRIMARY mode for calibration
+  on all tasks; raw loglik is the robustness check**; length-normalized (acc_norm) = accuracy + flips only.
+  Raw-loglik calibration on long, variable-length options mostly measures option length (hellaswag raw acc 0.62
+  vs token-mean 0.80).
 - Out of memory: run_eval.py writes `FAILED_OOM.json` in the run dir and exits 3; common.sh logs FAILED_OOM and
   continues (skipped on resume unless RETRY_OOM=1); analyze.py lists it as FAILED_OOM.
 - Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).

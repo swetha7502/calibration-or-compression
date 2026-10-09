@@ -3,12 +3,12 @@
 Inputs are the compact per-item logs written by run_eval.py (logliks_{task}.jsonl): one line per doc with
 the option logliks, the target index and the option lengths in characters (lm-eval's acc_norm denominator).
 
-Scoring modes (both a softmax over the options, temperature 1):
-  raw   softmax(loglik)                 -- primary; argmax == lm-eval `acc`. All metrics below.
+Scoring modes (each a softmax over the options, temperature 1). Order of importance: token, raw, norm.
+  raw   softmax(loglik)                 -- robustness check; argmax == lm-eval `acc`. All metrics below.
   norm  softmax(loglik / choice_len)    -- robustness; argmax == lm-eval `acc_norm`. acc + flips ONLY:
         per-char normalization shrinks score gaps ~40x, so this softmax is near-uniform and its
         calibration / KL numbers are meaningless.
-  token softmax(loglik / n_tokens)      -- robustness, ALL metrics: token-mean loglik of the continuation.
+  token softmax(loglik / n_tokens)      -- PRIMARY for calibration (all tasks), ALL metrics: token-mean loglik.
         n_tokens is recomputed offline with the run's own tokenizer exactly as lm-eval splits the pair
         (api/model.py _encode_pair: context's trailing spaces move to the continuation; n_tokens =
         len(enc(context + continuation)) - len(enc(context))). Needs samples_{task}.jsonl + metadata.json.
@@ -59,7 +59,7 @@ from pathlib import Path
 
 import numpy as np
 
-MODES = ("raw", "norm", "token")
+MODES = ("token", "raw", "norm")  # primary first
 CALIB_MODES = ("raw", "token")  # modes whose softmax is meaningful enough for calibration / KL
 RUN_METRICS = ("acc", "brier", "nll", "ece_em", "ece_l2db_sqrt", "ece_ew", "ace")
 MODE_RUN_METRICS = {"raw": RUN_METRICS, "norm": ("acc",), "token": RUN_METRICS}

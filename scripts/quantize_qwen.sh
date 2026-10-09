@@ -1,5 +1,6 @@
 #!/bin/bash
-# Quantize Qwen2.5-7B-Instruct: GPTQ (GPTQModel) and AWQ W4A16 (llm-compressor), 3 calibration seeds each.
+# Quantize Qwen2.5-7B-Instruct: GPTQ W4 g128 sym (GPTQModel) and AWQ W4A16_ASYM g128 (llm-compressor),
+#   3 calibration seeds each.
 #   Calibration: 128 x 2048-token C4 samples per seed {0,1,2} (src/make_calib.py; sample IDs logged in the JSON;
 #   the same set feeds GPTQ and AWQ for a seed). Quantization runs in the QUANT env (envs/quant).
 #   Checkpoints: $QNF/checkpoints/{gptq,awq}_s{seed}/ with recipe.json (recipe, seed, calibration sha + sample IDs,
