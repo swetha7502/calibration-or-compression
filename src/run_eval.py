@@ -145,6 +145,18 @@ def quant_linear_classes(model):
     return names
 
 
+def executed_linears(model):
+    """{"Class:weight_dtype": count} over modules with a 2-D weight, AFTER the eval. Shows how the model actually
+    ran, e.g. compressed-tensors int4 checkpoints are dequantized by transformers to dense fp16 Linear."""
+    counts = {}
+    for m in model.modules():
+        w = getattr(m, "weight", None)
+        if isinstance(w, torch.Tensor) and w.dim() == 2 and not isinstance(m, torch.nn.Embedding):
+            k = f"{type(m).__name__}:{str(w.dtype).replace('torch.', '')}"
+            counts[k] = counts.get(k, 0) + 1
+    return dict(sorted(counts.items()))
+
+
 def _cmd(cmd):
     try:
         return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
@@ -321,6 +333,7 @@ def _main(args, run_dir):
         "peak_gpu_mem_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3),
         "n_samples": {t: len(s) for t, s in samples.items()},
         "n_nonfinite_logliks": nonfinite,
+        "executed_linears": executed_linears(model),
     })
     with open(run_dir / "metadata.json", "w") as f:
         json.dump(meta, f, indent=2, default=str)
