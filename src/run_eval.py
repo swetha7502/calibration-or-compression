@@ -40,7 +40,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RESULTS_ROOT = os.environ.get("QNF_RESULTS", "/var/tmp/smv5809/qnf/results")
 DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
 DTYPE_SHORT = {"float16": "fp16", "bfloat16": "bf16", "float32": "fp32"}
-METHODS = ("fp", "bnb_int8", "bnb_nf4", "prequant")
+METHODS = ("fp", "bnb_int8", "bnb4", "prequant")
 # GPTQ inference kernels that build and run on sm_75. Always explicit, never AUTO: GPTQModel's AUTO picks
 # Marlin first on this GPU, and Marlin does NOT work here. gptqmodel 7.5.0 validates it for sm_75, but its CUDA
 # source (gptqmodel_ext/marlin/dequant.h) is guarded by __CUDA_ARCH__ >= 800, so the JIT build fails.
@@ -54,7 +54,8 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", required=True, help="HF hub id or local path")
     p.add_argument("--method", required=True, choices=METHODS,
-                   help="fp: unquantized; bnb_*: bitsandbytes on-the-fly; prequant: load an already-quantized checkpoint as-is")
+                   help="fp: unquantized; bnb4: bitsandbytes NF4 quantized on load (compute dtype = --dtype, fp16), "
+                        "bnb_int8: bitsandbytes LLM.int8 on load; prequant: load an already-quantized checkpoint as-is")
     p.add_argument("--batch_size", required=True, type=int, help="explicit integer; 'auto' is forbidden")
     p.add_argument("--dtype", default="float16", choices=("float16", "float32"),
                    help="study hardware (Quadro RTX 6000, sm_75) has no native bf16: fp16 is the study dtype")
@@ -110,9 +111,11 @@ def load_model(args):
     kwargs = dict(dtype=dtype, attn_implementation=args.attn_impl, device_map={"": 0})
     if args.method == "bnb_int8":
         kwargs["quantization_config"] = transformers.BitsAndBytesConfig(load_in_8bit=True)
-    elif args.method == "bnb_nf4":
+    elif args.method == "bnb4":
+        # NF4, quantized on load; every knob explicit (no double quant, uint8 storage, compute in --dtype).
         kwargs["quantization_config"] = transformers.BitsAndBytesConfig(
-            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype)
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype,
+            bnb_4bit_use_double_quant=False, bnb_4bit_quant_storage=torch.uint8)
     if args.quant_method == "gptq":
         # GPTQModel's own loader: the kernel is passed explicitly as `backend` (transformers' GPTQ path needs optimum).
         from gptqmodel import GPTQModel
@@ -136,7 +139,8 @@ def quant_linear_classes(model):
     names = set()
     for m in model.modules():
         n = type(m).__name__
-        if any(base.__name__ == "BaseQuantLinear" for base in type(m).__mro__) or "Compressed" in n:
+        if (any(base.__name__ == "BaseQuantLinear" for base in type(m).__mro__) or "Compressed" in n
+                or type(m).__module__.startswith("bitsandbytes")):
             names.add(n)
     return names
 
