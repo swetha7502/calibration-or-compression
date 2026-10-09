@@ -34,11 +34,18 @@ Pairwise (run a = reference, run b = other; same items):
   n10 = drops (a correct, b wrong), n01 = leapfrogs (a wrong, b correct), flips = n10 + n01,
   allflips = items whose prediction changed (includes wrong -> different wrong),
   kl = mean_i KL(p_a,i || p_b,i) (raw only), d_<metric> = metric(b) - metric(a) for each per-run metric of the mode.
+Tests:
+  acc / flips: exact McNemar (PRIMARY): two-sided binomial test on the discordant items,
+              p = min(1, 2 * P(X <= min(n10, n01))), X ~ Bin(n10 + n01, 1/2); p = 1 if there are none.
+              (The percentile bootstrap is unreliable with a handful of discordant items, e.g. 4-0.)
+  calibration (ECE, debiased L2, Brier, NLL, KL) and their deltas: paired item bootstrap.
 Bootstrap: B replicates; each draws n item indices with replacement ONCE and applies them to every run,
-so pairwise deltas keep the item pairing. 95% percentile CIs.
+so pairwise deltas keep the item pairing. 95% percentile CIs. (Counts and d_acc are bootstrapped too and
+kept in the JSON, but McNemar is the test to report for them.)
 """
 
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -133,6 +140,14 @@ def pair_items(a, b):
     return {"n10": (ca & ~cb).astype(np.float64), "n01": (~ca & cb).astype(np.float64),
             "flips": (ca != cb).astype(np.float64), "allflips": (a["pred"] != b["pred"]).astype(np.float64),
             "kl": kl}
+
+
+def mcnemar_exact(n10, n01):
+    """Exact two-sided McNemar p-value (binomial test of n10 vs n01 at 1/2)."""
+    n, k = n10 + n01, min(n10, n01)
+    if n == 0:
+        return 1.0
+    return min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
 
 
 # ---------------------------------------------------------------- binned calibration (batched over leading dims)
@@ -263,7 +278,13 @@ def analyze(runs, pairs, mode, B=10_000, seed=0, n_bins=15, chunk=500, ci=0.95):
             "ace_classes": classes if mode == "raw" else None,
             "runs": [summarize(p, r) for p, r in zip(point_r, reps_r)],
             "ties": [int(it["tied"].sum()) for it in items],
+            "mcnemar": [mcnemar_dict(pit) for pit in pits],
             "pairs": [summarize(p, r) for p, r in zip(point_p, reps_p)]}
+
+
+def mcnemar_dict(pit):
+    n10, n01 = int(pit["n10"].sum()), int(pit["n01"].sum())
+    return {"n10": n10, "n01": n01, "p": mcnemar_exact(n10, n01)}
 
 
 def load_run(run_dir, task):

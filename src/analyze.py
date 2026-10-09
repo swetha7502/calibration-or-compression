@@ -26,8 +26,7 @@ FMT = {"acc": ".4f", "brier": ".4f", "nll": ".4f", "ece_em": ".4f", "ece_l2db_sq
        "ace": ".4f", "kl": ".2e"}
 HEAD = {"ece_em": "ECE(L1,eq-mass)", "ece_l2db_sqrt": "debiasedL2-CE(sqrt)", "ece_ew": "ECE(L1,eq-width)",
         "ace": "ACE", "acc": "acc", "brier": "Brier", "nll": "NLL", "kl": "KL(a||b)"}
-FLIP_COLS = ("n10", "n01", "flips", "allflips", "kl")
-DELTA_COLS = ("d_acc", "d_ece_em", "d_ece_l2db_sqrt", "d_brier", "d_nll")  # d_ece_em is primary
+DELTA_COLS = ("d_ece_em", "d_ece_l2db_sqrt", "d_brier", "d_nll")  # d_ece_em is primary; bootstrap CIs
 
 
 def labels(run_dirs):
@@ -68,15 +67,21 @@ def render(res, names, pairs, dropped):
                                                            for nm, r, t in zip(names, res["runs"], res["ties"])]))
     if pairs:
         pname = [f"{names[i]} -> {names[j]}" for i, j in pairs]
-        fcols = [c for c in FLIP_COLS if c in res["pairs"][0]]
+        has_kl = "kl" in res["pairs"][0]
+        rows = []
+        for nm, p, mc in zip(pname, res["pairs"], res["mcnemar"]):
+            rows.append([nm, mc["n10"], mc["n01"], f"{p['d_acc']['est']:+.4f}", f"{mc['p']:.3g}",
+                         f"{p['flips']['est']:.0f}", f"{p['allflips']['est']:.0f}"]
+                        + ([cell("kl", p["kl"])] if has_kl else []))
+        out += ["", "accuracy & flips -- exact McNemar (primary test; n10 = drops a-correct/b-wrong, "
+                    "n01 = leapfrogs a-wrong/b-correct, allflips = prediction changed):",
+                table(["pair", "n10", "n01", "d_acc", "McNemar_p", "flips", "allflips"]
+                      + (["KL(a||b) [boot CI]"] if has_kl else []), rows)]
         dcols = [c for c in DELTA_COLS if c in res["pairs"][0]]
-        out += ["", "flips (a -> b; n10 = drops a-correct/b-wrong, n01 = leapfrogs a-wrong/b-correct, "
-                    "allflips = prediction changed):",
-                table(["pair", *map(head, fcols)], [[nm] + [cell(c, p[c]) for c in fcols]
-                                                     for nm, p in zip(pname, res["pairs"])]),
-                "", "paired deltas d_x = x(b) - x(a), joint item bootstrap:",
-                table(["pair", *map(head, dcols)], [[nm] + [cell(c, p[c]) for c in dcols]
-                                                     for nm, p in zip(pname, res["pairs"])])]
+        if dcols:
+            out += ["", "calibration deltas d_x = x(b) - x(a), paired item bootstrap 95% CI:",
+                    table(["pair", *map(head, dcols)], [[nm] + [cell(c, p[c]) for c in dcols]
+                                                         for nm, p in zip(pname, res["pairs"])])]
     return "\n".join(out)
 
 

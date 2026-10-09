@@ -225,6 +225,32 @@ class TestBootstrapAndAnalyze(unittest.TestCase):
             M.align([self.a, b])
 
 
+class TestMcNemar(unittest.TestCase):
+    def test_known_values(self):
+        self.assertEqual(M.mcnemar_exact(0, 0), 1.0)
+        self.assertAlmostEqual(M.mcnemar_exact(4, 0), 0.125)            # 2 * (1/2)^4
+        self.assertAlmostEqual(M.mcnemar_exact(5, 2), 2 * 29 / 128)     # C(7,0)+C(7,1)+C(7,2) = 29
+        self.assertEqual(M.mcnemar_exact(2, 5), M.mcnemar_exact(5, 2))  # symmetric
+        self.assertEqual(M.mcnemar_exact(3, 3), 1.0)                    # capped at 1
+        self.assertLess(M.mcnemar_exact(40, 10), 1e-4)
+
+    def test_matches_scipy_binomtest(self):
+        try:
+            from scipy.stats import binomtest
+        except ImportError:
+            self.skipTest("scipy not available")
+        for n10, n01 in [(1, 0), (7, 2), (13, 30), (100, 80)]:
+            self.assertAlmostEqual(M.mcnemar_exact(n10, n01), binomtest(n10, n10 + n01, 0.5).pvalue, places=12)
+
+    def test_in_analyze_output(self):
+        def lls(preds):
+            return [[0.0 if k == p else -3.0 for k in range(3)] for p in preds]
+        a = make_run(lls([0, 0, 0, 0, 1, 1]), [0] * 6)
+        b = make_run(lls([1, 1, 1, 0, 0, 1]), [0] * 6)  # 3 drops, 1 leapfrog
+        res = M.analyze([a, b], [(0, 1)], "raw", B=50, seed=0)
+        self.assertEqual(res["mcnemar"][0], {"n10": 3, "n01": 1, "p": M.mcnemar_exact(3, 1)})
+
+
 class TestFailedConfig(unittest.TestCase):
     def test_split_failed_threshold(self):
         good = make_run([[0.0, -1.0]] * 100, [0] * 100)                      # 200 logliks
