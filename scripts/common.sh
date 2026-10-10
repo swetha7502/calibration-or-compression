@@ -30,23 +30,25 @@ echo "== repo commit $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- src
 nvidia-smi --query-gpu=name,driver_version,memory.used,memory.total --format=csv,noheader
 
 # Mirror of run_eval.py:run_dir_for() — keep in sync.
-run_dir() {  # model method bs dtype_short attn run_id [gptq_kernel]
-  local d="$QNF_RESULTS/${1//\//__}/$2${7:+_$7}/bs$3_$4_$5"
+run_dir() {  # model method bs dtype_short attn run_id [gptq_kernel] [model_label]
+  local label=${8:-${1//\//__}}
+  local d="$QNF_RESULTS/$label/$2${7:+_$7}/bs$3_$4_$5"
   [[ -n "$LIMIT" ]] && d+="_limit$LIMIT"
   echo "$d/run$6"
 }
 
 declare -A DTYPE_SHORT=([float16]=fp16 [bfloat16]=bf16 [float32]=fp32)
 
-# run_config MODEL METHOD BATCH DTYPE ATTN TASKS RUN_ID [GPTQ_KERNEL]
+# run_config MODEL METHOD BATCH DTYPE ATTN TASKS RUN_ID [GPTQ_KERNEL] [MODEL_LABEL]
+# MODEL_LABEL names the results dir instead of the model path (use it for local checkpoints).
 # GPTQ_KERNEL (exllamav2|triton) is required for prequant GPTQ checkpoints, never AUTO.
 # Skips if metadata.json exists (written last => run completed). Re-runs partial dirs with --overwrite.
 # Out of memory: run_eval.py writes FAILED_OOM.json and exits 3 -> counted as FAILED_OOM, the script continues.
 # A cell already marked FAILED_OOM is skipped on resume (OOM is deterministic); RETRY_OOM=1 retries it.
 run_config() {
-  local model=$1 method=$2 bs=$3 dtype=$4 attn=$5 tasks=$6 k=$7 kernel=${8:-}
-  local dir; dir=$(run_dir "$model" "$method" "$bs" "${DTYPE_SHORT[$dtype]}" "$attn" "$k" "$kernel")
-  local tag="$method${kernel:+_$kernel} bs$bs $dtype $attn $tasks run$k"
+  local model=$1 method=$2 bs=$3 dtype=$4 attn=$5 tasks=$6 k=$7 kernel=${8:-} label=${9:-}
+  local dir; dir=$(run_dir "$model" "$method" "$bs" "${DTYPE_SHORT[$dtype]}" "$attn" "$k" "$kernel" "$label")
+  local tag="${label:+$label }$method${kernel:+_$kernel} bs$bs $dtype $attn $tasks run$k"
   if [[ -f "$dir/metadata.json" ]]; then
     echo "-- SKIP  $tag (exists: $dir)"; N_SKIPPED=$((N_SKIPPED + 1)); return 0
   fi
@@ -57,6 +59,7 @@ run_config() {
   [[ -d "$dir" ]] && { echo "-- partial dir found, overwriting: $dir"; extra+=(--overwrite); }
   [[ -n "$LIMIT" ]] && extra+=(--limit "$LIMIT")
   [[ -n "$kernel" ]] && extra+=(--gptq_kernel "$kernel")
+  [[ -n "$label" ]] && extra+=(--model_label "$label")
   echo "-- START $tag  $(date +%T)"
   local t0=$SECONDS
   "$UV" run --frozen python src/run_eval.py --model "$model" --method "$method" --batch_size "$bs" \
