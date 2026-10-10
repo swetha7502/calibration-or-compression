@@ -83,6 +83,9 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   on all tasks; raw loglik is the robustness check**; length-normalized (acc_norm) = accuracy + flips only.
   Raw-loglik calibration on long, variable-length options mostly measures option length (hellaswag raw acc 0.62
   vs token-mean 0.80).
+- Multiplicity: McNemar p-values are Holm-adjusted per task x scoring mode (`p_holm`, family = all pairs in one
+  analyze.py report). Noise-floor reports are labeled DESCRIPTIVE (analyze.py --label default); confirmatory,
+  pre-registered comparisons pass their own label. Bootstrap CIs are not multiplicity-adjusted.
 - Out of memory: run_eval.py writes `FAILED_OOM.json` in the run dir and exits 3; common.sh logs FAILED_OOM and
   continues (skipped on resume unless RETRY_OOM=1); analyze.py lists it as FAILED_OOM.
 - Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).

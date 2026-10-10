@@ -146,14 +146,20 @@ def quant_linear_classes(model):
 
 
 def executed_linears(model):
-    """{"Class:weight_dtype": count} over modules with a 2-D weight, AFTER the eval. Shows how the model actually
-    ran, e.g. compressed-tensors int4 checkpoints are dequantized by transformers to dense fp16 Linear."""
+    """{"Class:weight_dtype": count} over linear-like modules, AFTER the eval. Shows how the model actually ran,
+    e.g. compressed-tensors int4 checkpoints are dequantized by transformers to dense fp16 Linear. GPTQ QuantLinear
+    modules hold packed weights in `qweight` (no 2-D `weight`) and are counted as "Class:int{bits}-packed"."""
     counts = {}
     for m in model.modules():
         w = getattr(m, "weight", None)
-        if isinstance(w, torch.Tensor) and w.dim() == 2 and not isinstance(m, torch.nn.Embedding):
+        qw = getattr(m, "qweight", None)
+        if isinstance(qw, torch.Tensor):
+            k = f"{type(m).__name__}:int{getattr(m, 'bits', '?')}-packed"
+        elif isinstance(w, torch.Tensor) and w.dim() == 2 and not isinstance(m, torch.nn.Embedding):
             k = f"{type(m).__name__}:{str(w.dtype).replace('torch.', '')}"
-            counts[k] = counts.get(k, 0) + 1
+        else:
+            continue
+        counts[k] = counts.get(k, 0) + 1
     return dict(sorted(counts.items()))
 
 

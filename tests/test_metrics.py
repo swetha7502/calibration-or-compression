@@ -234,6 +234,28 @@ class TestMcNemar(unittest.TestCase):
         self.assertEqual(M.mcnemar_exact(3, 3), 1.0)                    # capped at 1
         self.assertLess(M.mcnemar_exact(40, 10), 1e-4)
 
+    def test_holm(self):
+        # textbook example: p = [0.01, 0.04, 0.03, 0.005], m = 4
+        adj = M.holm([0.01, 0.04, 0.03, 0.005])
+        np.testing.assert_allclose(adj, [0.03, 0.06, 0.06, 0.02])
+        self.assertEqual(M.holm([]), [])
+        self.assertEqual(M.holm([0.5, 0.9]), [1.0, 1.0])
+        try:
+            from scipy.stats import false_discovery_control  # noqa: F401
+            from statsmodels.stats.multitest import multipletests
+            np.testing.assert_allclose(adj, multipletests([0.01, 0.04, 0.03, 0.005], method="holm")[1])
+        except ImportError:
+            pass
+
+    def test_analyze_reports_holm(self):
+        def lls(preds):
+            return [[0.0 if k == p else -3.0 for k in range(3)] for p in preds]
+        a = make_run(lls([0] * 10), [0] * 10)
+        b = make_run(lls([1] * 6 + [0] * 4), [0] * 10)
+        res = M.analyze([a, b, a], [(0, 1), (0, 2), (1, 2)], "raw", B=20, seed=0)
+        ps = [d["p"] for d in res["mcnemar"]]
+        self.assertEqual([d["p_holm"] for d in res["mcnemar"]], M.holm(ps))
+
     def test_matches_scipy_binomtest(self):
         try:
             from scipy.stats import binomtest
@@ -248,7 +270,8 @@ class TestMcNemar(unittest.TestCase):
         a = make_run(lls([0, 0, 0, 0, 1, 1]), [0] * 6)
         b = make_run(lls([1, 1, 1, 0, 0, 1]), [0] * 6)  # 3 drops, 1 leapfrog
         res = M.analyze([a, b], [(0, 1)], "raw", B=50, seed=0)
-        self.assertEqual(res["mcnemar"][0], {"n10": 3, "n01": 1, "p": M.mcnemar_exact(3, 1)})
+        p = M.mcnemar_exact(3, 1)
+        self.assertEqual(res["mcnemar"][0], {"n10": 3, "n01": 1, "p": p, "p_holm": p})  # one pair: Holm = raw
 
 
 class TestWithinConfig(unittest.TestCase):

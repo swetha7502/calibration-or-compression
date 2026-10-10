@@ -97,12 +97,13 @@ def render(res, names, pairs, dropped):
         has_kl = "kl" in res["pairs"][0]
         rows = []
         for nm, p, mc in zip(pname, res["pairs"], res["mcnemar"]):
-            rows.append([nm, mc["n10"], mc["n01"], f"{p['d_acc']['est']:+.4f}", f"{mc['p']:.3g}",
+            rows.append([nm, mc["n10"], mc["n01"], f"{p['d_acc']['est']:+.4f}", f"{mc['p']:.3g}", f"{mc['p_holm']:.3g}",
                          f"{p['flips']['est']:.0f}", f"{p['allflips']['est']:.0f}"]
                         + ([cell("kl", p["kl"])] if has_kl else []))
-        out += ["", "accuracy & flips -- exact McNemar (primary test; n10 = drops a-correct/b-wrong, "
+        out += ["", "accuracy & flips -- exact McNemar (primary test; Holm over all pairs of this task x mode; "
+                    "n10 = drops a-correct/b-wrong, "
                     "n01 = leapfrogs a-wrong/b-correct, allflips = prediction changed):",
-                table(["pair", "n10", "n01", "d_acc", "McNemar_p", "flips", "allflips"]
+                table(["pair", "n10", "n01", "d_acc", "McNemar_p", f"p_holm(m={len(rows)})", "flips", "allflips"]
                       + (["KL(a||b) [boot CI]"] if has_kl else []), rows)]
         dcols = [c for c in DELTA_COLS if c in res["pairs"][0]]
         if dcols:
@@ -123,6 +124,9 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--n_bins", type=int, default=15)
     p.add_argument("--max_nonfinite_frac", type=float, default=M.MAX_NONFINITE_FRAC)
+    p.add_argument("--label", default="DESCRIPTIVE: noise-floor comparisons between configurations of one model "
+                   "(not confirmatory; McNemar Holm-adjusted per task x scoring mode, bootstrap CIs unadjusted)",
+                   help="first line of the report; confirmatory (pre-registered) analyses pass their own label")
     p.add_argument("--out", type=Path, default=None)
     args = p.parse_args()
 
@@ -147,7 +151,7 @@ def main():
     failed_info = [{"run": all_names[present[k]], "run_dir": str(args.run_dirs[present[k]]), "n_nonfinite": b,
                     "n_logliks": t, "frac": b / t} for k, b, t in failed]
     oom_info = [{"run": all_names[i], "run_dir": str(args.run_dirs[i])} for i in oom]
-    header = [f"== FAILED_OOM (out of memory, no results): " + (str(len(oom)) if oom else "none")]
+    header = [f"== {args.label}", f"== FAILED_OOM (out of memory, no results): " + (str(len(oom)) if oom else "none")]
     header += [f"   {f['run']}" for f in oom_info]
     header += [f"== FAILED_CONFIG (excluded: > {args.max_nonfinite_frac:.0%} non-finite option logliks): "
                + (str(len(failed)) if failed else "none")]
@@ -189,7 +193,7 @@ def main():
 
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
-        report = {"task": args.task, "run_dirs": [str(args.run_dirs[i]) for i in reps], "labels": names,
+        report = {"label": args.label, "task": args.task, "run_dirs": [str(args.run_dirs[i]) for i in reps], "labels": names,
                   "repeat_groups": {k: [str(args.run_dirs[i]) for i in v] for k, v in repeat_groups.items()},
                   "max_nonfinite_frac": args.max_nonfinite_frac, "failed_configs": failed_info,
                   "failed_oom": oom_info,

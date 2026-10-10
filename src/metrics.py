@@ -41,6 +41,8 @@ Pairwise (run a = reference, run b = other; same items):
 Tests:
   acc / flips: exact McNemar (PRIMARY): two-sided binomial test on the discordant items,
               p = min(1, 2 * P(X <= min(n10, n01))), X ~ Bin(n10 + n01, 1/2); p = 1 if there are none.
+              Holm-adjusted p (p_holm) over the family = all pairs of one task x one scoring mode
+              (one analyze() call). Bootstrap CIs are not multiplicity-adjusted.
               (The percentile bootstrap is unreliable with a handful of discordant items, e.g. 4-0.)
   calibration (ECE, debiased L2, Brier, NLL, KL) and their deltas: paired item bootstrap.
 Repeats of one config (e.g. the non-deterministic ExLlamaV2 kernel): within_config() summarizes them as
@@ -295,7 +297,7 @@ def analyze(runs, pairs, mode, B=10_000, seed=0, n_bins=15, chunk=500, ci=0.95):
             "ace_classes": classes if mode in CALIB_MODES else None,
             "runs": [summarize(p, r) for p, r in zip(point_r, reps_r)],
             "ties": [int(it["tied"].sum()) for it in items],
-            "mcnemar": [mcnemar_dict(pit) for pit in pits],
+            "mcnemar": _with_holm([mcnemar_dict(pit) for pit in pits]),
             "pairs": [summarize(p, r) for p, r in zip(point_p, reps_p)]}
 
 
@@ -322,6 +324,23 @@ def within_config(runs, mode, n_bins=15):
             pairs["kl"].append(float(pit["kl"].mean()))
     bit_identical = all(np.array_equal(r["lls"], runs[0]["lls"], equal_nan=True) for r in runs[1:])
     return {"n_runs": len(runs), "bit_identical": bit_identical, "metrics": metrics, "pairs": pairs}
+
+
+def _with_holm(mc):
+    for d, ph in zip(mc, holm([d["p"] for d in mc])):
+        d["p_holm"] = ph
+    return mc
+
+
+def holm(pvals):
+    """Holm step-down adjusted p-values (same order as the input)."""
+    m = len(pvals)
+    order = sorted(range(m), key=lambda i: pvals[i])
+    adj, running = [0.0] * m, 0.0
+    for rank, i in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * pvals[i]))
+        adj[i] = running
+    return adj
 
 
 def mcnemar_dict(pit):
