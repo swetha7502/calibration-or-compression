@@ -74,6 +74,10 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   (standard AWQ / AutoAWQ defaults). recipe.json records max_seq_len; check_quant.py requires 512 for AWQ and
   the full 2048 for GPTQ. Cost (scaled from the 1.5B smoke run): AWQ fp32 ~0.6-1.1 h, GPTQ ~0.7-1 h per 7B
   checkpoint.
+- Llama-3.1-8B quantization (scripts/quantize_llama.sh -> $QNF/checkpoints/llama3.1-8b/): same recipes; the SAME
+  calibration sets as Qwen per seed, re-tokenized (make_calib.py --align_to: same C4 docs + text, windows start
+  within 2 chars of Qwen's). Docs with < 2049 Llama tokens are substituted from the seed's shuffled order:
+  120-122/128 docs identical to Qwen's per seed (2026-10-10). Shared body: scripts/quantize_model.sh.
 - Quantization must fail loudly (quantize_qwen.sh): src/check_quant.py on each checkpoint's own log
   (`$CKPT/logs/`) rejects any NaN/inf log line, any "Skipping smooth_layer", AWQ smoothed != resolved != 3 x
   layers, GPTQ modules != 7 x layers or a non-finite loss. Invalid checkpoints are moved to `*.FAILED_<ts>/`.
