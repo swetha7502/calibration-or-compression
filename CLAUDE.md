@@ -78,6 +78,12 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   calibration sets as Qwen per seed, re-tokenized (make_calib.py --align_to: same C4 docs + text, windows start
   within 2 chars of Qwen's). Docs with < 2049 Llama tokens are substituted from the seed's shuffled order:
   120-122/128 docs identical to Qwen's per seed (2026-10-10). Shared body: scripts/quantize_model.sh.
+- **5 calibration seeds {0..4}** for GPTQ and AWQ, both models (decided 2026-10-10). Calibration sets for all seeds
+  are built in $QNF/calib/. quantize_{qwen,llama}.sh skip validated checkpoints, so re-running adds seeds 3-4.
+- Pre-registered study: docs/preregistration.md (the user reviews and commits it; never commit it for them).
+  eval_quant_{qwen,llama}.sh (shared body eval_quant_model.sh) and prereg_decide.sh refuse to run before it is
+  committed. Confirmatory analysis code: src/prereg_analysis.py (units per model, decide across models). It is
+  frozen at the registration commit, and later changes go in the pre-registration's deviations log.
 - Quantization must fail loudly (quantize_qwen.sh): src/check_quant.py on each checkpoint's own log
   (`$CKPT/logs/`) rejects any NaN/inf log line, any "Skipping smooth_layer", AWQ smoothed != resolved != 3 x
   layers, GPTQ modules != 7 x layers or a non-finite loss. Invalid checkpoints are moved to `*.FAILED_<ts>/`.
