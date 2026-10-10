@@ -29,7 +29,9 @@ Per family x task x scoring mode (token = primary, raw = secondary):
            (one-sided), H4.3 D = mean |dECE|_seed-pairs - |seed-mean dECE_gptq - seed-mean dECE_awq| != 0 (two-sided).
 One joint item resample per bootstrap replicate is applied to every run of the task (pairing preserved).
 decide: Holm per primary family (H1 AllFlips, H2 dECE, H3 TOST dECE; 30 units each = 2 models x 3 methods x
-5 tasks), Holm over the H4 family (all H4 tests), BH-FDR q=0.05 per secondary metric family (30 units each).
+5 tasks), Holm per H4 family (H4.1 flips vs floor, H4.2 dECE vs floor, H4.3 dECE vs method difference; 20 units
+each = 2 models x 2 methods x 5 tasks), BH-FDR q=0.05 per secondary metric family (30 units each).
+Display: CIs of rates (AllFlips, KL) are shown truncated at 0 in the tables (decision.json keeps the raw CI).
 Classification per the pre-registration: REAL / EQUIVALENT / INCONCLUSIVE (H4: ABOVE_FLOOR / RECIPE>METHOD ...).
 """
 
@@ -339,14 +341,10 @@ def cmd_decide(a):
     m1 = adjust(prim, lambda r: r["u"]["allflips"]["p"], "H1", "holm")
     m2 = adjust(prim, lambda r: r["u"]["ece_em"]["p"], "H2", "holm")
     m3 = adjust(prim, lambda r: r["u"]["ece_em"]["p_tost"], "H3", "holm")
-    h4tests = []
-    for r in prim:
-        if r["h4"]:
-            h4tests += [(r, "H4.1", r["h4"]["flips"]["p"]), (r, "H4.2", r["h4"]["dece"]["p"])]
-            if "vs_method" in r["h4"]:
-                h4tests.append((r, "H4.3", r["h4"]["vs_method"]["p"]))
-    for (r, name, _), x in zip(h4tests, holm([p for _, _, p in h4tests])):
-        r.setdefault("adj", {})[name] = x
+    h4 = [r for r in prim if r["h4"]]
+    m41 = adjust(h4, lambda r: r["h4"]["flips"]["p"], "H4.1", "holm")
+    m42 = adjust(h4, lambda r: r["h4"]["dece"]["p"], "H4.2", "holm")
+    m43 = adjust([r for r in h4 if "vs_method" in r["h4"]], lambda r: r["h4"]["vs_method"]["p"], "H4.3", "holm")
     sec_specs = [("token", k) for k in ("ece_l2db_sqrt", "brier", "nll", "ace", "acc", "kl")] + \
                 [("raw", k) for k in (*CALIB_METRICS, *RATE_METRICS)]
     sec_sizes = {}
@@ -368,16 +366,18 @@ def cmd_decide(a):
 
     fmt = lambda x, d=4: "n/a" if x is None else (f"{x:.{d}f}" if abs(x) >= 1e-3 or x == 0 else f"{x:.2e}")  # noqa: E731
     ci = lambda c: f"[{fmt(c[0])}, {fmt(c[1])}]"  # noqa: E731
+    ci0 = lambda c: f"[{fmt(max(c[0], 0.0))}, {fmt(c[1])}]"  # rates: CI displayed truncated at 0  # noqa: E731
     out = [f"# Pre-registered analysis -- decision tables", "",
-           f"Units files: {', '.join(a.units)}. Families: H1 m={m1}, H2 m={m2}, H3 m={m3} (Holm); H4 m={len(h4tests)} "
-           f"(Holm); secondary BH-FDR q={ALPHA} per metric family ({', '.join(f'{k} m={v}' for k, v in sec_sizes.items())}).",
-           "Effects: gptq/awq = mean over seeds (t, k-1 df, SE^2 = Var_boot + s^2/k); bnb4 = single run (item bootstrap).",
+           f"Units files: {', '.join(a.units)}. Holm families: H1 m={m1}, H2 m={m2}, H3 m={m3}, H4.1 m={m41}, "
+           f"H4.2 m={m42}, H4.3 m={m43}; secondary BH-FDR q={ALPHA} per metric family ({', '.join(f'{k} m={v}' for k, v in sec_sizes.items())}).",
+           "Effects: gptq/awq = mean over seeds (t, k-1 df, SE^2 = Var_boot + s^2/k); bnb4 = single run (item bootstrap). "
+           "Rate CIs (AllFlips, KL) are displayed truncated at 0.",
            "", "## H1 -- AllFlips rate vs numeric floor (token-mean; one-sided; REAL needs Holm p<0.05, rate > floor, rate >= floor + 1 pp)", "",
            "| model | task | method | AllFlips rate | 95% CI | per-seed | n10/n01 per seed | floor | SESOI | p | p_holm | decision |",
            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in prim:
         u = r["u"]["allflips"]
-        out.append(f"| {r['family']} | {r['task']} | {r['method']} | {fmt(u['est'])} | {ci(u['ci95'])} | "
+        out.append(f"| {r['family']} | {r['task']} | {r['method']} | {fmt(u['est'])} | {ci0(u['ci95'])} | "
                    f"{', '.join(fmt(x) for x in u['per_seed'])} | {' '.join(f'{a_}/{b_}' for a_, b_ in zip(u['n10_per_seed'], u['n01_per_seed']))} | "
                    f"{fmt(u['floor'])} | {fmt(u['sesoi'])} | {fmt(u['p'])} | {fmt(r['adj']['H1'])} | {classify_flips(r)} |")
     out += ["", "## H2 / H3 -- dECE (token-mean, 15 equal-mass bins). REAL: Holm p<0.05 & |d| > floor & |d| >= 0.01. "
@@ -389,7 +389,7 @@ def cmd_decide(a):
         out.append(f"| {r['family']} | {r['task']} | {r['method']} | {fmt(u['est'])} | {ci(u['ci95'])} | {ci(u['ci90'])} | "
                    f"{', '.join(fmt(x) for x in u['per_seed'])} | {fmt(u.get('sd_between_seeds'))} | {fmt(u['floor'])} | "
                    f"{fmt(u['p'])} | {fmt(r['adj']['H2'])} | {fmt(u['p_tost'])} | {fmt(r['adj']['H3'])} | {classify_ece(r)} |")
-    out += ["", "## H4 -- recipe (calibration-seed) noise, all seed pairs at the primary cell (Holm over all H4 tests)", "",
+    out += ["", "## H4 -- recipe (calibration-seed) noise, all seed pairs at the primary cell (Holm per H4.1 / H4.2 / H4.3 family)", "",
             "| model | task | method | seed-pair AllFlips | floor | p_holm H4.1 | seed-pair abs dECE | ECE floor | p_holm H4.2 | "
             "abs method diff (seed-mean dECE) | recipe - method | 95% CI | p_holm H4.3 | decision |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -401,7 +401,8 @@ def cmd_decide(a):
         d41 = "ABOVE_FLOOR" if r["adj"]["H4.1"] < ALPHA and h["flips"]["est"] > h["flips"]["floor"] else "not shown"
         d42 = "ABOVE_FLOOR" if r["adj"]["H4.2"] < ALPHA and h["dece"]["est"] > h["dece"]["floor"] else "not shown"
         d43 = ("RECIPE>METHOD" if vm["est"] > 0 else "RECIPE<METHOD") if vm and r["adj"].get("H4.3", 1) < ALPHA else "inconclusive"
-        out.append(f"| {r['family']} | {r['task']} | {r['method']} | {fmt(h['flips']['est'])} | {fmt(h['flips']['floor'])} | "
+        fci = ci0(h["flips"]["ci95"])
+        out.append(f"| {r['family']} | {r['task']} | {r['method']} | {fmt(h['flips']['est'])} {fci} | {fmt(h['flips']['floor'])} | "
                    f"{fmt(r['adj']['H4.1'])} | {fmt(h['dece']['est'])} | {fmt(h['dece']['floor'])} | {fmt(r['adj']['H4.2'])} | "
                    f"{fmt(vm['method_abs_diff']) if vm else 'n/a'} | {fmt(vm['est']) if vm else 'n/a'} | "
                    f"{ci(vm['ci95']) if vm else 'n/a'} | {fmt(r['adj'].get('H4.3')) if vm else 'n/a'} | flips {d41}; dECE {d42}; {d43} |")
@@ -416,7 +417,8 @@ def cmd_decide(a):
                 note = (f"SESOI {fmt(r['sesoi_acc'])} (MDE {fmt(r['mde_acc'])}); "
                         f"{'confirmatory-grade' if r['mde_acc'] <= 0.01 else 'exploratory (MDE > 1 pp)'}"
                         f"{'; >= SESOI' if real else ''}")
-            out.append(f"| {r['family']} | {r['task']} | {r['method']} | {mode} | {k} | {fmt(u['est'])} | {ci(u['ci95'])} | "
+            out.append(f"| {r['family']} | {r['task']} | {r['method']} | {mode} | {k} | {fmt(u['est'])} | "
+                       f"{ci0(u['ci95']) if k in RATE_METRICS else ci(u['ci95'])} | "
                        f"{fmt(u.get('floor')) if k in RATE_METRICS else ''} | {fmt(u['p'])} | {fmt(r['adj'][f'q:{k}'])} | {note} |")
     Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / "decision.md").write_text("\n".join(out) + "\n")
