@@ -15,6 +15,23 @@ export PYTHONHASHSEED=0
 export TOKENIZERS_PARALLELISM=false
 export HF_HUB_DISABLE_PROGRESS_BARS=1
 
+# Host-local GPU kernel caches, keyed by hostname (never the NFS ~/.cache/gptqmodel or ~/.triton: they hold h3gauss
+# builds; kernels are rebuilt per host). GPTQModel: GPTQMODEL_TORCH_EXTENSIONS_DIR = root of its torch.ops JIT
+# extensions (gptqmodel/utils/cpp.py), GPTQMODEL_CACHE_DIR = its other caches; torch and Triton: their own vars.
+HOST=$(hostname -s)
+KC="$QNF/kernel_cache/$HOST"
+export GPTQMODEL_TORCH_EXTENSIONS_DIR="$KC/gptqmodel_torch_extensions" GPTQMODEL_CACHE_DIR="$KC/gptqmodel"
+export TORCH_EXTENSIONS_DIR="$KC/torch_extensions" TRITON_CACHE_DIR="$KC/triton_cache" TRITON_HOME="$KC/triton_home"
+mkdir -p "$GPTQMODEL_TORCH_EXTENSIONS_DIR" "$GPTQMODEL_CACHE_DIR" "$TORCH_EXTENSIONS_DIR" "$TRITON_CACHE_DIR" "$TRITON_HOME"
+
+# NFS mirror of the outputs written under $QNF (checkpoints, calibration sets, load tests, results, _prereg/,
+# prereg_decision/), per host. Each unit is synced as soon as it completes (sync_unit) and checksum-verified.
+# results_backup/ in the repo is the archive of the h3gauss runs (superseded) and is no longer written.
+NFS_ROOT="${QNF_NFS:-$HOME/qnf_nfs/$HOST}"
+SYNC_LOG="$NFS_ROOT/_sync.log"
+mkdir -p "$NFS_ROOT/_manifests" && touch "$SYNC_LOG" || { echo "!! NFS mirror $NFS_ROOT not writable"; exit 2; }
+N_SYNC_FAIL=0
+
 UV="$HOME/.local/bin/uv"
 SCRIPT_NAME="$(basename "$0" .sh)"
 mkdir -p "$REPO/logs"
@@ -28,6 +45,7 @@ N_DONE=0; N_SKIPPED=0; N_FAILED=0; N_OOM=0
 echo "== $SCRIPT_NAME  started $(date '+%F %T')  host=$(hostname)  log=$LOG"
 echo "== repo commit $(git rev-parse --short HEAD)$(git diff --quiet HEAD -- src scripts || echo ' (DIRTY src/scripts)')"
 nvidia-smi --query-gpu=name,driver_version,memory.used,memory.total --format=csv,noheader
+echo "== host $HOST  CUDA toolkit: $(/usr/local/cuda/bin/nvcc --version 2>/dev/null | grep -o 'release [0-9.]*')  NFS mirror: $NFS_ROOT  kernel caches: $KC"
 
 # Mirror of run_eval.py:run_dir_for() — keep in sync.
 run_dir() {  # model method bs dtype_short attn run_id [gptq_kernel] [model_label]
@@ -67,8 +85,10 @@ run_config() {
   local rc=$?
   if [[ $rc -eq 0 ]]; then
     echo "-- DONE  $tag  $((SECONDS - t0))s"; N_DONE=$((N_DONE + 1))
+    sync_unit "$dir"
   elif [[ $rc -eq 3 ]]; then
     echo "!! FAILED_OOM $tag  $((SECONDS - t0))s  (marker: $dir/FAILED_OOM.json)"; N_OOM=$((N_OOM + 1))
+    sync_unit "$dir"
   else
     echo "-- FAILED $tag  (exit $rc)"; N_FAILED=$((N_FAILED + 1))
   fi
@@ -85,10 +105,49 @@ run_check() {
   return 0  # non-identical is a result, not an error
 }
 
-# backup_results — rsync local-disk results to results_backup/ in the repo (NFS = different disk).
+# sync_unit PATH — copy one completed unit (file or dir under $QNF) to the same relative path under $NFS_ROOT and
+# verify it: sha256 of every source file must equal the NFS copy's (one retry with rsync --checksum). Logs
+# "SYNC OK <rel> files=N manifest=<sha16>" to stdout and $SYNC_LOG, keeps the per-file sums in
+# $NFS_ROOT/_manifests/<rel>.sha256. Failure: "!! SYNC FAILED", counted in N_SYNC_FAIL (script exits non-zero).
+_sums() {  # DIR FILELIST -> sha256sum lines for FILELIST relative to DIR
+  (cd "$1" && printf '%s' "$2" | xargs -r -d '\n' sha256sum 2>&1)
+}
+sync_unit() {
+  local src=${1%/} t0=$SECONDS rel dst files a b attempt
+  case $src in "$QNF"/*) ;; *) echo "!! SYNC FAILED $src: not under $QNF"; N_SYNC_FAIL=$((N_SYNC_FAIL + 1)); return 1;; esac
+  [[ -e $src ]] || { echo "!! SYNC FAILED $src: missing"; N_SYNC_FAIL=$((N_SYNC_FAIL + 1)); return 1; }
+  rel=${src#"$QNF"/}; dst="$NFS_ROOT/$rel"
+  for attempt in 1 2; do
+    local ck=(); [[ $attempt -eq 2 ]] && ck=(--checksum)
+    if [[ -d $src ]]; then
+      mkdir -p "$dst" && rsync -a "${ck[@]}" --exclude '.offload_*' "$src/" "$dst/"
+      files=$(cd "$src" && find . -type f ! -path '*/.offload_*' | LC_ALL=C sort)
+      a=$(_sums "$src" "$files"); b=$(_sums "$dst" "$files")
+    else
+      mkdir -p "$(dirname "$dst")" && rsync -a "${ck[@]}" "$src" "$dst"
+      files=$(basename "$src")
+      a=$(_sums "$(dirname "$src")" "$files"); b=$(_sums "$(dirname "$dst")" "$files")
+    fi
+    [[ "$a" == "$b" ]] && break
+  done
+  if [[ "$a" == "$b" ]]; then
+    local n=0 m; [[ -n $files ]] && n=$(printf '%s\n' "$files" | wc -l)
+    m=$(printf '%s\n' "$a" | sha256sum | cut -c1-16)
+    mkdir -p "$(dirname "$NFS_ROOT/_manifests/$rel")" && printf '%s\n' "$a" > "$NFS_ROOT/_manifests/$rel.sha256"
+    echo "== SYNC OK $rel  files=$n  manifest=$m  $((SECONDS - t0))s"
+    echo "$(date '+%F %T') $HOST SYNC OK $rel files=$n manifest=$m" >> "$SYNC_LOG"
+  else
+    local bad; bad=$(diff <(printf '%s\n' "$a") <(printf '%s\n' "$b") | grep -c '^<')
+    echo "!! SYNC FAILED $rel: $bad file(s) differ between $QNF and $NFS_ROOT after 2 attempts"
+    echo "$(date '+%F %T') $HOST SYNC FAILED $rel ($bad files differ)" >> "$SYNC_LOG"
+    N_SYNC_FAIL=$((N_SYNC_FAIL + 1)); return 1
+  fi
+}
+
+# backup_results — catch-all at the end of a script: sync + verify the whole local results tree to the NFS mirror
+# (individual cells, checkpoints and analyses are already synced as they complete).
 backup_results() {
-  mkdir -p "$REPO/results_backup"
-  rsync -a "$QNF_RESULTS/" "$REPO/results_backup/" && echo "== backed up results to $REPO/results_backup/"
+  [[ -d $QNF/results ]] && sync_unit "$QNF/results"
 }
 
 # prefetch_model MODEL — download weights before timing anything (download time would land in wallclock_load_s).
@@ -130,7 +189,9 @@ EOF
 }
 
 finish() {
-  echo "== $SCRIPT_NAME finished $(date '+%F %T')  done=$N_DONE skipped=$N_SKIPPED failed_oom=$N_OOM failed=$N_FAILED"
+  echo "== $SCRIPT_NAME finished $(date '+%F %T')  done=$N_DONE skipped=$N_SKIPPED failed_oom=$N_OOM failed=$N_FAILED sync_failed=$N_SYNC_FAIL"
+  [[ $N_SYNC_FAIL -gt 0 ]] && echo "!! $N_SYNC_FAIL NFS sync(s) FAILED: see $SYNC_LOG; the local copies under $QNF are the only good ones"
+  N_FAILED=$((N_FAILED + N_SYNC_FAIL))      # a failed sync fails the script (and counts as failed for wrapper totals)
   # When run as a step of a wrapper script (overnight_*.sh), hand the cell counts back to it.
   [[ -n "${STEP_COUNTS_FILE:-}" ]] && echo "$N_DONE $N_SKIPPED $N_OOM $N_FAILED" > "$STEP_COUNTS_FILE"
   echo "== log: $LOG"

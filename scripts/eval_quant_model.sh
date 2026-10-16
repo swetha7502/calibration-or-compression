@@ -81,6 +81,7 @@ analyze() {  # name task pairs dirs...
   echo "== analyze $t/$name (${#ds[@]} runs)"
   "$UV" run --frozen python src/analyze.py "${ds[@]}" --task $t --pairs $pairs --label "$LBL" \
     --out "$ANA/$t/$name" > /dev/null || echo "!! analyze.py failed: $t/$name"
+  [[ -d $ANA/$t/$name ]] && sync_unit "$ANA/$t/$name"
 }
 for t in "${TASK_LIST[@]}"; do
   echo "== task $t"
@@ -111,6 +112,7 @@ UNITS_BASE=$BASE_ROOT; [[ -n "${RERUN_BASE:-}" ]] && UNITS_BASE=$EVAL
 "$UV" run --frozen python src/prereg_analysis.py units --family $FAMILY --base_root "$UNITS_BASE" \
   --base_label "$BASE_LABEL" --base_attns "$BASE_ATTNS" --eval_root "$EVAL" --prefix $PREFIX \
   --seeds "$(IFS=,; echo "${SEEDS[*]}")" --out "$EVAL/_prereg/units_$FAMILY.json" || echo "!! prereg_analysis units failed"
+[[ -f $EVAL/_prereg/units_$FAMILY.json ]] && sync_unit "$EVAL/_prereg/units_$FAMILY.json"
 
 export QNF_RESULTS="$QNF/results"
 backup_results

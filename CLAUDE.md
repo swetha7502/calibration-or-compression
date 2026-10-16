@@ -100,7 +100,17 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
 - Out of memory: run_eval.py writes `FAILED_OOM.json` in the run dir and exits 3; common.sh logs FAILED_OOM and
   continues (skipped on resume unless RETRY_OOM=1); analyze.py lists it as FAILED_OOM.
 - Local-disk data root: `/var/tmp/smv5809/qnf` (`HF_HOME` = `.../hf_home`, results = `.../results`).
-  `/home` is NFS; `/tmp` is wiped at boot. `/var/tmp` persists.
+  `/home` is NFS; `/tmp` is wiped at boot. `/var/tmp` persists, but only on that host (h3gauss's was lost, 2026-10-15).
+- **Outputs are mirrored to NFS as each unit completes** (common.sh `sync_unit`): every calibration set, validated
+  checkpoint (+ its quantization log), load test, eval cell, analysis report, `_prereg/units_*.json` and
+  `prereg_decision/` is rsynced to `~/qnf_nfs/<hostname>/<same relative path>` and sha256-verified file by file
+  (manifests in `_manifests/`, log in `_sync.log`). A failed sync is `!! SYNC FAILED` and fails the script.
+  `results_backup/` in the repo = archive of the superseded h3gauss runs; not written any more.
+- **Kernel caches are host-local, keyed by hostname**: `$QNF/kernel_cache/<host>/` via GPTQMODEL_TORCH_EXTENSIONS_DIR,
+  GPTQMODEL_CACHE_DIR, TORCH_EXTENSIONS_DIR, TRITON_CACHE_DIR, TRITON_HOME (common.sh). Never use the NFS
+  `~/.cache/gptqmodel` or `~/.triton` (h3gauss builds). CUDA toolkit for JIT kernels: 13.4 on h3godel, fixed.
+- **Calibration hard stop**: quantize_model.sh verifies every calibration set against
+  `scripts/calib_registered_sha256.tsv` (= preregistration 4.3) and exits 2 on any mismatch, before quantizing.
 - Eval env: `uv` (`~/.local/bin/uv`). The venv lives on LOCAL disk, not in the repo (NFS makes lm-eval's
   task-YAML scan hang for minutes). Always export before any uv/python command:
       export UV_PROJECT_ENVIRONMENT=/var/tmp/smv5809/qnf/venv UV_CACHE_DIR=/var/tmp/smv5809/qnf/uv_cache \

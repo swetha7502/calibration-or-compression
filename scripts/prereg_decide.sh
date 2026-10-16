@@ -15,5 +15,6 @@ echo "== pre-registration: $PREREG at commit $(git log -1 --format=%h -- $PREREG
 U1=$QNF/results/eval_quant/_prereg/units_qwen.json; U2=$QNF/results/eval_quant_llama/_prereg/units_llama.json
 for u in $U1 $U2; do [[ -f $u ]] || { echo "!! missing $u"; exit 2; }; done
 "$UV" run --frozen python src/prereg_analysis.py decide $U1 $U2 --out $QNF/results/prereg_decision
+[[ -d $QNF/results/prereg_decision ]] && sync_unit "$QNF/results/prereg_decision"
 backup_results
 finish

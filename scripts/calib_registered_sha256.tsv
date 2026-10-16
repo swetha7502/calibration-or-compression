@@ -1,0 +1,13 @@
+# Registered calibration sets (docs/preregistration.md section 4.3, commit 5013c30): sha256 of the token ids, FIRST 16 HEX --
+# the registration records only these prefixes (full hashes were in the calibration files, lost with h3gauss).
+# scripts/quantize_model.sh HARD-STOPS if a (re)generated calibration file does not reproduce its entry.
+c4_qwen2.5-7b_n128_l2048_s0.json	056aedb55123b9e3
+c4_qwen2.5-7b_n128_l2048_s1.json	9f4be91693cf46a4
+c4_qwen2.5-7b_n128_l2048_s2.json	bbac6c18859a0135
+c4_qwen2.5-7b_n128_l2048_s3.json	7217d01a3f62ba7d
+c4_qwen2.5-7b_n128_l2048_s4.json	fa68ac1f186a4e91
+c4_llama3.1-8b_n128_l2048_s0.json	2be3aa1288f1b2ee
+c4_llama3.1-8b_n128_l2048_s1.json	878c2cc5969f8891
+c4_llama3.1-8b_n128_l2048_s2.json	8a5a6340685062b4
+c4_llama3.1-8b_n128_l2048_s3.json	ec618e9db2046b18
+c4_llama3.1-8b_n128_l2048_s4.json	828b970c324a6c70

@@ -39,6 +39,7 @@ for task in "${TASK_LIST[@]}"; do
   echo "== analyze $task -> $BASE/_analysis/$task"
   "$UV" run --frozen python src/analyze.py "${USABLE[@]}" --task $task --out "$BASE/_analysis/$task" \
     || echo "!! analyze.py failed for $task"
+  [[ -d $BASE/_analysis/$task ]] && sync_unit "$BASE/_analysis/$task"
 done
 
 export QNF_RESULTS="$QNF/results"              # back up the whole results tree

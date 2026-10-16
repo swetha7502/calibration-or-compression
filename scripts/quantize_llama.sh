@@ -27,4 +27,5 @@ source "$(dirname "$0")/common.sh"
 MODEL=meta-llama/Llama-3.1-8B-Instruct; N_SAMPLES=128; SEQLEN=2048; SEEDS=(0 1 2 3 4)
 CKPT="$QNF/checkpoints/llama3.1-8b"; CALIB="$QNF/calib"; LABEL_PREFIX=llama3.1-8b
 CALIB_ALIGN_TO="$QNF/calib/c4_qwen2.5-7b_n128_l2048_s{seed}.json"
+CALIB_ALIGN_TOKENIZER=Qwen/Qwen2.5-7B-Instruct      # builds a missing Qwen reference set (verified like any other)
 source "$(dirname "$0")/quantize_model.sh"
