@@ -37,7 +37,7 @@ pf "eval env matches uv.lock" '"$UV" sync --frozen --check > /dev/null 2>&1'
 pf "quant env matches envs/quant/uv.lock" '(cd envs/quant && UV_PROJECT_ENVIRONMENT=$QNF/venv-quant "$UV" sync --frozen --check > /dev/null 2>&1)'
 pf "Hugging Face access to Qwen/Qwen2.5-7B-Instruct and gated meta-llama/Llama-3.1-8B-Instruct" \
    '"$UV" run --frozen python -c "from huggingface_hub import hf_hub_download as h; [h(r, \"config.json\") for r in (\"Qwen/Qwen2.5-7B-Instruct\", \"meta-llama/Llama-3.1-8B-Instruct\")]" > /dev/null 2>&1'
-pf "no other quantization/eval job running" '! pgrep -f "src/(quantize|run_eval)\.py" > /dev/null'
+pf "no other quantization/eval/generation job running" '! pgrep -f "src/(quantize|run_eval|run_gen)\.py|scripts/(arm_g|pilot_arm_g)\.sh" > /dev/null'
 pf "local disk >= 300 GB free" '[[ $(df --output=avail -BG /var/tmp | tail -1 | tr -dc 0-9) -ge 300 ]]'
 pf "NFS mirror >= 200 GB free" '[[ $(df --output=avail -BG "$NFS_ROOT" | tail -1 | tr -dc 0-9) -ge 200 ]]'
 if [[ $pf_fail -ne 0 ]]; then echo "!! preflight failed: nothing was run"; exit 2; fi

@@ -85,6 +85,12 @@ Calibration-aware noise floor for evaluating quantized LLMs. Design: `docs/desig
   eval_quant_{qwen,llama}.sh (shared body eval_quant_model.sh) and prereg_decide.sh refuse to run before it is
   committed. Confirmatory analysis code: src/prereg_analysis.py (units per model, decide across models). It is
   frozen at the registration commit, and later changes go in the pre-registration's deviations log.
+- **Amendment 2 (2026-10-22): EXPLORATORY arms**, reported separately, no confirmatory decisions.
+  Arm G: GSM8K-500 generation (src/run_gen.py, explore_gen.py; scripts pilot_arm_g.sh -> arm_g.sh). It logs every
+  generated token id; uses a fresh explicit GenerationConfig (never the checkpoint's: Qwen ships top_k=20, top_p=0.8,
+  rep. penalty 1.05); fixed item order data/arm_g/gsm8k500_ids.json (sha-checked); fp16/sdpa/determinism flags.
+  Arm T: post-hoc temperature scaling of the registered MCQ outputs (src/explore_temp_scaling.py, scripts/arm_t.sh,
+  CPU only, after the registered evals); asserts predictions/flips unchanged. GPU scripts never run concurrently.
 - Quantization must fail loudly (quantize_qwen.sh): src/check_quant.py on each checkpoint's own log
   (`$CKPT/logs/`) rejects any NaN/inf log line, any "Skipping smooth_layer", AWQ smoothed != resolved != 3 x
   layers, GPTQ modules != 7 x layers or a non-finite loss. Invalid checkpoints are moved to `*.FAILED_<ts>/`.
