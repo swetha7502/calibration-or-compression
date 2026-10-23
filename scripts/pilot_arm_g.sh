@@ -22,13 +22,14 @@ prefetch_model $MODEL
 
 pilot_cell() {  # BS LIMIT
   local d="$ROOT/${MODEL//\//__}/fp_greedy/bs$1_fp16_sdpa_limit$2/run1"
-  if [[ -f $d/metadata.json ]]; then echo "-- SKIP pilot bs$1 limit$2 (exists)"; else
+  if [[ -f $d/metadata.json ]]; then echo "-- SKIP pilot bs$1 limit$2 (exists)"; N_SKIPPED=$((N_SKIPPED + 1)); else
     echo "-- START pilot bs$1 limit$2  $(date +%T)"
     "$UV" run --frozen python src/run_gen.py --model $MODEL --dtype float16 --batch_size $1 --decoding greedy \
       --max_new_tokens 1024 --limit $2 --results_root "$ROOT" $([[ -d $d ]] && echo --overwrite)
     local rc=$?
     [[ $rc -eq 3 ]] && { echo "!! FAILED_OOM pilot bs$1"; N_OOM=$((N_OOM + 1)); return; }
     [[ $rc -ne 0 ]] && { echo "!! FAILED pilot bs$1 (exit $rc)"; N_FAILED=$((N_FAILED + 1)); return; }
+    N_DONE=$((N_DONE + 1))
   fi
   sync_unit "$d"
 }

@@ -13,9 +13,11 @@ Fixed protocol (docs/amendment_2.md):
   prompt    zero-shot, the model's chat template with its default system prompt, one user turn:
             "{question}\\nPlease reason step by step, and put your final answer within \\\\boxed{}."
             add_generation_prompt=True; left padding
-  decoding  a fresh GenerationConfig (the checkpoint's generation_config is NOT used): max_new_tokens 1024,
-            repetition_penalty 1.0, top_k 0, top_p 1.0; greedy = do_sample False; sample = do_sample True,
-            temperature T, torch seed set once at the start of the cell. Stop at EOS, <|im_end|> or <|endoftext|>.
+  decoding  a fresh GenerationConfig: max_new_tokens 1024, repetition_penalty 1.0, top_k 0, top_p 1.0; greedy =
+            do_sample False; sample = do_sample True, temperature T, torch seed set once at the start of the cell.
+            Stop at EOS, <|im_end|> or <|endoftext|>. generate() still fills the config's None fields from the
+            checkpoint's generation_config, so the EFFECTIVE config and logits processors are captured, checked
+            (greedy: no processor; sample: one temperature warper at T; abort otherwise) and saved (effective_decoding)
   answers   primary: content of the last \\boxed{...}; secondary: last number in the text; numeric compare to the
             gold "#### x" value
   checks    per generated step and row: any non-finite logit (NaN/inf) is counted (nonfinite_steps)
@@ -46,7 +48,7 @@ torch.backends.cuda.matmul.allow_tf32 = False
 torch.backends.cudnn.allow_tf32 = False
 
 import transformers  # noqa: E402
-from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig, LogitsProcessor  # noqa: E402
+from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig, LogitsProcessor, TemperatureLogitsWarper  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ITEMS = REPO_ROOT / "data" / "arm_g" / "gsm8k500_ids.json"
@@ -139,6 +141,10 @@ def correct(pred, gold):
     return pred is not None and gold is not None and abs(pred - gold) < 1e-6 * max(1.0, abs(gold))
 
 
+DECODING_KEYS = ("do_sample", "num_beams", "temperature", "top_k", "top_p", "min_p", "typical_p", "top_h",
+                 "epsilon_cutoff", "eta_cutoff", "repetition_penalty", "no_repeat_ngram_size", "max_new_tokens")
+
+
 class NonFiniteCounter(LogitsProcessor):
     """Counts, per batch row, the generation steps whose logits contain NaN/inf (first in the processor list)."""
     def __init__(self, batch):
@@ -147,6 +153,33 @@ class NonFiniteCounter(LogitsProcessor):
     def __call__(self, input_ids, scores):
         self.counts += (~torch.isfinite(scores)).any(-1).cpu()
         return scores
+
+
+def watch_effective_decoding(model):
+    """Record what generate() really applies: transformers fills the None fields of the passed GenerationConfig from
+    the checkpoint's generation_config (e.g. temperature for greedy) and builds the logits processors from the result."""
+    seen = []
+    orig = model._get_logits_processor
+
+    def spy(generation_config, *args, **kwargs):
+        procs = orig(generation_config, *args, **kwargs)
+        seen.append({"config": {k: getattr(generation_config, k) for k in DECODING_KEYS},
+                     "processors": [type(x).__name__ for x in procs],
+                     "temperature_warper": [x.temperature for x in procs if isinstance(x, TemperatureLogitsWarper)]})
+        return procs
+    model._get_logits_processor = spy
+    return seen
+
+
+def check_effective_decoding(eff, a):
+    """Abort unless generate() applies exactly the protocol: greedy = argmax of the raw logits (no processor but the
+    non-finite counter); sample = the counter + a single temperature warper at T (no top-k/top-p/min-p/penalty)."""
+    want = ["NonFiniteCounter"] + (["TemperatureLogitsWarper"] if a.decoding == "sample" else [])
+    c = eff["config"]
+    ok = (eff["processors"] == want and c["do_sample"] is (a.decoding == "sample") and c["num_beams"] == 1
+          and (a.decoding == "greedy" or eff["temperature_warper"] == [a.temperature]))
+    if not ok:
+        sys.exit(f"effective decoding differs from the protocol: {eff} (expected processors {want})")
 
 
 def _pkg(name):
@@ -206,6 +239,7 @@ def _main(a, out):
     torch.cuda.manual_seed_all(a.seed)
     t1 = time.perf_counter()
     rows, n_gen_tokens = [], 0
+    effective = watch_effective_decoding(model)
     with open(out / "generations.jsonl", "w") as f:
         for b0 in range(0, len(items), a.batch_size):
             chunk, ptxt = items[b0:b0 + a.batch_size], prompts[b0:b0 + a.batch_size]
@@ -213,6 +247,10 @@ def _main(a, out):
             nf = NonFiniteCounter(len(chunk))
             with torch.no_grad():
                 gen = model.generate(**enc, generation_config=gc, logits_processor=[nf])
+            if b0 == 0:
+                check_effective_decoding(effective[0], a)
+            if effective[-1] != effective[0]:
+                sys.exit(f"effective decoding changed between batches: {effective[0]} vs {effective[-1]}")
             new = gen[:, enc["input_ids"].shape[1]:].cpu().tolist()
             for r, (it, ids) in enumerate(zip(chunk, new)):
                 # trim at the first EOS (kept) and drop right padding after it
@@ -244,7 +282,7 @@ def _main(a, out):
         "repo_dirty": bool(_cmd(["git", "-C", str(REPO_ROOT), "status", "--porcelain", "--", "src", "scripts", "data"])),
         "model": a.model, "model_commit": getattr(model.config, "_commit_hash", None), "dtype": a.dtype,
         "attn_impl": a.attn_impl, "batch_size": a.batch_size, "decoding": a.decoding, "seed": a.seed,
-        "generation_config": gc.to_diff_dict(), "eos_token_ids": eos, "padding_side": "left",
+        "generation_config": gc.to_diff_dict(), "effective_decoding": effective[0], "eos_token_ids": eos, "padding_side": "left",
         "chat_template_sha256": hashlib.sha256((tok.chat_template or "").encode()).hexdigest(),
         "prompt_suffix": SUFFIX, "items": {k: spec[k] for k in ("dataset", "config", "split", "revision", "items_sha256")},
         "n_items": len(rows), "limit": a.limit,
@@ -258,7 +296,9 @@ def _main(a, out):
         "n_nonfinite_items": sum(x["nonfinite_steps"] > 0 for x in rows), "n_gen_tokens": n_gen_tokens,
         "wallclock_load_s": round(t_load, 1), "wallclock_gen_s": round(t_gen, 1),
         "tokens_per_s": round(n_gen_tokens / t_gen, 1) if t_gen > 0 else None,
-        "peak_gpu_mem_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3), "argv": sys.argv,
+        "peak_gpu_mem_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3),
+        "alloc_retries": torch.cuda.memory_stats().get("num_alloc_retries"),  # allocator freed its cache and retried
+        "argv": sys.argv,
         "finished_at": datetime.datetime.now().astimezone().isoformat(),
     }
     (out / "metadata.json").write_text(json.dumps(meta, indent=2, default=str))  # written last = cell complete
