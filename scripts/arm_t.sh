@@ -1,14 +1,14 @@
 #!/bin/bash
-# ARM T (amendment 2, EXPLORATORY, post hoc): temperature scaling of the registered MCQ outputs -- NO new GPU runs.
+# POST-HOC CALIBRATION CORRECTION (formerly arm T; amendment 2, EXPLORATORY, post hoc): temperature scaling of the registered MCQ outputs -- NO new GPU runs.
 # Needs the registered evaluations to have finished (results/eval_quant*/ and the base grids). CPU only.
 # Per model: src/explore_temp_scaling.py over exactly the registered run set (prereg_analysis.load_task).
 #
 # Launch:   scripts/arm_t.sh        (after scripts/full_study_h3godel.sh has completed)
 # Runtime:  ~10-30 min CPU (B = 2000 bootstrap replicates per dECE; hellaswag dominates).
-# Output:   results/arm_t/temp_scaling_{qwen,llama}.{md,json} (+ NFS mirror); logs/arm_t_<timestamp>.log
+# Output:   results/posthoc_calibration_correction/posthoc_calibration_correction_{qwen,llama}.{md,json} (+ NFS mirror); logs/arm_t_<timestamp>.log
 
 source "$(dirname "$0")/common.sh"
-OUT="$QNF/results/arm_t"
+OUT="$QNF/results/posthoc_calibration_correction"
 run_family() {  # FAMILY BASE_ROOT BASE_LABEL BASE_ATTNS EVAL PREFIX
   [[ -d $5 ]] || { echo "!! $1: registered eval results $5 missing (run the registered pipeline first)"; N_FAILED=$((N_FAILED + 1)); return; }
   "$UV" run --frozen python src/explore_temp_scaling.py --family $1 --base_root "$2" --base_label $3 --base_attns $4 \

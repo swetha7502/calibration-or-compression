@@ -1,4 +1,5 @@
-"""Arm T (amendment 2, EXPLORATORY, post hoc, no new GPU runs): temperature scaling of the registered MCQ outputs.
+"""Post-hoc calibration correction (formerly "arm T"; amendment 2, EXPLORATORY, post hoc, no new GPU runs): temperature scaling
+of the registered MCQ outputs.
 
     python src/explore_temp_scaling.py --family qwen --base_root R --base_label L --eval_root E --prefix P \\
         [--base_attns sdpa] [--tasks ...] [--seeds 0,1,2,3,4] [--B 2000] --out DIR
@@ -94,7 +95,7 @@ def main():
     lt = Namespace(base_root=a.base_root, base_label=a.base_label, base_attns=a.base_attns.split(","),
                    eval_root=a.eval_root, prefix=a.prefix, seeds=[int(x) for x in a.seeds.split(",")])
     report = {"family": a.family, "split_seed": SPLIT_SEED, "T_bounds": T_BOUNDS, "tasks": {}}
-    lines = [f"# Arm T (EXPLORATORY, post hoc, amendment 2) -- temperature scaling, {a.family}", "",
+    lines = [f"# Post-hoc calibration correction (EXPLORATORY, post hoc, amendment 2; formerly arm T) -- temperature scaling, {a.family}", "",
              "Unnormalized (summed) option logliks; one T per run, 2-fold cross-fitted. Accuracy and flips unchanged "
              "(asserted). dECE = ECE(quant) - ECE(base) at the matched cell; paired item bootstrap 95% CI, T held fixed.", ""]
     for ti, task in enumerate(a.tasks.split(",")):
@@ -153,9 +154,9 @@ def main():
         print(f"{a.family} {task}: {len(rows)} runs scaled, invariance asserted", flush=True)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"temp_scaling_{a.family}.json").write_text(json.dumps(report, indent=1, default=float))
-    (out / f"temp_scaling_{a.family}.md").write_text("\n".join(lines) + "\n")
-    print(f"wrote {out}/temp_scaling_{a.family}.{{md,json}}")
+    (out / f"posthoc_calibration_correction_{a.family}.json").write_text(json.dumps(report, indent=1, default=float))
+    (out / f"posthoc_calibration_correction_{a.family}.md").write_text("\n".join(lines) + "\n")
+    print(f"wrote {out}/posthoc_calibration_correction_{a.family}.{{md,json}}")
 
 
 if __name__ == "__main__":
