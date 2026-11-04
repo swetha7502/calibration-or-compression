@@ -1,0 +1,376 @@
+{
+ "qwen": {
+  "cells": {
+   "arc_easy": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "boolq": {
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s1_bs4": "OK",
+    "gptq_s2_bs4": "OK",
+    "gptq_s3_bs4": "OK",
+    "gptq_s4_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s1_bs4": "OK",
+    "awq_s2_bs4": "OK",
+    "awq_s3_bs4": "OK",
+    "awq_s4_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "piqa": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "openbookqa": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "hellaswag": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   }
+  },
+  "reference": {
+   "arc_easy": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "75da021dd79e3750"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "a09a35458c702b33eeacc393d103063234e8bc28"
+   },
+   "boolq": {
+    "cell": "base_bs4_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "446b1121a369e9d1"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "a09a35458c702b33eeacc393d103063234e8bc28"
+   },
+   "piqa": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "4ec302bc674b60c0"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "a09a35458c702b33eeacc393d103063234e8bc28"
+   },
+   "openbookqa": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "c9b36967a65a27c4"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "a09a35458c702b33eeacc393d103063234e8bc28"
+   },
+   "hellaswag": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "216a71976aa640c7"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "a09a35458c702b33eeacc393d103063234e8bc28"
+   }
+  }
+ },
+ "llama": {
+  "cells": {
+   "arc_easy": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "base_bs32_eager": "OK",
+    "base_bs16_eager": "OK",
+    "base_bs4_eager": "OK",
+    "base_bs1_eager": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "boolq": {
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "base_bs4_eager": "OK",
+    "base_bs1_eager": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s1_bs4": "OK",
+    "gptq_s2_bs4": "OK",
+    "gptq_s3_bs4": "OK",
+    "gptq_s4_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s1_bs4": "OK",
+    "awq_s2_bs4": "OK",
+    "awq_s3_bs4": "OK",
+    "awq_s4_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "piqa": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "base_bs32_eager": "OK",
+    "base_bs16_eager": "OK",
+    "base_bs4_eager": "OK",
+    "base_bs1_eager": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "openbookqa": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "base_bs32_eager": "OK",
+    "base_bs16_eager": "OK",
+    "base_bs4_eager": "OK",
+    "base_bs1_eager": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   },
+   "hellaswag": {
+    "base_bs32_sdpa": "OK",
+    "base_bs16_sdpa": "OK",
+    "base_bs4_sdpa": "OK",
+    "base_bs1_sdpa": "OK",
+    "base_bs32_eager": "OK",
+    "base_bs16_eager": "OK",
+    "base_bs4_eager": "OK",
+    "base_bs1_eager": "OK",
+    "gptq_s0_bs16": "OK",
+    "gptq_s1_bs16": "OK",
+    "gptq_s2_bs16": "OK",
+    "gptq_s3_bs16": "OK",
+    "gptq_s4_bs16": "OK",
+    "gptq_s0_bs32": "OK",
+    "gptq_s0_bs4": "OK",
+    "gptq_s0_bs1": "OK",
+    "awq_s0_bs16": "OK",
+    "awq_s1_bs16": "OK",
+    "awq_s2_bs16": "OK",
+    "awq_s3_bs16": "OK",
+    "awq_s4_bs16": "OK",
+    "awq_s0_bs32": "OK",
+    "awq_s0_bs4": "OK",
+    "awq_s0_bs1": "OK",
+    "bnb4_s0_bs16": "OK",
+    "bnb4_s0_bs32": "OK",
+    "bnb4_s0_bs4": "OK",
+    "bnb4_s0_bs1": "OK"
+   }
+  },
+  "reference": {
+   "arc_easy": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "75da021dd79e3750"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "0e9e39f249a16976918f6564b8830bc894c89659"
+   },
+   "boolq": {
+    "cell": "base_bs4_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "446b1121a369e9d1"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "0e9e39f249a16976918f6564b8830bc894c89659"
+   },
+   "piqa": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "4ec302bc674b60c0"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "0e9e39f249a16976918f6564b8830bc894c89659"
+   },
+   "openbookqa": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "c9b36967a65a27c4"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "0e9e39f249a16976918f6564b8830bc894c89659"
+   },
+   "hellaswag": {
+    "cell": "base_bs16_sdpa",
+    "n_runs": 12,
+    "setting_diffs": {},
+    "task_config_hashes": [
+     "216a71976aa640c7"
+    ],
+    "nonfinite": 0,
+    "model_commit_base": "0e9e39f249a16976918f6564b8830bc894c89659"
+   }
+  }
+ }
+}
