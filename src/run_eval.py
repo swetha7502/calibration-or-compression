@@ -36,6 +36,9 @@ from lm_eval import simple_evaluate  # noqa: E402
 from lm_eval.models.huggingface import HFLM  # noqa: E402
 from lm_eval.utils import handle_non_serializable  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import a3_conditions as a3  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RESULTS_ROOT = os.environ.get("QNF_RESULTS", "/var/tmp/smv5809/qnf/results")
 DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}
@@ -67,6 +70,10 @@ def parse_args():
                         "Part of the run dir: method dir becomes prequant_{kernel}")
     p.add_argument("--softmax_dtype", default=None, choices=(None, *DTYPES),
                    help="dtype for log_softmax in lm-eval; default None = model dtype (harness default)")
+    p.add_argument("--condition", default=None, choices=a3.PROMPT_CONDITIONS,
+                   help="amendment 3 prompt condition: n1_a / n1_b (3 fixed exemplars), n2_alt (alternative template)")
+    p.add_argument("--weight_noise", default=None, choices=tuple(a3.WEIGHT_NOISE),
+                   help="amendment 3 N4: Gaussian noise on every nn.Linear weight in the transformer blocks (--method fp only)")
     p.add_argument("--limit", type=int, default=None, help="debug only: cap docs per task")
     p.add_argument("--results_root", default=DEFAULT_RESULTS_ROOT)
     p.add_argument("--model_label", default=None, help="dir name for the model (default: derived from --model)")
@@ -75,6 +82,8 @@ def parse_args():
     args.quant_method = checkpoint_quant_method(args.model) if args.method == "prequant" else None
     if args.quant_method == "gptq" and args.gptq_kernel is None:
         p.error("prequant GPTQ checkpoint: --gptq_kernel is required (exllamav2 | triton)")
+    if args.weight_noise and args.method != "fp":
+        p.error("--weight_noise only applies to --method fp")
     if args.quant_method != "gptq" and args.gptq_kernel is not None:
         p.error(f"--gptq_kernel only applies to prequant GPTQ checkpoints (got method={args.method}, "
                 f"quant_method={args.quant_method})")
@@ -132,6 +141,29 @@ def load_model(args):
             sys.exit(f"GPTQ kernel mismatch: requested {args.gptq_kernel} ({want}), model has {sorted(got)}")
     tokenizer = transformers.AutoTokenizer.from_pretrained(args.model)
     return model, tokenizer
+
+
+def add_weight_noise(model, sigma, seed):
+    """N4: W <- fp16(fp32(W) + N(0, sigma)) for every nn.Linear in the transformer blocks (not embeddings, not lm_head).
+    fp32 noise from one CPU generator, modules in named_modules order, so the draw is reproducible. Biases untouched."""
+    g = torch.Generator(device="cpu").manual_seed(seed)
+    n_mod = n_el = n_changed = 0
+    sq_w = sq_d = 0.0
+    with torch.no_grad():
+        for _, m in model.model.layers.named_modules():
+            if not isinstance(m, torch.nn.Linear):
+                continue
+            w = m.weight.data.float().cpu()
+            noised = (w + sigma * torch.randn(w.shape, generator=g, dtype=torch.float32)).to(m.weight.dtype)
+            d = noised.float() - w
+            n_mod += 1
+            n_el += w.numel()
+            n_changed += int((d != 0).sum())
+            sq_w += float(w.double().pow(2).sum())
+            sq_d += float(d.double().pow(2).sum())
+            m.weight.data.copy_(noised)
+    return {"sigma": sigma, "seed": seed, "n_modules": n_mod, "n_elements": n_el, "frac_elements_changed": n_changed / n_el,
+            "weight_rms": math.sqrt(sq_w / n_el), "delta_rms_after_cast": math.sqrt(sq_d / n_el)}
 
 
 def quant_linear_classes(model):
@@ -235,7 +267,7 @@ def collect_metadata(args, model, run_dir):
         "tasks": args.tasks.split(","),
         "run_id": args.run_id,
         "limit": args.limit,
-        "num_fewshot": 0,
+        "num_fewshot": args.num_fewshot,
         "apply_chat_template": False,
         "seed": SEED,
         "determinism": {
@@ -300,18 +332,26 @@ def _main(args, run_dir):
     torch.manual_seed(SEED)
     t0 = time.perf_counter()
     model, tokenizer = load_model(args)
+    noise_record = None
+    if args.weight_noise:
+        noise_record = add_weight_noise(model, **a3.WEIGHT_NOISE[args.weight_noise])
     t_load = time.perf_counter() - t0
 
     lm = HFLM(pretrained=model, tokenizer=tokenizer, batch_size=args.batch_size,
               softmax_dtype=args.softmax_dtype)
+    tasks, args.num_fewshot, cond_record = args.tasks.split(","), 0, None
+    if args.condition:
+        tasks, args.num_fewshot, cond_record = a3.build_tasks(args.condition, tasks)
     meta = collect_metadata(args, model, run_dir)
+    if args.condition or args.weight_noise:
+        meta["amendment_3"] = {"condition": cond_record, "weight_noise": noise_record}
     meta["started_at"] = datetime.datetime.now().astimezone().isoformat()
 
     t1 = time.perf_counter()
     results = simple_evaluate(
         model=lm,
-        tasks=args.tasks.split(","),
-        num_fewshot=0,
+        tasks=tasks,
+        num_fewshot=args.num_fewshot,
         batch_size=args.batch_size,
         limit=args.limit,
         log_samples=True,

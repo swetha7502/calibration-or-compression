@@ -1,0 +1,211 @@
+{
+ "n_shot": 3,
+ "fewshot_seeds": {
+  "n1_a": 1001,
+  "n1_b": 1002
+ },
+ "templates": {
+  "arc_easy": "Q: {{question}}\nA:",
+  "boolq": "{{passage}}\nQ: {{question}}?\nA:",
+  "piqa": "Goal: {{goal}}\nSolution:",
+  "openbookqa": "Question: {{question_stem}}\nAnswer:",
+  "hellaswag": "Complete the description with the most plausible ending.\n{{query}}"
+ },
+ "weight_noise": {
+  "n4_s1e-4": {
+   "sigma": 0.0001,
+   "seed": 20261104
+  },
+  "n4_s5e-4": {
+   "sigma": 0.0005,
+   "seed": 20261105
+  }
+ },
+ "exemplars": {
+  "arc_easy": {
+   "train_size": 2251,
+   "n1_a": {
+    "ids": [
+     240,
+     811,
+     373
+    ],
+    "doc_sha": [
+     "946d59f059e429d4",
+     "501840c41dd5de43",
+     "0f4af6e2d594d6da"
+    ],
+    "targets": [
+     "2",
+     "0",
+     "3"
+    ]
+   },
+   "n1_b": {
+    "ids": [
+     2133,
+     1725,
+     904
+    ],
+    "doc_sha": [
+     "c889f0ecae8a95df",
+     "797e3784e7ad82b0",
+     "c48a3e9408a297d6"
+    ],
+    "targets": [
+     "1",
+     "2",
+     "0"
+    ]
+   }
+  },
+  "boolq": {
+   "train_size": 9427,
+   "n1_a": {
+    "ids": [
+     960,
+     3244,
+     1495
+    ],
+    "doc_sha": [
+     "f9dab94685f1d8e1",
+     "3e926d4aacf05cbf",
+     "91c8d49087693b81"
+    ],
+    "targets": [
+     "0",
+     "1",
+     "0"
+    ]
+   },
+   "n1_b": {
+    "ids": [
+     8535,
+     6901,
+     3619
+    ],
+    "doc_sha": [
+     "1686513d69bb7796",
+     "565c0107750b3923",
+     "e3035343feb877cc"
+    ],
+    "targets": [
+     "1",
+     "0",
+     "0"
+    ]
+   }
+  },
+  "piqa": {
+   "train_size": 16113,
+   "n1_a": {
+    "ids": [
+     13052,
+     15213,
+     960
+    ],
+    "doc_sha": [
+     "cc7e769ada89fc27",
+     "18ea93d24186fec4",
+     "9be9f6fba54d802e"
+    ],
+    "targets": [
+     "1",
+     "0",
+     "1"
+    ]
+   },
+   "n1_b": {
+    "ids": [
+     8535,
+     9759,
+     6901
+    ],
+    "doc_sha": [
+     "5ecb3f83f46f3e83",
+     "f4332b5226527b45",
+     "d3b7d1b7ae673245"
+    ],
+    "targets": [
+     "1",
+     "1",
+     "0"
+    ]
+   }
+  },
+  "openbookqa": {
+   "train_size": 4957,
+   "n1_a": {
+    "ids": [
+     480,
+     1622,
+     747
+    ],
+    "doc_sha": [
+     "a43d5545a3879afc",
+     "c8d6f47bfca1f53e",
+     "6d0ce95b09731df2"
+    ],
+    "targets": [
+     "0",
+     "1",
+     "2"
+    ]
+   },
+   "n1_b": {
+    "ids": [
+     4267,
+     4879,
+     3450
+    ],
+    "doc_sha": [
+     "da3424e1bdb9087a",
+     "3458a3686cc08f3f",
+     "0ce57641e70cc2bd"
+    ],
+    "targets": [
+     "3",
+     "0",
+     "0"
+    ]
+   }
+  },
+  "hellaswag": {
+   "train_size": 39905,
+   "n1_a": {
+    "ids": [
+     3842,
+     12978,
+     5981
+    ],
+    "doc_sha": [
+     "51c1167c5e49c5e6",
+     "b47eea961f842bab",
+     "f39344d6cbe61fc4"
+    ],
+    "targets": [
+     "1",
+     "1",
+     "1"
+    ]
+   },
+   "n1_b": {
+    "ids": [
+     34140,
+     39039,
+     27607
+    ],
+    "doc_sha": [
+     "3534e7df30ced279",
+     "4eed89408231cf6f",
+     "a80018d8b6c0c2e7"
+    ],
+    "targets": [
+     "1",
+     "1",
+     "2"
+    ]
+   }
+  }
+ }
+}

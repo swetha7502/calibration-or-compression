@@ -78,6 +78,7 @@ run_config() {
   [[ -n "$LIMIT" ]] && extra+=(--limit "$LIMIT")
   [[ -n "$kernel" ]] && extra+=(--gptq_kernel "$kernel")
   [[ -n "$label" ]] && extra+=(--model_label "$label")
+  [[ -n "${EVAL_EXTRA:-}" ]] && read -ra _ee <<< "$EVAL_EXTRA" && extra+=("${_ee[@]}")   # amendment 3 conditions
   echo "-- START $tag  $(date +%T)"
   local t0=$SECONDS
   "$UV" run --frozen python src/run_eval.py --model "$model" --method "$method" --batch_size "$bs" \
