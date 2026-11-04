@@ -42,7 +42,7 @@ produced. The boolq reference is bs4, the registered primary cell. Handled in am
 ## Timing
 Now: Tue 2026-11-03 21:10. Deadlines: Thu 11-05 14:00 (GPU), Thu 18:00 (report).
 
-## Update 2026-11-03 21:50
+## Update 2026-11-03 21:35
 - Amendment 3 filed (commit afc784d) before any of its runs. GPU queue running in tmux `a3` from a frozen worktree of that commit; analysis chain waiting in tmux `a3post`.
 - Code-path check passed: base, GPTQ, AWQ and bnb4 cells re-run with the modified `run_eval.py` are bit-identical to the registered cells.
 - Registered `decide` and Welch outputs reproduce byte for byte.
