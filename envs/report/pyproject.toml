@@ -1,0 +1,9 @@
+[project]
+name = "qnf-report"
+version = "0.1.0"
+description = "Figures for the report only; never used to run or score an evaluation"
+requires-python = "==3.11.*"
+dependencies = ["matplotlib==3.10.8", "numpy==2.2.6"]
+
+[tool.uv]
+package = false
