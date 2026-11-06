@@ -6,7 +6,7 @@
 # Output:   $QNF/results/amendment_3/_analysis/, results/tables.md, comparisons.csv and figures/ (+ NFS mirror)
 
 source "$(dirname "$0")/common.sh"
-while tmux has-session -t a3 2>/dev/null; do sleep 60; done
+while tmux has-session -t =a3 2>/dev/null; do sleep 60; done   # "=": exact name; plain -t prefix-matches a3post itself
 echo "== GPU queue ended $(date '+%F %T')"
 OUT=$QNF/results/amendment_3/_analysis
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 CUDA_VISIBLE_DEVICES=
