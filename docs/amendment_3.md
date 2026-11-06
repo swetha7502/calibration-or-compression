@@ -165,3 +165,7 @@ GPU runs execute from a frozen worktree of this commit, so `repo_commit` is cons
 
 | Date | Deviation | Reason | Results seen before the change? |
 |---|---|---|---|
+| 2026-11-05 | Analysis ran about 40 h late, so the report missed Thursday 18:00: `scripts/amendment3_analyze.sh` waited on itself (tmux prefix match) and then hung on a bare `wait`. Fixed in `f18603a`, `1c29816`; 5 finished outputs kept, 10 run | Script bugs; no parameter, condition or data change | No: fixes are to waiting logic only, made before the amendment 3 comparisons were opened |
+| 2026-11-03 | Analysis code committed after filing, before any amendment 3 result existed; tested on a synthetic tree built on registered reference cells (B = 200), which displayed arc_easy and openbookqa compression and N3 flips | Code was not ready at filing; the plan in this file was | Registered cells only; code unchanged after results |
+| 2026-11-03 | Figures use a separate pinned env, `envs/report` (matplotlib 3.10.8) | matplotlib is not in the eval env, which was in use by the queue | No |
+| 2026-11-05 | Post-hoc correction: T reached the Amendment 2 upper bound of 20 in all openbookqa and hellaswag runs. Bound not changed; reported as a limitation | Bound fixed in Amendment 2 | Yes, and no change was made |

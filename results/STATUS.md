@@ -46,3 +46,8 @@ Now: Tue 2026-11-03 21:10. Deadlines: Thu 11-05 14:00 (GPU), Thu 18:00 (report).
 - Amendment 3 filed (commit afc784d) before any of its runs. GPU queue running in tmux `a3` from a frozen worktree of that commit; analysis chain waiting in tmux `a3post`.
 - Code-path check passed: base, GPTQ, AWQ and bnb4 cells re-run with the modified `run_eval.py` are bit-identical to the registered cells.
 - Registered `decide` and Welch outputs reproduce byte for byte.
+
+## Update 2026-11-05 23:50: DONE
+- Amendment 3 GPU queue finished 2026-11-04 07:38: 75 cells, 0 failed. Analysis finished 2026-11-05 23:27, after two script bugs delayed it (see REPORT.md).
+- Report: `results/REPORT.md`, `results/figures/`, `results/tables.md`, `results/comparisons.csv`, `results/supporting/`.
+- Idle tmux sessions `a3post` and `analysis` are stuck wait loops doing no work; safe to close.
