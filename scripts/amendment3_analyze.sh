@@ -10,13 +10,17 @@ while tmux has-session -t =a3 2>/dev/null; do sleep 60; done   # "=": exact name
 echo "== GPU queue ended $(date '+%F %T')"
 OUT=$QNF/results/amendment_3/_analysis
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 CUDA_VISIBLE_DEVICES=
-job() { "$UV" run --frozen python src/a3_analysis.py --task "$1" --mode "$2" --out "$OUT" || echo "!! a3_analysis failed: $1 $2"; }
-n=0
+job() {
+  [[ -f $OUT/a3_$1_$2.json ]] && { echo "-- SKIP $1 $2 (exists)"; return; }
+  "$UV" run --frozen python src/a3_analysis.py --task "$1" --mode "$2" --out "$OUT" || echo "!! a3_analysis failed: $1 $2"
+}
+pids=()   # wait on these only: a bare `wait` also waits for the logging tee from common.sh, which never exits
 for t in hellaswag boolq arc_easy piqa openbookqa; do for m in raw raw_corrected token; do
   job "$t" "$m" &
-  n=$((n + 1)); (( n % 5 == 0 )) && wait
+  pids+=($!)
+  (( ${#pids[@]} == 5 )) && { wait "${pids[@]}"; pids=(); }
 done; done
-wait
+[[ ${#pids[@]} -gt 0 ]] && wait "${pids[@]}"
 "$QNF/venv-report/bin/python" src/a3_report.py --analysis "$OUT" --out "$REPO/results" || echo "!! a3_report failed"
 sync_unit "$OUT"
 finish
