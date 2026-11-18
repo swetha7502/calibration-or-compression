@@ -1,0 +1,21 @@
+{
+ "lines": [
+  "Table 1 (allflips) Qwen2.5-7B boolq awq templates: compression 3.73 [3.12, 4.07], noise 4.63/6.51 vs table source 3.73 [3.12, 4.07], 4.63/6.51: match",
+  "Table 1 (allflips) Qwen2.5-7B boolq awq few-shot: compression 3.18 [2.78, 3.70], noise 3.36/4.43 vs table source 3.18 [2.78, 3.70], 3.36/4.43: match",
+  "Table 1 (flips) Qwen2.5-7B boolq awq templates: compression 3.73 [3.12, 4.07], noise 4.63/6.51 vs table source 3.73 [3.12, 4.07], 4.63/6.51: match",
+  "Table 1 (flips) Qwen2.5-7B boolq awq few-shot: compression 3.18 [2.78, 3.70], noise 3.36/4.43 vs table source 3.18 [2.78, 3.70], 3.36/4.43: match",
+  "Table 1 Qwen2.5-7B boolq hardware floor: recomputed from the registered batch/attention runs 0.087% vs registered units file 0.087%: match",
+  "Table 2 Qwen2.5-7B arc_easy gptq \u0394correct: recomputed -0.005513, draws worse 8/10 vs table source -0.005513: match",
+  "Table 2 Qwen2.5-7B arc_easy gptq \u0394brier: recomputed +0.009312 vs table source +0.009312: match",
+  "Table 2 Qwen2.5-7B arc_easy gptq \u0394nll: recomputed +0.019491 vs table source +0.019491: match",
+  "Table 1 (allflips) Llama-3.1-8B arc_easy gptq templates: compression 10.56 [9.39, 11.57], noise 11.15/15.36 vs table source 10.56 [9.39, 11.57], 11.15/15.36: match",
+  "Table 1 (allflips) Llama-3.1-8B arc_easy gptq few-shot: compression 6.57 [5.77, 7.28], noise 6.52/7.83 vs table source 6.57 [5.77, 7.28], 6.52/7.83: match",
+  "Table 1 (flips) Llama-3.1-8B arc_easy gptq templates: compression 8.92 [7.79, 9.81], noise 9.32/13.34 vs table source 8.92 [7.79, 9.81], 9.32/13.34: match",
+  "Table 1 (flips) Llama-3.1-8B arc_easy gptq few-shot: compression 5.47 [4.84, 6.23], noise 5.60/6.73 vs table source 5.47 [4.84, 6.23], 5.60/6.73: match",
+  "Table 1 Llama-3.1-8B arc_easy hardware floor: recomputed from the registered batch/attention runs 0.200% vs registered units file 0.200%: match",
+  "Table 2 Llama-3.1-8B openbookqa awq \u0394correct: recomputed -0.005000, draws worse 6/10 vs table source -0.005000: match",
+  "Table 2 Llama-3.1-8B openbookqa awq \u0394brier: recomputed +0.010252 vs table source +0.010252: match",
+  "Table 2 Llama-3.1-8B openbookqa awq \u0394nll: recomputed +0.020152 vs table source +0.020152: match"
+ ],
+ "all_ok": true
+}

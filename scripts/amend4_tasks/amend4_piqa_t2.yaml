@@ -1,0 +1,4 @@
+include: /var/tmp/smv5809/qnf/venv/lib/python3.11/site-packages/lm_eval/tasks/piqa/piqa.yaml
+task: amend4_piqa_t2
+tag: []
+doc_to_text: "Choose the best answer.\nQuestion: {{goal}}\nAnswer:"

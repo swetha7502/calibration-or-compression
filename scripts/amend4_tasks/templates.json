@@ -1,0 +1,37 @@
+{
+ "arc_easy": [
+  "Question: {{question}}\nAnswer:",
+  "Q: {{question}}\nA:",
+  "Choose the best answer.\nQuestion: {{question}}\nAnswer:",
+  "Question: {{question}}\n\nAnswer:",
+  "{{question}}\nThe answer is:"
+ ],
+ "boolq": [
+  "{{passage}}\nQuestion: {{question}}?\nAnswer:",
+  "{{passage}}\nQ: {{question}}?\nA:",
+  "Choose the best answer.\n{{passage}}\nQuestion: {{question}}?\nAnswer:",
+  "Passage: {{passage}}\n\nQuestion: {{question}}?\n\nAnswer:",
+  "{{passage}}\n{{question}}?\nThe answer is:"
+ ],
+ "piqa": [
+  "Question: {{goal}}\nAnswer:",
+  "Goal: {{goal}}\nSolution:",
+  "Choose the best answer.\nQuestion: {{goal}}\nAnswer:",
+  "Question: {{goal}}\n\nAnswer:",
+  "{{goal}}\nThe answer is:"
+ ],
+ "openbookqa": [
+  "{{question_stem}}",
+  "Question: {{question_stem}}\nAnswer:",
+  "Choose the best answer.\n{{question_stem}}",
+  "Q: {{question_stem}}\nA:",
+  "{{question_stem}}\nThe answer is:"
+ ],
+ "hellaswag": [
+  "{{query}}",
+  "Complete the description with the most plausible ending.\n{{query}}",
+  "Choose the best answer.\n{{query}}",
+  "Text: {{query}}",
+  "Context: {{query}}\nContinuation:"
+ ]
+}

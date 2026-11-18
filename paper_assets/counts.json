@@ -1,0 +1,68 @@
+{
+ "allflips": [
+  {
+   "Qwen2.5-7B": {
+    "A": {
+     "below": 15,
+     "beyond": 0,
+     "n": 15
+    },
+    "B": {
+     "below": 13,
+     "beyond": 0,
+     "n": 15
+    }
+   },
+   "Llama-3.1-8B": {
+    "A": {
+     "below": 14,
+     "beyond": 0,
+     "n": 15
+    },
+    "B": {
+     "below": 14,
+     "beyond": 0,
+     "n": 15
+    }
+   }
+  },
+  {
+   "beyond": 0,
+   "below_A": 29,
+   "below_B": 27
+  }
+ ],
+ "flips": [
+  {
+   "Qwen2.5-7B": {
+    "A": {
+     "below": 15,
+     "beyond": 0,
+     "n": 15
+    },
+    "B": {
+     "below": 13,
+     "beyond": 0,
+     "n": 15
+    }
+   },
+   "Llama-3.1-8B": {
+    "A": {
+     "below": 14,
+     "beyond": 0,
+     "n": 15
+    },
+    "B": {
+     "below": 15,
+     "beyond": 0,
+     "n": 15
+    }
+   }
+  },
+  {
+   "beyond": 0,
+   "below_A": 29,
+   "below_B": 28
+  }
+ ]
+}

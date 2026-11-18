@@ -1,0 +1,4 @@
+include: /var/tmp/smv5809/qnf/venv/lib/python3.11/site-packages/lm_eval/tasks/arc/arc_easy.yaml
+task: amend4_arc_easy_t4
+tag: []
+doc_to_text: "{{question}}\nThe answer is:"

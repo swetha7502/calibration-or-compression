@@ -1,6 +1,56 @@
+# Virtualenvs / conda envs
 .venv/
+venv/
+env/
+.conda/
+conda-env/
+
+# Python
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
+
+# Model weights and quantized model directories
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+checkpoints/
+*-GPTQ*/
+*-AWQ*/
+
+# Hugging Face and datasets caches
+hf_home/
+hf_cache/
+.cache/
+huggingface/
+datasets_cache/
+
+# Credentials
+.env
+.env.*
+*.token
+token
+.hf_token
+hf_token*
+*.pem
+*.key
+credentials*
+secrets*
+
+# Raw results and logs (raw data lives under /var/tmp/smv5809/qnf/results; see results/ for summaries)
 results/
-logs/
 results_backup/
+logs/
+samples_*.jsonl
+logliks_*.jsonl
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+.nfs*

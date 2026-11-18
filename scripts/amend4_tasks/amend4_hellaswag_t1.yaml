@@ -1,0 +1,4 @@
+include: /var/tmp/smv5809/qnf/venv/lib/python3.11/site-packages/lm_eval/tasks/hellaswag/hellaswag.yaml
+task: amend4_hellaswag_t1
+tag: []
+doc_to_text: "Complete the description with the most plausible ending.\n{{query}}"

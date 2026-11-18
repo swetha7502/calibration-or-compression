@@ -1,0 +1,4 @@
+include: /var/tmp/smv5809/qnf/venv/lib/python3.11/site-packages/lm_eval/tasks/super_glue/boolq/default.yaml
+task: amend4_boolq_t2
+tag: []
+doc_to_text: "Choose the best answer.\n{{passage}}\nQuestion: {{question}}?\nAnswer:"
