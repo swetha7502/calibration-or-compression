@@ -1,0 +1,11 @@
+arc_easy token: n=2376 done
+arc_easy raw: n=2376 done
+boolq token: n=3270 done
+boolq raw: n=3270 done
+piqa token: n=1838 done
+piqa raw: n=1838 done
+openbookqa token: n=500 done
+openbookqa raw: n=500 done
+hellaswag token: n=10042 done
+hellaswag raw: n=10042 done
+wrote /var/tmp/smv5809/qnf/results/amendment_4/_analysis/amend4_analysis.json

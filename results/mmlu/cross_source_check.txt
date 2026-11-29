@@ -1,0 +1,50 @@
+llama {14042}
+  base t0 t1 10.25 dacc -0.76
+  base t0 t2 3.59 dacc 0.08
+  base t0 f0 17.6 dacc -0.83
+  base t0 f1 16.45 dacc 0.03
+  base t0 f2 17.16 dacc -0.66
+  base t1 t2 10.11 dacc 0.84
+  base t1 f0 20.22 dacc -0.07
+  base t1 f1 18.67 dacc 0.79
+  base t1 f2 19.71 dacc 0.11
+  base t2 f0 17.51 dacc -0.91
+  base t2 f1 16.21 dacc -0.05
+  base t2 f2 16.78 dacc -0.73
+  base f0 f1 8.87 dacc 0.86
+  base f0 f2 8.77 dacc 0.18
+  base f1 f2 9.75 dacc -0.68
+   gptq t comp med 17.73 minus noise 7.61
+   gptq f comp med 19.32 minus noise 10.45
+   gptq dacc -3.932 comp med6 18.64
+   awq t comp med 13.51 minus noise 3.4
+   awq f comp med 12.95 minus noise 4.09
+   awq dacc -2.212 comp med6 13.26
+   bnb4 t comp med 12.56 minus noise 2.45
+   bnb4 f comp med 12.24 minus noise 3.38
+   bnb4 dacc -1.714 comp med6 12.55
+qwen {14042}
+  base t0 t1 7.33 dacc -0.02
+  base t0 t2 4.3 dacc -0.16
+  base t0 f0 12.91 dacc 2.54
+  base t0 f1 12.85 dacc 2.51
+  base t0 f2 13.03 dacc 2.59
+  base t1 t2 7.98 dacc -0.14
+  base t1 f0 13.32 dacc 2.56
+  base t1 f1 13.36 dacc 2.53
+  base t1 f2 13.44 dacc 2.61
+  base t2 f0 13.67 dacc 2.7
+  base t2 f1 13.87 dacc 2.66
+  base t2 f2 13.77 dacc 2.74
+  base f0 f1 4.52 dacc -0.04
+  base f0 f2 5.1 dacc 0.04
+  base f1 f2 5.32 dacc 0.08
+   gptq t comp med 10.5 minus noise 3.18
+   gptq f comp med 9.71 minus noise 4.61
+   gptq dacc -1.101 comp med6 10.07
+   awq t comp med 9.01 minus noise 1.68
+   awq f comp med 9.19 minus noise 4.09
+   awq dacc -0.97 comp med6 9.05
+   bnb4 t comp med 8.72 minus noise 1.4
+   bnb4 f comp med 8.7 minus noise 3.6
+   bnb4 dacc -0.693 comp med6 8.71

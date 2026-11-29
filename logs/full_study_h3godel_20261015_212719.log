@@ -1,0 +1,18 @@
+== full_study_h3godel  started 2026-10-15 21:27:19  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/full_study_h3godel_20261015_212719.log
+== repo commit a784460
+Quadro RTX 6000, 595.91.07, 752 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+== preflight
+   ok   host is h3godel (amendment 1)
+   ok   driver 595.91.07
+   ok   CUDA toolkit 13.4 (fixed)
+   ok   registered files byte-identical to 5013c30
+   ok   amendment committed (docs/amendment_1.md)
+   ok   clean tree for src/ scripts/ docs/
+   ok   eval env matches uv.lock
+   ok   quant env matches envs/quant/uv.lock
+!! PREFLIGHT FAILED: Hugging Face access to Qwen/Qwen2.5-7B-Instruct and gated meta-llama/Llama-3.1-8B-Instruct
+   ok   no other quantization/eval job running
+   ok   local disk >= 300 GB free
+   ok   NFS mirror >= 200 GB free
+!! preflight failed: nothing was run

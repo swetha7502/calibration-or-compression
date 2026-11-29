@@ -1,0 +1,7 @@
+== equivalence check with max_split_size_mb:256 2026-11-13 13:48:05
+ALL BIT-IDENTICAL: True
+ALL BIT-IDENTICAL: True
+-- START awq f5 hellaswag bs16 (max_split_size_mb:256) 13:50:10
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/hellaswag/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6159131647082254}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3520.46}
+-- DONE awq f5 hellaswag
+== backup updated

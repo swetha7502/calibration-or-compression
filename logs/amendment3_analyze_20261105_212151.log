@@ -1,0 +1,10 @@
+== amendment3_analyze  started 2026-11-05 21:21:51  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/amendment3_analyze_20261105_212151.log
+== repo commit f18603a
+Quadro RTX 6000, 595.91.07, 869 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+== GPU queue ended 2026-11-05 21:21:52
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_boolq_raw.json  runs=27 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_boolq_raw_corrected.json  runs=27 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_hellaswag_raw.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_hellaswag_raw_corrected.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_hellaswag_token.json  runs=29 deltas=26 skipped=0

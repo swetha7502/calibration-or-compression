@@ -1,0 +1,36 @@
+{
+ "amendment_sha256": "71188cc98cffcd86696b1375c3ab982d01acd0fdfb9829aec29383a5533518f7",
+ "amendment_time": "2026-11-12 21:16:05 EST",
+ "amendment_unchanged": true,
+ "failures": "1 cell failed twice in the queue (AWQ / F5 / hellaswag, out of GPU memory at batch 16); recovered by the logged deviation below, so all 200 cells exist",
+ "gpu_hours": "16.6 GPU-h of evaluation for the 120 new cells (sum of per-run load + eval time; queue wall time 971 min plus 62 min for the recovered cell); 0.15 h of sanity runs; about 0.2 h of reproduction and allocator checks. Projection was ~18 h.",
+ "deviations": [
+  "Timing projection from Amendment 3's measured full suites instead of a new timing run (stated in amendment4.md section 4).",
+  "AWQ / F5 / hellaswag ran out of memory twice at batch 16 (fragmentation: 1.6 GB reserved but unallocated). `expandable_segments` could not be used (it needs NVML, broken by the driver package update). Re-run once at batch 16 with `PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:256`, after two registered cells re-ran bit-identically with that setting. Logged in `docs/amendment4_deviations.md` before the re-run and before any analysis.",
+  "Driver state: userspace libcuda 595.112.07 with kernel module 595.91.07 for the whole run (no reboot; every new cell records the same kernel module). 5 registered cells reproduced bit-identically in this state before the runs.",
+  "No git commands were run (as instructed); per-run code provenance is SHA-256 of the code files. The project directory does contain a git repository from earlier work."
+ ],
+ "files": [
+  "docs/amend4_checksums_before.txt",
+  "docs/amendment4.md",
+  "docs/amendment4_hash.txt",
+  "docs/amendment4_deviations.md",
+  "scripts/amend4_conditions.py",
+  "scripts/amend4_run_eval.py",
+  "scripts/amend4_env.sh",
+  "scripts/amend4_queue.sh",
+  "scripts/amend4_fix_oom.sh",
+  "scripts/amend4_fix_oom2.sh",
+  "scripts/amend4_tasks/ (20 task YAMLs, templates.json, fewshot_draws.json)",
+  "analysis/amend4_analyze.py",
+  "analysis/amend4_test_analyze.py",
+  "analysis/amend4_verify.py",
+  "analysis/amend4_report.py",
+  "results/amend4_notes.json",
+  "results/amend4_report.md",
+  "/var/tmp/smv5809/qnf/results/amendment_4/ (120 run dirs, _analysis/, _failures.txt, check dirs)",
+  "/var/tmp/smv5809/qnf/results/amendment_4_sanity/ (38 quick runs + determinism pair)",
+  "results_backup/amend4/ (copy of amendment_4/)",
+  "logs/amend4_*.log"
+ ]
+}

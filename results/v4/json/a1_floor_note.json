@@ -1,0 +1,19 @@
+{
+ "scheme": "analysis/v2_analyze.py sign_flip_p: exact two-sided sign flip of the per-draw mean differences over the draws (all 2^m sign vectors, |mean| >= observed), one test per method and metric; then Holm over the 3 methods within a model (MMLU) or over the 15 W4 cells of a model (commonsense, 10 draws).",
+ "mmlu": {
+  "draws": 6,
+  "relabelings": 64,
+  "p_floor_raw": 0.03125,
+  "holm_factor": 3,
+  "p_floor_holm": 0.09375
+ },
+ "commonsense": {
+  "draws": 10,
+  "relabelings": 1024,
+  "p_floor_raw": 0.001953125,
+  "holm_factor": 15,
+  "p_floor_holm": 0.029296875
+ },
+ "is_12_over_128": "Numerically equal (12 x 1/128 = 0.09375 = 3 x 2/64), but that is not the scheme: there are 2^6 = 64 relabelings (two-sided floor 2/64) and 3 Holm tests, not 12 tests with floor 1/128.",
+ "mmlu_excess": "The original MMLU report has NO p-value for flips minus noise (LARGER/SMALLER labels come from bootstrap CIs); only the direction metrics have p-values."
+}

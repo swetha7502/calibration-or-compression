@@ -1,0 +1,5 @@
+== eval_quant_llama  started 2026-10-12 21:14:49  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/eval_quant_llama_20261012_211449.log
+== repo commit 85d7231
+Quadro RTX 6000, 595.91.07, 635 MiB, 24576 MiB
+== pre-registration: docs/preregistration.md at commit 5013c30 (2026-10-10T13:35:00-04:00)
+!! /var/tmp/smv5809/qnf/checkpoints/llama3.1-8b/gptq_s0 is not a validated checkpoint

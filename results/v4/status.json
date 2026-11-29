@@ -1,0 +1,55 @@
+{
+ "updated": "2026-11-25T11:22:21.779553-05:00",
+ "deadline": "2026-11-27T09:00:00-05:00",
+ "current": null,
+ "blocks": {
+  "b1": {
+   "done": 24,
+   "total": 24
+  },
+  "b2": {
+   "done": 16,
+   "total": 16
+  },
+  "b3": {
+   "done": 24,
+   "total": 24
+  },
+  "b4": {
+   "done": 3,
+   "total": 3
+  }
+ },
+ "runs_done": 67,
+ "runs_total": 67,
+ "failed": [],
+ "cut": [],
+ "decisions": [],
+ "projected_finish": {
+  "through_b1": "2026-11-25T11:22:21.779590-05:00",
+  "through_b2": "2026-11-25T11:22:21.782979-05:00",
+  "through_b3": "2026-11-25T11:22:21.789511-05:00",
+  "through_b4": "2026-11-25T11:22:21.799331-05:00"
+ },
+ "measured_mean_wall_s": {
+  "llama|base|letter": 544,
+  "llama|gptq|letter": 719,
+  "llama|awq|letter": 548,
+  "llama|bnb4|letter": 760,
+  "qwen|base|letter": 517,
+  "qwen|gptq|letter": 685,
+  "qwen|awq|letter": 517,
+  "qwen|bnb4|letter": 716,
+  "llama|base|cloze": 1411,
+  "llama|gptq|cloze": 2100,
+  "llama|awq|cloze": 1401,
+  "llama|bnb4|cloze": 2200,
+  "qwen|base|cloze": 1374,
+  "qwen|gptq|cloze": 1965,
+  "qwen|awq|cloze": 1378,
+  "qwen|bnb4|cloze": 2115,
+  "llama|public|letter": 713,
+  "llama|gptq3|letter": 822
+ },
+ "remaining": []
+}

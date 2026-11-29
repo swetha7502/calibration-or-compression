@@ -39,18 +39,19 @@ hf_token*
 credentials*
 secrets*
 
-# Raw results and logs (raw data lives under /var/tmp/smv5809/qnf/results; see results/ for summaries)
-results/
+# Raw per-item outputs are committed only in compressed form (results/raw_compressed/, see README).
+# results_backup/ = duplicates of $QNF/results (h3godel) + superseded h3gauss runs (packed in results/raw_compressed/h3gauss_superseded/)
 results_backup/
-logs/
 samples_*.jsonl
 logliks_*.jsonl
+*.part.tmp.*
+# over 50 MB: committed as .gz instead
+logs/full_study_h3godel_20261015_213938.log
 
 # OS / editor
 .DS_Store
 Thumbs.db
 *.swp
 *~
-.vscode/
 .idea/
 .nfs*

@@ -1,0 +1,370 @@
+== setup_envs  started 2026-10-15 21:18:04  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/setup_envs_20261015_211804.log
+== repo commit aa2c83c
+Quadro RTX 6000, 595.91.07, 735 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+== uv sync --frozen: eval  (/home/smv5809/projects/quant-noise-floor -> /var/tmp/smv5809/qnf/venv)  21:18:04
+Using CPython 3.11.17
+Creating virtual environment at: /var/tmp/smv5809/qnf/venv
+   Updating https://github.com/EleutherAI/lm-evaluation-harness (ddd67220430a2470529f25fd5c05a576ca1057a0)
+Downloading nvidia-cusolver (191.6MiB)
+Downloading nvidia-cusparse (139.2MiB)
+Downloading nvidia-curand (56.8MiB)
+Downloading nvidia-nvjitlink (40.5MiB)
+Downloading scipy (33.7MiB)
+Downloading pandas (10.6MiB)
+Downloading pillow (6.6MiB)
+Downloading lxml (5.0MiB)
+Downloading sympy (6.0MiB)
+Downloading hf-xet (4.0MiB)
+Downloading tokenizers (3.2MiB)
+Downloading nvidia-cuda-runtime (2.1MiB)
+Downloading networkx (2.0MiB)
+Downloading nvidia-cufile (1.2MiB)
+Downloading pygments (1.2MiB)
+Downloading numpy (16.0MiB)
+Downloading maturin (10.1MiB)
+Downloading torch (528.9MiB)
+Downloading aiohttp (1.8MiB)
+Downloading transformers (12.0MiB)
+Downloading scikit-learn (8.9MiB)
+Downloading nvidia-cuda-nvrtc (86.0MiB)
+Downloading cuda-bindings (6.8MiB)
+Downloading nvidia-cuda-cupti (10.2MiB)
+Downloading nvidia-nccl-cu13 (206.0MiB)
+Downloading nvidia-cusparselt-cu13 (162.3MiB)
+Downloading pyarrow (47.7MiB)
+Downloading nvidia-nvshmem-cu13 (57.6MiB)
+Downloading nvidia-cublas (403.5MiB)
+Downloading nvidia-cudnn-cu13 (527.5MiB)
+Downloading nvidia-cufft (204.2MiB)
+Downloading torchao (3.2MiB)
+Downloading triton (236.5MiB)
+Downloading bitsandbytes (41.1MiB)
+Downloading pydantic-core (2.1MiB)
+Downloading nltk (1.7MiB)
+   Building pypcre==0.6.2
+ Downloaded nvidia-cufile
+ Downloaded pygments
+   Building word2number==1.1
+   Building gptqmodel==7.5.0
+   Building tokenicer==0.0.14
+   Building rouge-score==0.1.2
+   Building sqlitedict==2.1.0
+   Building device-smi==0.5.7
+   Building defuser==0.0.28
+   Building logbar==0.4.14
+ Downloaded nltk
+ Downloaded aiohttp
+ Downloaded networkx
+ Downloaded nvidia-cuda-runtime
+ Downloaded pydantic-core
+    Updated https://github.com/EleutherAI/lm-evaluation-harness (ddd67220430a2470529f25fd5c05a576ca1057a0)
+   Building lm-eval @ git+https://github.com/EleutherAI/lm-evaluation-harness@ddd67220430a2470529f25fd5c05a576ca1057a0
+ Downloaded torchao
+ Downloaded tokenizers
+ Downloaded hf-xet
+ Downloaded lxml
+ Downloaded sympy
+      Built sqlitedict==2.1.0
+      Built word2number==1.1
+      Built tokenicer==0.0.14
+      Built rouge-score==0.1.2
+      Built device-smi==0.5.7
+      Built defuser==0.0.28
+      Built logbar==0.4.14
+ Downloaded pillow
+ Downloaded cuda-bindings
+      Built gptqmodel==7.5.0
+ Downloaded scikit-learn
+ Downloaded maturin
+ Downloaded nvidia-cuda-cupti
+ Downloaded pandas
+ Downloaded transformers
+ Downloaded numpy
+      Built lm-eval @ git+https://github.com/EleutherAI/lm-evaluation-harness@ddd67220430a2470529f25fd5c05a576ca1057a0
+ Downloaded scipy
+ Downloaded nvidia-nvjitlink
+ Downloaded bitsandbytes
+ Downloaded pyarrow
+ Downloaded nvidia-curand
+ Downloaded nvidia-nvshmem-cu13
+      Built pypcre==0.6.2
+ Downloaded nvidia-cuda-nvrtc
+ Downloaded nvidia-cusparse
+ Downloaded nvidia-cusparselt-cu13
+ Downloaded nvidia-cusolver
+ Downloaded nvidia-cufft
+ Downloaded nvidia-nccl-cu13
+ Downloaded triton
+ Downloaded nvidia-cublas
+ Downloaded nvidia-cudnn-cu13
+ Downloaded torch
+Prepared 121 packages in 2m 08s
+Installed 121 packages in 183ms
+ + absl-py==2.5.0
+ + accelerate==1.15.0
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.4
+ + aiosignal==1.4.0
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + anyio==4.15.1
+ + attrs==26.1.0
+ + bitsandbytes==0.50.2
+ + certifi==2026.7.22
+ + chardet==6.0.0.post1
+ + charset-normalizer==3.5.2
+ + click==8.5.0
+ + cloudpickle==3.1.2
+ + colorama==0.4.6
+ + compressed-tensors==0.19.0
+ + cuda-bindings==13.4.3
+ + cuda-pathfinder==1.8.3
+ + cuda-toolkit==13.0.3.0
+ + dataproperty==1.1.1
+ + datasets==5.1.0
+ + defusedxml==0.7.1
+ + defuser==0.0.28
+ + device-smi==0.5.7
+ + dill==0.4.1
+ + evaluate==0.4.6
+ + filelock==4.0.12
+ + frozenlist==1.8.0
+ + fsspec==2026.7.0
+ + gptqmodel==7.5.0
+ + h11==0.16.0
+ + hf-xet==1.7.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + huggingface-hub==1.33.0
+ + idna==3.20
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + lm-eval==0.4.13 (from git+https://github.com/EleutherAI/lm-evaluation-harness@ddd67220430a2470529f25fd5c05a576ca1057a0)
+ + logbar==0.4.14
+ + loguru==0.7.3
+ + lxml==6.1.3
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.4
+ + maturin==1.15.0
+ + mbstrdecoder==1.1.5
+ + mdurl==0.1.2
+ + more-itertools==11.1.0
+ + mpmath==1.3.0
+ + multidict==6.9.1
+ + multiprocess==0.70.19
+ + narwhals==2.26.0
+ + networkx==3.6.1
+ + ninja==1.13.2
+ + nltk==3.10.3
+ + numpy==2.2.6
+ + nvidia-cublas==13.1.1.3
+ + nvidia-cuda-cupti==13.0.85
+ + nvidia-cuda-nvrtc==13.0.88
+ + nvidia-cuda-runtime==13.0.96
+ + nvidia-cudnn-cu13==9.24.0.43
+ + nvidia-cufft==12.0.0.61
+ + nvidia-cufile==1.15.1.6
+ + nvidia-curand==10.4.0.35
+ + nvidia-cusolver==12.0.4.66
+ + nvidia-cusparse==12.6.3.3
+ + nvidia-cusparselt-cu13==0.8.1
+ + nvidia-nccl-cu13==2.30.7
+ + nvidia-nvjitlink==13.4.92
+ + nvidia-nvshmem-cu13==3.4.5
+ + nvidia-nvtx==13.0.85
+ + packaging==26.3
+ + pandas==3.0.6
+ + pathvalidate==3.3.1
+ + pillow==12.3.0
+ + portalocker==4.4.0
+ + propcache==0.5.4
+ + protobuf==7.36.2
+ + psutil==7.2.2
+ + pyarrow==25.0.1
+ + pydantic==2.14.0
+ + pydantic-core==2.50.0
+ + pygments==2.21.0
+ + pypcre==0.6.2
+ + pytablewriter==1.2.1
+ + python-dateutil==2.9.0.post0
+ + pytz==2026.5
+ + pyyaml==6.0.3
+ + regex==2026.9.29
+ + requests==2.34.2
+ + rich==15.0.0
+ + rouge-score==0.1.2
+ + sacrebleu==2.6.0
+ + safetensors==0.8.0
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + setuptools==84.0.0
+ + shellingham==1.5.4
+ + six==1.17.0
+ + sqlitedict==2.1.0
+ + sympy==1.14.0
+ + tabledata==1.3.5
+ + tabulate==0.10.0
+ + tcolorpy==0.1.7
+ + threadpoolctl==3.7.0
+ + tokenicer==0.0.14
+ + tokenizers==0.23.2
+ + torch==2.14.1
+ + torchao==0.18.0
+ + tqdm==4.70.1
+ + transformers==5.19.0
+ + triton==3.8.0
+ + typepy==1.3.5
+ + typer==0.27.3
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + urllib3==2.8.0
+ + word2number==1.1
+ + xxhash==4.0.1
+ + yarl==1.25.1
+== eval: every installed package matches its lock entry (uv sync --frozen --check)
+== uv sync --frozen: quant  (/home/smv5809/projects/quant-noise-floor/envs/quant -> /var/tmp/smv5809/qnf/venv-quant)  21:20:17
+Using CPython 3.11.17
+Creating virtual environment at: /var/tmp/smv5809/qnf/venv-quant
+Downloading transformers (11.7MiB)
+Downloading torch (528.9MiB)
+Downloading auto-round (1.3MiB)
+ Downloaded auto-round
+ Downloaded transformers
+ Downloaded torch
+Prepared 8 packages in 30.39s
+Installed 96 packages in 194ms
+ + accelerate==1.15.0
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.4
+ + aiosignal==1.4.0
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + anyio==4.15.1
+ + attrs==26.1.0
+ + auto-round==0.15.1
+ + certifi==2026.7.22
+ + charset-normalizer==3.5.2
+ + click==8.5.0
+ + compressed-tensors==0.19.0
+ + cuda-bindings==13.4.3
+ + cuda-pathfinder==1.8.3
+ + cuda-toolkit==13.0.3.0
+ + datasets==5.0.1
+ + defuser==0.0.28
+ + device-smi==0.5.7
+ + dill==0.4.1
+ + filelock==4.0.12
+ + frozenlist==1.8.0
+ + fsspec==2026.6.0
+ + gptqmodel==7.5.0
+ + h11==0.16.0
+ + hf-xet==1.7.0
+ + httpcore==1.0.9
+ + httpx==0.28.1
+ + huggingface-hub==1.33.0
+ + idna==3.20
+ + jinja2==3.1.6
+ + llmcompressor==0.14.0
+ + logbar==0.4.14
+ + loguru==0.7.3
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.4
+ + maturin==1.15.0
+ + mdurl==0.1.2
+ + mpmath==1.3.0
+ + multidict==6.9.1
+ + multiprocess==0.70.19
+ + networkx==3.6.1
+ + ninja==1.13.2
+ + numpy==2.2.6
+ + nvidia-cublas==13.1.1.3
+ + nvidia-cuda-cupti==13.0.85
+ + nvidia-cuda-nvrtc==13.0.88
+ + nvidia-cuda-runtime==13.0.96
+ + nvidia-cudnn-cu13==9.24.0.43
+ + nvidia-cufft==12.0.0.61
+ + nvidia-cufile==1.15.1.6
+ + nvidia-curand==10.4.0.35
+ + nvidia-cusolver==12.0.4.66
+ + nvidia-cusparse==12.6.3.3
+ + nvidia-cusparselt-cu13==0.8.1
+ + nvidia-ml-py==13.610.43
+ + nvidia-nccl-cu13==2.30.7
+ + nvidia-nvjitlink==13.4.92
+ + nvidia-nvshmem-cu13==3.4.5
+ + nvidia-nvtx==13.0.85
+ + packaging==26.3
+ + pandas==3.0.6
+ + pillow==12.3.0
+ + propcache==0.5.4
+ + protobuf==7.36.2
+ + psutil==7.2.2
+ + py-cpuinfo==9.0.0
+ + pyarrow==25.0.1
+ + pydantic==2.14.0
+ + pydantic-core==2.50.0
+ + pygments==2.21.0
+ + pypcre==0.6.2
+ + python-dateutil==2.9.0.post0
+ + pyyaml==6.0.3
+ + regex==2026.9.29
+ + requests==2.34.2
+ + rich==15.0.0
+ + safetensors==0.8.0
+ + setuptools==84.0.0
+ + shellingham==1.5.4
+ + six==1.17.0
+ + sympy==1.14.0
+ + threadpoolctl==3.7.0
+ + tokenicer==0.0.14
+ + tokenizers==0.23.2
+ + torch==2.14.0
+ + torchao==0.18.0
+ + tqdm==4.70.1
+ + transformers==5.17.0
+ + triton==3.8.0
+ + typer==0.27.3
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + urllib3==2.8.0
+ + xxhash==4.0.1
+ + yarl==1.25.1
+== quant: every installed package matches its lock entry (uv sync --frozen --check)
+== installed vs registered
+  eval  torch                registered 2.14.1     installed 2.14.1
+  eval  transformers         registered 5.19.0     installed 5.19.0
+  eval  accelerate           registered 1.15.0     installed 1.15.0
+  eval  bitsandbytes         registered 0.50.2     installed 0.50.2
+  eval  lm_eval              registered 0.4.13     installed 0.4.13
+  eval  datasets             registered 5.1.0      installed 5.1.0
+  eval  numpy                registered 2.2.6      installed 2.2.6
+  eval  tokenizers           registered 0.23.2     installed 0.23.2
+  eval  safetensors          registered 0.8.0      installed 0.8.0
+  eval  huggingface_hub      registered 1.33.0     installed 1.33.0
+  eval  gptqmodel            registered 7.5.0      installed 7.5.0
+  eval  compressed-tensors   registered 0.19.0     installed 0.19.0
+  eval  triton               registered 3.8.0      installed 3.8.0
+  eval  python               registered 3.11.17    installed 3.11.17
+  eval  lm_eval_commit       registered ddd67220430a installed ddd67220430a2470529f25fd5c05a576ca1057a0
+  eval  torch_cuda_runtime   registered 13.0       installed 13.0
+  eval: ALL MATCH
+  quant torch                registered 2.14.0     installed 2.14.0
+  quant transformers         registered 5.17.0     installed 5.17.0
+  quant accelerate           registered 1.15.0     installed 1.15.0
+  quant gptqmodel            registered 7.5.0      installed 7.5.0
+  quant llmcompressor        registered 0.14.0     installed 0.14.0
+  quant compressed-tensors   registered 0.19.0     installed 0.19.0
+  quant numpy                registered 2.2.6      installed 2.2.6
+  quant datasets             registered 5.0.1      installed 5.0.1
+  quant safetensors          registered 0.8.0      installed 0.8.0
+  quant tokenizers           registered 0.23.2     installed 0.23.2
+  quant triton               registered 3.8.0      installed 3.8.0
+  quant python               registered 3.11.17    installed 3.11.17
+  quant torch_cuda_runtime   registered 13.0       installed 13.0
+  quant: ALL MATCH
+== SYNC OK env_eval_h3godel.json  files=1  manifest=84aa53e83918b26b  0s
+== SYNC OK env_quant_h3godel.json  files=1  manifest=b5670b1b06525754  0s
+== environment check: ALL MATCH
+== setup_envs finished 2026-10-15 21:20:59  done=0 skipped=0 failed_oom=0 failed=0 sync_failed=0
+== log: /home/smv5809/projects/quant-noise-floor/logs/setup_envs_20261015_211804.log

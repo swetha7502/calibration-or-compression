@@ -1,0 +1,60 @@
+arc_easy done
+boolq done
+piqa done
+openbookqa done
+hellaswag done
+wrote /var/tmp/smv5809/qnf/results/amendment_5/_analysis/amend5_analysis.json
+arc_easy done
+boolq done
+piqa done
+openbookqa done
+hellaswag done
+wrote /var/tmp/smv5809/qnf/results/amendment_5/_analysis/checks_llama.json
+boolq      A bnb4 t0 token recomputed 0.042813 analysis 0.042813 OK
+boolq      A bnb4 t0 raw   recomputed 0.042813 analysis 0.042813 OK
+boolq      A bnb4 t1 token recomputed 0.042202 analysis 0.042202 OK
+boolq      A bnb4 t1 raw   recomputed 0.042202 analysis 0.042202 OK
+boolq      A bnb4 t2 token recomputed 0.053517 analysis 0.053517 OK
+boolq      A bnb4 t2 raw   recomputed 0.053517 analysis 0.053517 OK
+boolq      A bnb4 t3 token recomputed 0.046177 analysis 0.046177 OK
+boolq      A bnb4 t3 raw   recomputed 0.046177 analysis 0.046177 OK
+boolq      A bnb4 t4 token recomputed 0.047401 analysis 0.047401 OK
+boolq      A bnb4 t4 raw   recomputed 0.047401 analysis 0.047401 OK
+openbookqa B bnb4 f1 token recomputed 0.062000 analysis 0.062000 OK
+openbookqa B bnb4 f1 raw   recomputed 0.058000 analysis 0.058000 OK
+openbookqa B bnb4 f2 token recomputed 0.042000 analysis 0.042000 OK
+openbookqa B bnb4 f2 raw   recomputed 0.044000 analysis 0.044000 OK
+openbookqa B bnb4 f3 token recomputed 0.034000 analysis 0.034000 OK
+openbookqa B bnb4 f3 raw   recomputed 0.034000 analysis 0.034000 OK
+openbookqa B bnb4 f4 token recomputed 0.038000 analysis 0.038000 OK
+openbookqa B bnb4 f4 raw   recomputed 0.046000 analysis 0.046000 OK
+openbookqa B bnb4 f5 token recomputed 0.050000 analysis 0.050000 OK
+openbookqa B bnb4 f5 raw   recomputed 0.068000 analysis 0.068000 OK
+piqa       A bnb4 t0 token recomputed 0.033732 analysis 0.033732 OK
+piqa       A bnb4 t0 raw   recomputed 0.030468 analysis 0.030468 OK
+piqa       A bnb4 t1 token recomputed 0.025571 analysis 0.025571 OK
+piqa       A bnb4 t1 raw   recomputed 0.016866 analysis 0.016866 OK
+piqa       A bnb4 t2 token recomputed 0.042982 analysis 0.042982 OK
+piqa       A bnb4 t2 raw   recomputed 0.036453 analysis 0.036453 OK
+piqa       A bnb4 t3 token recomputed 0.035909 analysis 0.035909 OK
+piqa       A bnb4 t3 raw   recomputed 0.032100 analysis 0.032100 OK
+piqa       A bnb4 t4 token recomputed 0.026115 analysis 0.026115 OK
+piqa       A bnb4 t4 raw   recomputed 0.026115 analysis 0.026115 OK
+alignment: {'arc_easy': (40, 2376, True), 'boolq': (40, 3270, True), 'piqa': (40, 1838, True), 'openbookqa': (40, 500, True), 'hellaswag': (40, 10042, True)}
+exemplars distinct / equal to Qwen: {'arc_easy': (True, True), 'boolq': (True, True), 'piqa': (True, True), 'openbookqa': (True, True), 'hellaswag': (True, True)}
+checksums: 96 files; changed: {'docs/amend5_checksums_before.txt': 'CHANGED'}
+!! SOME CHECK FAILED
+A1 boolq: continuation token ids by an offset-based method identical across 10 draws: True (JSON reports 0 differing options)
+A7 boolq gptq Δcorrect: recomputed -0.006667 (sign-flip p 0.0137), checks JSON -0.006667 (p 0.0137): match
+A7 boolq gptq Δbrier: recomputed +0.006009 (sign-flip p 0.0039), checks JSON +0.006009 (p 0.0039): match
+A7 boolq gptq Δnll: recomputed +0.001378 (sign-flip p 0.7500), checks JSON +0.001378 (p 0.7500): match
+A4 boolq gptq source B: compression median 0.05015, noise median 0.05765, P95 0.08286, max 0.10000 vs checks JSON 0.05015 / 0.05765 / 0.08286 / 0.10000: match
+A4 boolq gptq source B: S 95% CI by direct index resampling [-0.04315, -0.02529] vs checks JSON [-0.04315, -0.02529]: match
+A1 piqa: continuation token ids by an offset-based method identical across 10 draws: True (JSON reports 0 differing options)
+A7 piqa bnb4 Δcorrect: recomputed -0.008651 (sign-flip p 0.0020), checks JSON -0.008651 (p 0.0020): match
+A7 piqa bnb4 Δbrier: recomputed +0.003573 (sign-flip p 0.0020), checks JSON +0.003573 (p 0.0020): match
+A7 piqa bnb4 Δnll: recomputed +0.003740 (sign-flip p 0.0020), checks JSON +0.003740 (p 0.0020): match
+A4 piqa bnb4 source B: compression median 0.02992, noise median 0.04733, P95 0.06491, max 0.06801 vs checks JSON 0.02992 / 0.04733 / 0.06491 / 0.06801: match
+A4 piqa bnb4 source B: S 95% CI by direct index resampling [-0.04521, -0.02663] vs checks JSON [-0.04521, -0.02663]: match
+ALL MATCH
+== ANALYSIS PIPELINE DONE

@@ -1,0 +1,5 @@
+== amendment3_gpu  started 2026-11-03 21:26:05  host=h3godel  log=/var/tmp/smv5809/qnf/a3_worktree/logs/amendment3_gpu_20261103_212605.log
+== repo commit afc784d
+Quadro RTX 6000, 595.91.07, 875 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+!! another GPU job is running

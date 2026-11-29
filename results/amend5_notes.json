@@ -1,0 +1,41 @@
+{
+ "amendment_sha256": "6c659ac34285166be41dd796d9d21f1212e2a08c892ab3f1652f2adb5839b831",
+ "amendment_time": "2026-11-16 20:44:15 EST",
+ "amendment_unchanged": true,
+ "failures": "none (180/180 new cells completed on the first try)",
+ "fallbacks": "none needed (no out-of-memory)",
+ "gpu_hours": "27.2 GPU-h of evaluation for the 180 new Llama cells (sum of per-run load + eval; queue wall time 1679 min = 28.0 h); 0.33 h of sanity / determinism / allocator checks; Part A used no GPU. Projection was 29\u201330 h.",
+ "deviations": [
+  "Erratum in amendment5.md section 2: 20 reused + 180 new cells, not 40 + 160 (the design and the runs were 200 cells as specified).",
+  "The before-checksum list contained its own hash (glob artifact); the other 95 files are unchanged.",
+  "Driver state unchanged for the whole run (kernel module 595.91.07, userspace libcuda 595.112.07); every new cell ran with PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:256, shown bit-identical with and without on two registered Llama cells.",
+  "No git command run (as instructed)."
+ ],
+ "files": [
+  "docs/amend5_checksums_before.txt",
+  "docs/amendment5.md",
+  "docs/amendment5_hash.txt",
+  "docs/amendment5_deviations.md",
+  "scripts/amend5_env.sh",
+  "scripts/amend5_run_eval.py",
+  "scripts/amend5_queue.sh",
+  "scripts/amend5_prompt_check.py",
+  "analysis/amend4_checks.py",
+  "analysis/amend4_checks_report.py",
+  "analysis/amend4_checks_verify.py",
+  "analysis/amend5_analyze.py",
+  "analysis/amend5_verify.py",
+  "analysis/amend5_report.py",
+  "results/amend4_checks.md",
+  "results/amend5_checks.md",
+  "results/amend5_notes.json",
+  "results/amend5_report.md",
+  "/var/tmp/smv5809/qnf/results/amendment_4/_checks_partA/ (checks_qwen.json, checks_verify_qwen.json)",
+  "/var/tmp/smv5809/qnf/results/amendment_5/ (180 run dirs, _analysis/)",
+  "/var/tmp/smv5809/qnf/results/amendment_5_sanity/",
+  "/var/tmp/smv5809/qnf/results/amend5_prompt_check.json",
+  "results_backup/amend5/",
+  "logs/amend4_checks_*.log, logs/amend5_*.log"
+ ],
+ "tmux": "a3post: 1 windows (created Tue Nov  3 21:34:40 2026); analysis: 1 windows (created Thu Nov  5 21:21:51 2026)"
+}

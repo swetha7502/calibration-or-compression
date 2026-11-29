@@ -1,0 +1,4 @@
+== equivalence check with expandable_segments:True 2026-11-13 13:46:32
+no logliks_*.jsonl in /var/tmp/smv5809/qnf/results/amendment_4/_expandable_check/arc_easy/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1
+no logliks_*.jsonl in /var/tmp/smv5809/qnf/results/amendment_4/_expandable_check/openbookqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1
+!! expandable_segments changes outputs: cell left missing

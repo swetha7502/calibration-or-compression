@@ -1,0 +1,11 @@
+== 2026-11-29 16:04:28 packing h3gauss superseded runs from results_backup/ (h3godel dirs amend4 amend5 mmlu v4 w3 are duplicates of $QNF/results and are not packed)
+eval_quant tar=[493 1332443718] src=[493 1332443718] ok
+_loadtests tar=[100 1189812] src=[100 1189812] ok
+meta-llama__Llama-3.1-8B-Instruct tar=[8 8815356] src=[8 8815356] ok
+overnight_1 tar=[89 223151044] src=[89 223151044] ok
+overnight_2 tar=[158 446675776] src=[158 446675776] ok
+Qwen__Qwen2.5-1.5B-Instruct tar=[16 17650327] src=[16 17650327] ok
+Qwen__Qwen2.5-7B-Instruct tar=[40 42725355] src=[40 42725355] ok
+_analysis tar=[6 42954] src=[6 42954] ok
+_checks tar=[13 37401] src=[13 37401] ok
+== done 42M; total 451M

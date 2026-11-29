@@ -1,0 +1,24 @@
+== amendment3_analyze  started 2026-11-05 23:23:11  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/amendment3_analyze_20261105_232311.log
+== repo commit 1c29816
+Quadro RTX 6000, 595.91.07, 879 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+== GPU queue ended 2026-11-05 23:23:11
+-- SKIP hellaswag raw (exists)
+-- SKIP hellaswag raw_corrected (exists)
+-- SKIP hellaswag token (exists)
+-- SKIP boolq raw (exists)
+-- SKIP boolq raw_corrected (exists)
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_piqa_raw.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_arc_easy_raw.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_arc_easy_raw_corrected.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_arc_easy_token.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_boolq_token.json  runs=27 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_openbookqa_raw.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_openbookqa_raw_corrected.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_openbookqa_token.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_piqa_raw_corrected.json  runs=29 deltas=26 skipped=0
+wrote /var/tmp/smv5809/qnf/results/amendment_3/_analysis/a3_piqa_token.json  runs=29 deltas=26 skipped=0
+wrote /home/smv5809/projects/quant-noise-floor/results/tables.md, comparisons.csv, figures/ from 15 files
+== SYNC OK results/amendment_3/_analysis  files=15  manifest=2360759e85e4cda7  1s
+== amendment3_analyze finished 2026-11-05 23:27:58  done=0 skipped=0 failed_oom=0 failed=0 sync_failed=0
+== log: /home/smv5809/projects/quant-noise-floor/logs/amendment3_analyze_20261105_232311.log

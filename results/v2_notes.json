@@ -1,0 +1,29 @@
+{
+ "gpu_hours": "14.7 GPU-h evaluating the 100 W3 cells (sum of load + eval; queue wall time 15.1 h); 0.53 h quantizing W3 (2 models); about 0.6 h of validation (perplexity, kernel diagnostics, checkpoint perplexities) and 0.02 h for the bit-identity double run. Part A/B used no GPU.",
+ "failures": "none (100/100 W3 cells first try). One aborted first launch of the W3 quantization (HF offline mode), fixed by using local snapshot paths; logged.",
+ "checksums": "repo results/: 21 files checked, changed 0, missing 0; QNF results/: 3323 files checked, changed 0, missing 0 (all files existing before this task are byte-identical; new files were only added in new directories)",
+ "files": [
+  "notes/log.md",
+  "notes/checksums_before_repo_results.txt",
+  "notes/checksums_before_qnf_results.txt",
+  "notes/checksums_after_summary.txt",
+  "analysis/v2_analyze.py",
+  "analysis/v2_seeds_hw.py",
+  "analysis/v2_report.py",
+  "analysis/v2_verify.py",
+  "scripts/v2_quantize_w3.py",
+  "scripts/v2_quantize_w3.sh",
+  "scripts/v2_run_eval.py",
+  "scripts/v2_w3_queue.sh",
+  "scripts/v2_w3_validate.py",
+  "scripts/v2_w4_kernel_diag.py",
+  "scripts/v2_ppl_checkpoints.py",
+  "results/v2_report.md",
+  "results/v2_mcnemar_per_draw.md",
+  "results/v2_notes.json",
+  "/var/tmp/smv5809/qnf/checkpoints/gptq3_s0/ and .../llama3.1-8b/gptq3_s0/ (new W3 checkpoints)",
+  "/var/tmp/smv5809/qnf/results/v2_w3/ (100 run dirs), v2_w3_sanity/, v2_w3_validation/ (perplexity and kernel diagnostics), v2_analysis/ (final/, w4only/)",
+  "results_backup/w3/",
+  "logs/w3_*.log, logs/v2_analysis_*.log"
+ ]
+}

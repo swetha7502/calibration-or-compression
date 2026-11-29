@@ -1,0 +1,350 @@
+# Personal log (Qwen + Llama prompt/few-shot strengthening, positive control)
+
+- 2026-11-18 17:49:23 — Started task. Plan: Part A re-analysis on existing per-item logs (CPU), Part B checks, Part C GPTQ 3-bit positive control (GPU). Reason: make the claims symmetric and test whether the method can detect real damage.
+- 2026-11-18 17:49:23 — Before any step: SHA-256 of every file under results/ (repo) and $QNF/results, saved to notes/checksums_before_*.txt, to confirm afterwards that nothing existing changed.
+- 2026-11-18 17:50:02 — C1: launching GPTQ W3 g128 seed 0 quantization (Qwen, then Llama) via scripts/v2_quantize_w3.sh (tmux w3q). Triton has no 3-bit support (TritonV2 SUPPORTS_BITS [2,4,8]); the Torch kernel (gptq_torch) will be used for W3 evaluation. Calibration = the registered seed-0 sets.
+- 2026-11-18 17:51:48 — C1 first attempt failed before quantizing (HF offline mode: GPTQModel.load lists the hub repo). Fix: pass the local snapshot paths of the same model commits (Qwen a09a354, Llama 0e9e39f). Relaunched.
+- 2026-11-18 17:54:57 — Part A: writing analysis/v2_analyze.py (all statistics from existing per-item logs; joint item bootstrap B=10,000, seed 0). Flips = AllFlips (any argmax change), token-mean primary; raw scoring for the A7 robustness check.
+- 2026-11-18 17:55:44 — Decision (code check, before any v2 result was examined): the base-vs-base signed reference used cyclic pairs, whose signed mean is exactly 0 by construction. Changed to a fixed-seed non-bijective pairing (each draw vs one other draw of the same source; seed 20261118). The mean |Δacc| over all base pairs is also reported as the scale reference.
+- 2026-11-18 17:56:07 — A6/A8: analysis/v2_seeds_hw.py (main-study T0 seed runs; numeric_floor.json for hardware).
+- 2026-11-18 17:58:56 — Part A first pass (W4 methods only; W3 added later by re-running the same script): analysis/v2_analyze.py on 2 models x 5 tasks, B=10,000.
+- 2026-11-18 18:24:22 — C1 validation: both W3 checkpoints VALID by src/check_quant.py (no fallback; all calibration tokens). Now perplexity vs base/W4 on 16 held-out C4 windows, kernel check, quick eval; then C2 bit-identity + timing.
+- 2026-11-18 18:26:40 — Finding during C1: Llama GPTQ-W4 (Triton) perplexity 17.25 vs base 10.81 and W3 (Torch) 13.80 on 2048-token held-out windows; Qwen normal (11.62 / 11.89 / 13.23). Diagnosing: same W4 checkpoint with the Torch kernel, and Triton on 512-token windows.
+- 2026-11-18 18:27:54 — Diagnostic result: Triton and Torch kernels give identical perplexity for Llama GPTQ-W4 s0 (17.25 / 19.70 at 2048 / 512 tokens; base 10.81 / 13.63). Not a kernel problem. Checking the other Llama W4 seeds and AWQ.
+- 2026-11-18 18:29:29 — FINDING: all Llama GPTQ-W4 seeds (main study) have high held-out perplexity at 512 tokens: s0 19.70, s1 16.77, s2 22.23, s3 19.29, s4 16.47 vs base 13.63 and AWQ-s0 14.49; Llama W3 (new) is lower than W4 at 2048 tokens (13.80 vs 17.25). Qwen W4 normal. Not fixable here (existing checkpoints must not change); reported at the top of the v2 report. Part C continues (W3 vs base is unaffected).
+- 2026-11-18 18:31:52 — Correction to the finding above: at 512 tokens Llama W3 is 18.10, inside the Llama GPTQ-W4 seed range (16.47–22.23); so Llama GPTQ-W4 is about as lossy as W3 on held-out C4, while AWQ-W4 (14.49) is near base (13.63). Qwen W3 at 512 tokens 17.21. C2: W3 Torch-kernel cell (Qwen OBQA T0) bit-identical twice; 48 s per OBQA cell. Projection ~17-18 GPU-h for 100 cells. Launching tmux w3.
+- 2026-11-19 09:42:13 — C2 done: W3 queue 100/100 cells, 0 failed (tmux w3, logs/w3_20261118_183152.log; backup results_backup/w3/). Final Part A pass now with W3 included (C3): analysis/v2_analyze.py B=10,000 on 2 models x 5 tasks -> $QNF/results/v2_analysis/final/. (An earlier B=200 dry run was used only to debug the report code; its numbers are not used.)
+- 2026-11-19 10:06:28 — Final pass finished. Running B1/B2 checks (analysis/v2_verify.py).
+- 2026-11-19 10:07:32 — B checks: ALL PASS. Computing after-checksums of results/ and $QNF/results (existing files only) and writing results/v2_report.md.
+- 2026-11-19 10:09:01 — Decision AFTER seeing results: the fixed-seed non-bijective base-vs-base reference is not a valid null (most draws map to the same partner, T2 / F2, so it inherits that draw's accuracy; Llama pooled signed -0.61 pp). Added a second reference, computed post hoc: all 10 within-source base pairs per source (20 per benchmark), each given a fixed random orientation (seed 20261119); signed mean, paired item bootstrap CI (B=10,000), sign-flip p over the 20 pairs; mean |Δacc| for scale. Both references are reported; the post-hoc one is used in the summary sentence and labelled post hoc.
+- 2026-11-19 10:09:01 — Perplexity anomaly (Llama GPTQ-W4 vs W3) remains unexplained: W4 and W3 GPTQ configs have identical rope parameters; MCQ damage ranks the other way (W4 ~1 pp, W3 ~19 pp). Reported as an open issue; no claim that the W4 checkpoint is broken.
+- 2026-11-19 10:12:33 — Report written: results/v2_report.md (+ results/v2_mcnemar_per_draw.md, results/v2_notes.json). After-checksums: 21 repo results/ files and 3323 $QNF/results files existing before the task are byte-identical. Leftover tmux: a3post, analysis (old idle loops).
+- 2026-11-19 21:07:44 — v3 task: diagnose the Llama GPTQ-W4 perplexity anomaly. Step 3/4 first (configs, logged per-layer GPTQ losses), then GPU diagnostics (scripts/v3_*). Hypothesis to test early: the held-out windows have no BOS token (lm-eval MCQ prompts do).
+- 2026-11-19 21:08:34 — Step 3: configs identical except bits (base model recorded as hub id for W4 vs local snapshot path of the same commit for W3; same 128 calibration samples, 2048 tokens, damp 0.01, desc_act False, sym, true_sequential). Step 4: logged GPTQ losses: W4 4.0-5.9x lower than W3 for every module, no outlier layer, identical pattern across W4 seeds 0-4. Calibration windows contain no BOS (0/128). Next: GPU diagnostics with/without BOS.
+- 2026-11-19 21:08:44 — Step 5: attempting to download the public hugging-quants/Meta-Llama-3.1-8B-Instruct-GPTQ-INT4 into the local HF cache (new snapshot only).
+- 2026-11-19 21:19:45 — GPU diagnostic result: with BOS (as lm-eval scores Llama), W4 seeds 0-4 ppl@2048 11.81-12.00 vs base 11.12, AWQ 11.66; W3 33.92. Without BOS (my earlier check) W4 is erratic (13.05-20.65) and W3 deceptively low (13.80). No inf/NaN; max |hidden| ~372 vs base 384 (no fp16 overflow). fp32 test not possible (base fp32 OOM at 2048 logits; Torch GPTQ kernel rejects fp32). Next: public hugging-quants GPTQ-INT4 reference.
+- 2026-11-19 21:20:11 — Step 5: the public checkpoint's config uses the obsolete is_marlin_format key (rejected by gptqmodel 7.5); made a separate copy (/var/tmp/smv5809/qnf/results/v3_ppl_diag/ref_ckpt) with symlinked weights and that key replaced by format=gptq. Downloaded files untouched.
+- 2026-11-19 21:22:19 — Public reference GPTQ-INT4: 11.54 (no BOS) / 11.64 (BOS) at 2048 tokens. Conclusion written to results/v3_ppl_diag.md: anomaly = BOS-less evaluation; W4 benchmark results trustworthy (benchmarks use BOS); W4 1.5-3% worse than the public checkpoint under BOS. v2_report.md not edited (no-changes rule); its open issue is resolved by v3_ppl_diag.md.
+- 2026-11-20 17:57:31 — MMLU task: reading the harness MMLU config, existing configs and runners before writing code. No long runs will be launched.
+- 2026-11-20 17:57:56 — MMLU setup: existing k-shot = 3 (scripts/amend4_tasks/fewshot_draws.json n_shot), so 3 few-shot sets = seeded random 3-of-5 subsets of each subject's dev examples. Third W4 method in the study = bnb4 (NF4). Reference batch = 16 (the memory exception rule as for BoolQ). Downloading cais/mmlu (all 57 subjects) into the local HF cache.
+- 2026-11-20 18:00:06 — Setup done (data/mmlu/): 57 subjects, 14,042 test items (min 100/subject), subsample 2,850 (seed 20261120), few-shot sets f0-f2 (seeds 2001-2003, 3-of-5 dev), templates t0-t2. User update: launch the launcher myself in tmux 'mmlu' if sanity + smoke pass.
+- 2026-11-20 18:05:18 — Prompt lengths: 0-shot max 1016 tokens, 3-shot max 2185 (p99 ~1750). bs16 cannot fit (BoolQ base bs16 OOM at ~1270 tokens); decision: batch 4 for every MMLU run (the study's BoolQ exception), to be confirmed by a memory probe in the sanity checks; same batch for all draws and models, so comparisons stay paired.
+- 2026-11-20 18:15:50 — First 20-item test run was CPU-bound for 10+ min (no GPU use); stopped it (own test process) to diagnose with full logging.
+- 2026-11-20 18:21:37 — Harness behaviour found: in simple_evaluate(samples=...), a subject missing from the dict (or with an empty list) is evaluated on its FULL test set; and with samples, doc_id is renumbered 0..k-1 within the subset. Fix in the runner: pass only subjects with selected items; record the index map in metadata.json (mmlu.doc_index_map) so the analysis maps doc_id back to the original test index.
+- 2026-11-20 18:23:25 — Runner fixed and verified (20-item run: 20 items, 3-shot context, index map recorded, ~31 s incl. load). Writing scripts/mmlu_scheduler.py (queue, timing run, per-model full/sub decision, status.json, resume, retry) and scripts/mmlu_sanity.py.
+- 2026-11-20 18:25:30 — Built: scripts/mmlu_conditions.py, mmlu_run_eval.py, mmlu_scheduler.py, mmlu_sanity.py, mmlu_run_all.sh, analysis/mmlu_analyze.py. Options are single tokens in both tokenizers (token-mean = raw). Running sanity checks, then a 20-item smoke test of all 48 cells, then the analysis on the smoke output.
+- 2026-11-20 18:53:48 — Pre-launch checks: sanity PASS (BOS: Llama 228/228 prompts start with BOS once, Qwen has no BOS token and nothing is prepended; counts 57 / 14,042 / subsample 2,850; first-200 bit-identical; memory peak 20.57-20.87 GB at batch 4 for the longest prompt); smoke 48/48 cells OK; analysis test OK after fixing a loop bug for B < 250 (real runs use B = 10,000).
+- 2026-11-20 18:53:58 — All pre-launch checks passed. Launching scripts/mmlu_run_all.sh in detached tmux session 'mmlu'.
+- 2026-11-20 18:53:58 — [mmlu launcher] started (log logs/mmlu_20261120_185358.log); running sanity checks
+- 2026-11-20 18:57:19 — [mmlu launcher] sanity checks passed; starting the scheduler
+- 2026-11-20 18:57:19 — [mmlu scheduler] timing run started 2026-11-20 18:57:19 EST: Llama base, template t0, few-shot set f0, full MMLU (14,042 items)
+- 2026-11-20 19:24:25 — [mmlu scheduler] DECISION Llama = FULL: T = 27.1 min (limit 45); projected finish of rest-of-Llama-full (14.4 h) + all-Qwen-sub (3.2 h) = 2026-11-21 13:00:58 EST vs limit 2026-11-26 11:59:00 EST
+- 2026-11-20 19:24:25 — [mmlu scheduler] run start llama/base/t0/full
+- 2026-11-20 19:33:05 — [mmlu scheduler] run done llama/base/t0/full: 8.7 min, peak 19.047 GB
+- 2026-11-20 19:33:05 — [mmlu scheduler] run start llama/base/t1/full
+- 2026-11-20 19:42:05 — [mmlu scheduler] run done llama/base/t1/full: 9.0 min, peak 19.066 GB
+- 2026-11-20 19:42:05 — [mmlu scheduler] run start llama/base/t2/full
+- 2026-11-20 19:51:03 — [mmlu scheduler] run done llama/base/t2/full: 9.0 min, peak 19.062 GB
+- 2026-11-20 19:51:03 — [mmlu scheduler] run start llama/base/f1/full
+- 2026-11-20 20:17:49 — [mmlu scheduler] run done llama/base/f1/full: 26.8 min, peak 22.688 GB
+- 2026-11-20 20:17:49 — [mmlu scheduler] run start llama/base/f2/full
+- 2026-11-20 20:44:49 — [mmlu scheduler] run done llama/base/f2/full: 27.0 min, peak 22.604 GB
+- 2026-11-20 20:44:49 — [mmlu scheduler] run start llama/gptq/t0/full
+- 2026-11-20 20:56:18 — [mmlu scheduler] run done llama/gptq/t0/full: 11.5 min, peak 8.719 GB
+- 2026-11-20 20:56:18 — [mmlu scheduler] run start llama/gptq/t1/full
+- 2026-11-20 21:08:08 — [mmlu scheduler] run done llama/gptq/t1/full: 11.8 min, peak 8.738 GB
+- 2026-11-20 21:08:08 — [mmlu scheduler] run start llama/gptq/t2/full
+- 2026-11-20 21:19:53 — [mmlu scheduler] run done llama/gptq/t2/full: 11.8 min, peak 8.734 GB
+- 2026-11-20 21:19:53 — [mmlu scheduler] run start llama/gptq/f0/full
+- 2026-11-20 21:49:48 — [mmlu scheduler] run done llama/gptq/f0/full: 29.9 min, peak 12.247 GB
+- 2026-11-20 21:49:48 — [mmlu scheduler] run start llama/gptq/f1/full
+- 2026-11-20 22:19:21 — [mmlu scheduler] run done llama/gptq/f1/full: 29.5 min, peak 12.36 GB
+- 2026-11-20 22:19:21 — [mmlu scheduler] run start llama/gptq/f2/full
+- 2026-11-20 22:49:03 — [mmlu scheduler] run done llama/gptq/f2/full: 29.7 min, peak 12.276 GB
+- 2026-11-20 22:49:03 — [mmlu scheduler] run start llama/awq/t0/full
+- 2026-11-20 22:57:46 — [mmlu scheduler] run done llama/awq/t0/full: 8.7 min, peak 19.211 GB
+- 2026-11-20 22:57:46 — [mmlu scheduler] run start llama/awq/t1/full
+- 2026-11-20 23:06:49 — [mmlu scheduler] run done llama/awq/t1/full: 9.0 min, peak 19.23 GB
+- 2026-11-20 23:06:49 — [mmlu scheduler] run start llama/awq/t2/full
+- 2026-11-20 23:15:49 — [mmlu scheduler] run done llama/awq/t2/full: 9.0 min, peak 19.225 GB
+- 2026-11-20 23:15:49 — [mmlu scheduler] run start llama/awq/f0/full
+- 2026-11-20 23:42:59 — [mmlu scheduler] run done llama/awq/f0/full: 27.2 min, peak 22.738 GB
+- 2026-11-20 23:42:59 — [mmlu scheduler] run start llama/awq/f1/full
+- 2026-11-21 00:09:51 — [mmlu scheduler] run done llama/awq/f1/full: 26.9 min, peak 22.851 GB
+- 2026-11-21 00:09:51 — [mmlu scheduler] run start llama/awq/f2/full
+- 2026-11-21 00:36:55 — [mmlu scheduler] run done llama/awq/f2/full: 27.1 min, peak 22.767 GB
+- 2026-11-21 00:36:55 — [mmlu scheduler] run start llama/bnb4/t0/full
+- 2026-11-21 00:48:57 — [mmlu scheduler] run done llama/bnb4/t0/full: 12.0 min, peak 9.063 GB
+- 2026-11-21 00:48:58 — [mmlu scheduler] run start llama/bnb4/t1/full
+- 2026-11-21 01:01:20 — [mmlu scheduler] run done llama/bnb4/t1/full: 12.4 min, peak 9.082 GB
+- 2026-11-21 01:01:20 — [mmlu scheduler] run start llama/bnb4/t2/full
+- 2026-11-21 01:13:39 — [mmlu scheduler] run done llama/bnb4/t2/full: 12.3 min, peak 9.078 GB
+- 2026-11-21 01:13:39 — [mmlu scheduler] run start llama/bnb4/f0/full
+- 2026-11-21 01:44:05 — [mmlu scheduler] run done llama/bnb4/f0/full: 30.4 min, peak 12.591 GB
+- 2026-11-21 01:44:05 — [mmlu scheduler] run start llama/bnb4/f1/full
+- 2026-11-21 02:14:10 — [mmlu scheduler] run done llama/bnb4/f1/full: 30.1 min, peak 12.704 GB
+- 2026-11-21 02:14:10 — [mmlu scheduler] run start llama/bnb4/f2/full
+- 2026-11-21 02:44:29 — [mmlu scheduler] run done llama/bnb4/f2/full: 30.3 min, peak 12.62 GB
+- 2026-11-21 02:44:29 — [mmlu scheduler] DECISION Qwen = FULL: projected all-Qwen-full 7.8 h -> finish 2026-11-21 10:31:36 EST vs limit 2026-11-26 11:59:00 EST
+- 2026-11-21 02:44:29 — [mmlu scheduler] run start qwen/base/f0/full
+- 2026-11-21 03:10:48 — [mmlu scheduler] run done qwen/base/f0/full: 26.3 min, peak 23.013 GB
+- 2026-11-21 03:10:48 — [mmlu scheduler] run start qwen/base/t0/full
+- 2026-11-21 03:19:06 — [mmlu scheduler] run done qwen/base/t0/full: 8.3 min, peak 18.9 GB
+- 2026-11-21 03:19:06 — [mmlu scheduler] run start qwen/base/t1/full
+- 2026-11-21 03:27:42 — [mmlu scheduler] run done qwen/base/t1/full: 8.6 min, peak 18.921 GB
+- 2026-11-21 03:27:42 — [mmlu scheduler] run start qwen/base/t2/full
+- 2026-11-21 03:36:15 — [mmlu scheduler] run done qwen/base/t2/full: 8.5 min, peak 18.915 GB
+- 2026-11-21 03:36:15 — [mmlu scheduler] run start qwen/base/f1/full
+- 2026-11-21 04:02:17 — [mmlu scheduler] run done qwen/base/f1/full: 26.0 min, peak 23.158 GB
+- 2026-11-21 04:02:17 — [mmlu scheduler] run start qwen/base/f2/full
+- 2026-11-21 04:28:28 — [mmlu scheduler] run done qwen/base/f2/full: 26.2 min, peak 23.057 GB
+- 2026-11-21 04:28:28 — [mmlu scheduler] run start qwen/gptq/t0/full
+- 2026-11-21 04:39:29 — [mmlu scheduler] run done qwen/gptq/t0/full: 11.0 min, peak 9.254 GB
+- 2026-11-21 04:39:29 — [mmlu scheduler] run start qwen/gptq/t1/full
+- 2026-11-21 04:50:51 — [mmlu scheduler] run done qwen/gptq/t1/full: 11.4 min, peak 9.275 GB
+- 2026-11-21 04:50:51 — [mmlu scheduler] run start qwen/gptq/t2/full
+- 2026-11-21 05:02:09 — [mmlu scheduler] run done qwen/gptq/t2/full: 11.3 min, peak 9.269 GB
+- 2026-11-21 05:02:10 — [mmlu scheduler] run start qwen/gptq/f0/full
+- 2026-11-21 05:31:00 — [mmlu scheduler] run done qwen/gptq/f0/full: 28.8 min, peak 13.367 GB
+- 2026-11-21 05:31:00 — [mmlu scheduler] run start qwen/gptq/f1/full
+- 2026-11-21 05:59:32 — [mmlu scheduler] run done qwen/gptq/f1/full: 28.5 min, peak 13.512 GB
+- 2026-11-21 05:59:32 — [mmlu scheduler] run start qwen/gptq/f2/full
+- 2026-11-21 06:28:06 — [mmlu scheduler] run done qwen/gptq/f2/full: 28.6 min, peak 13.411 GB
+- 2026-11-21 06:28:07 — [mmlu scheduler] run start qwen/awq/t0/full
+- 2026-11-21 06:36:25 — [mmlu scheduler] run done qwen/awq/t0/full: 8.3 min, peak 19.13 GB
+- 2026-11-21 06:36:26 — [mmlu scheduler] run start qwen/awq/t1/full
+- 2026-11-21 06:45:03 — [mmlu scheduler] run done qwen/awq/t1/full: 8.6 min, peak 19.151 GB
+- 2026-11-21 06:45:03 — [mmlu scheduler] run start qwen/awq/t2/full
+- 2026-11-21 06:53:37 — [mmlu scheduler] run done qwen/awq/t2/full: 8.6 min, peak 19.145 GB
+- 2026-11-21 06:53:37 — [mmlu scheduler] run start qwen/awq/f0/full
+- 2026-11-21 06:56:26 — [mmlu scheduler] run FAILED qwen/awq/f0/full attempt 1 (exit 3, 169s):  nvmlInit_v2 failed; omitting per-process memory info from CUDA out-of-memory messages. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDACachingAllocator.cpp:1348.) |   ret = input.log_softmax(dim) |  | Running loglikelihood requests:   0%|          | 16/56168 [00:05<5:05:20,  3.07it/s] | 
+- 2026-11-21 06:59:16 — [mmlu scheduler] run FAILED qwen/awq/f0/full attempt 2 (exit 3, 170s):  nvmlInit_v2 failed; omitting per-process memory info from CUDA out-of-memory messages. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDACachingAllocator.cpp:1348.) |   ret = input.log_softmax(dim) |  | Running loglikelihood requests:   0%|          | 16/56168 [00:05<5:02:08,  3.10it/s] | 
+- 2026-11-21 06:59:16 — [mmlu scheduler] run SKIPPED after 2 failures: qwen/awq/f0/full
+- 2026-11-21 06:59:16 — [mmlu scheduler] run start qwen/awq/f1/full
+- 2026-11-21 07:02:05 — [mmlu scheduler] run FAILED qwen/awq/f1/full attempt 1 (exit 3, 169s):  nvmlInit_v2 failed; omitting per-process memory info from CUDA out-of-memory messages. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDACachingAllocator.cpp:1348.) |   ret = input.log_softmax(dim) |  | Running loglikelihood requests:   0%|          | 16/56168 [00:05<5:05:16,  3.07it/s] | 
+- 2026-11-21 07:04:53 — [mmlu scheduler] run FAILED qwen/awq/f1/full attempt 2 (exit 3, 168s):  nvmlInit_v2 failed; omitting per-process memory info from CUDA out-of-memory messages. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDACachingAllocator.cpp:1348.) |   ret = input.log_softmax(dim) |  | Running loglikelihood requests:   0%|          | 16/56168 [00:05<5:06:14,  3.06it/s] | 
+- 2026-11-21 07:04:53 — [mmlu scheduler] run SKIPPED after 2 failures: qwen/awq/f1/full
+- 2026-11-21 07:04:53 — [mmlu scheduler] run start qwen/awq/f2/full
+- 2026-11-21 07:07:44 — [mmlu scheduler] run FAILED qwen/awq/f2/full attempt 1 (exit 3, 171s):  nvmlInit_v2 failed; omitting per-process memory info from CUDA out-of-memory messages. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDACachingAllocator.cpp:1348.) |   ret = input.log_softmax(dim) |  | Running loglikelihood requests:   0%|          | 16/56168 [00:05<5:02:54,  3.09it/s] | 
+- 2026-11-21 07:10:33 — [mmlu scheduler] run FAILED qwen/awq/f2/full attempt 2 (exit 3, 169s):  nvmlInit_v2 failed; omitting per-process memory info from CUDA out-of-memory messages. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDACachingAllocator.cpp:1348.) |   ret = input.log_softmax(dim) |  | Running loglikelihood requests:   0%|          | 16/56168 [00:05<5:02:56,  3.09it/s] | 
+- 2026-11-21 07:10:33 — [mmlu scheduler] run SKIPPED after 2 failures: qwen/awq/f2/full
+- 2026-11-21 07:10:33 — [mmlu scheduler] run start qwen/bnb4/t0/full
+- 2026-11-21 07:22:00 — [mmlu scheduler] run done qwen/bnb4/t0/full: 11.4 min, peak 9.478 GB
+- 2026-11-21 07:22:00 — [mmlu scheduler] run start qwen/bnb4/t1/full
+- 2026-11-21 07:33:45 — [mmlu scheduler] run done qwen/bnb4/t1/full: 11.7 min, peak 9.499 GB
+- 2026-11-21 07:33:45 — [mmlu scheduler] run start qwen/bnb4/t2/full
+- 2026-11-21 07:45:27 — [mmlu scheduler] run done qwen/bnb4/t2/full: 11.7 min, peak 9.493 GB
+- 2026-11-21 07:45:27 — [mmlu scheduler] run start qwen/bnb4/f0/full
+- 2026-11-21 08:14:53 — [mmlu scheduler] run done qwen/bnb4/f0/full: 29.4 min, peak 13.59 GB
+- 2026-11-21 08:14:53 — [mmlu scheduler] run start qwen/bnb4/f1/full
+- 2026-11-21 08:44:02 — [mmlu scheduler] run done qwen/bnb4/f1/full: 29.1 min, peak 13.735 GB
+- 2026-11-21 08:44:02 — [mmlu scheduler] run start qwen/bnb4/f2/full
+- 2026-11-21 09:13:14 — [mmlu scheduler] run done qwen/bnb4/f2/full: 29.2 min, peak 13.634 GB
+- 2026-11-21 09:13:14 — [mmlu scheduler] all runs finished: 45 done, 3 failed
+- 2026-11-21 09:29:46 — [mmlu scheduler] analysis exit 0: analysed llama full
+analysed qwen full
+wrote /home/smv5809/projects/quant-noise-floor/results/mmlu/report.md
+ 
+- 2026-11-23 18:34:29 — MMLU 3 failed runs (qwen/awq/f0,f1,f2): CUDA OOM (FAILED_OOM.json: tried 2.37 / 2.42 / 2.38 GiB, free 2.09 / 1.98 / 2.06, reserved-but-unallocated ~1.0 GiB = fragmentation) in the first batch, i.e. the longest prompts. My pre-launch memory probe (limit 21.5 GB) was too optimistic: real runs peak ~2.3 GB above it (qwen base f1 23.16 GB). Same failure type as Amendment 4 (AWQ/F5/hellaswag); I should have expected it.
+- 2026-11-23 18:34:29 — Environment change found: host rebooted 2026-11-23 08:39; kernel 5.15.0-198 -> 203, NVIDIA kernel module 595.91.07 -> 595.112.07 (userspace already 595.112.07), nvcc 13.4 -> 13.5. The 45 finished MMLU runs used kernel module 595.91.07 (launcher log header; no reboot 2026-10-08..11-23). The reruns would run on 595.112.07: a reproduction check (rerun finished cells, compare bit for bit) is required before mixing them.
+- 2026-11-23 18:34:29 — Own bugs found: (a) mmlu_run_eval.py: an inline comment swallowed the "kernel_module" field, so no MMLU metadata.json records it (evaluation unaffected; not edited, so code_sha256 stays equal for the reruns; the reruns get a rerun_info.json); (b) mmlu_analyze.py silently drops a method with any missing draw (report.md of 11-21 omits Qwen AWQ without saying so); (c) the scheduler never retries runs in its 'failed' list, so relaunching it would not have resumed these; (d) few-shot sets: the setup assertion only required >= 2 distinct sets, and 22 of 57 subjects have two sets with the same exemplars (4 identical in order too), which deflates the few-shot noise floor.
+- 2026-11-23 18:39:08 — Fix: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True at batch 4 (works again: NVML repaired by the reboot). Tests: 20 items of qwen/awq/f0 OK; the 20 longest prompts of f0 and f1 (up to 2185 tokens) OK, peak 23.12 / 23.26 GB. No batch-2 deviation needed. Launching scripts/mmlu_rerun_failed.sh in tmux 'mmlu' (controls qwen/awq/t0 and qwen/base/f0 under the new driver).
+- 2026-11-23 18:39:08 — [mmlu scheduler] [rerun] started; NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.112.07  Release Build  (dvs-builder@U22; PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+- 2026-11-23 18:39:08 — [mmlu scheduler] [rerun] control start qwen/awq/t0 (new driver + expandable_segments), into results/mmlu_repro
+- 2026-11-23 18:47:42 — [mmlu scheduler] [rerun] control result: {'cell': 'qwen/awq/t0/full', 'items': 14042, 'items_with_any_loglik_difference': 0, 'prediction_changes': 0, 'max_abs_loglik_difference': 0.0, 'bit_identical': True}
+- 2026-11-23 18:47:42 — [mmlu scheduler] [rerun] run start qwen/awq/f0/full
+- 2026-11-23 19:11:24 — Control qwen/awq/t0 (full, 14,042 items) rerun on driver 595.112.07 + expandable_segments: BIT-IDENTICAL to the original (0 loglik differences). Second control (qwen/base/f0, 3-shot) runs after f0-f2.
+- 2026-11-23 19:11:24 — analysis/mmlu_analyze.py fixed (missing draws reported; PARTIAL template-only section; post-hoc sensitivity on the 35 subjects with three different few-shot sets; caveats at the top; batch-2 fallback path, unused). Regression: the 3 sections of the 2026-11-21 analysis reproduce exactly (0 of 268 statistics differ). Independent recomputation of GPTQ compression-minus-noise from raw logliks matches on all 4 checks. Partial report: results/mmlu/report_partial.md (45 runs). Result: LARGER in 10/10 method x source cells, also in the sensitivity sections.
+- 2026-11-23 19:14:07 — [mmlu scheduler] [rerun] run done qwen/awq/f0/full: 26.4 min, peak 23.119 GB, bs4_fp16_sdpa
+- 2026-11-23 19:14:08 — [mmlu scheduler] [rerun] run start qwen/awq/f1/full
+- 2026-11-23 19:40:12 — [mmlu scheduler] [rerun] run done qwen/awq/f1/full: 26.1 min, peak 23.261 GB, bs4_fp16_sdpa
+- 2026-11-23 19:40:12 — [mmlu scheduler] [rerun] run start qwen/awq/f2/full
+- 2026-11-23 20:06:23 — [mmlu scheduler] [rerun] run done qwen/awq/f2/full: 26.2 min, peak 23.162 GB, bs4_fp16_sdpa
+- 2026-11-23 20:06:24 — [mmlu scheduler] [rerun] control start qwen/base/f0 (new driver + expandable_segments), into results/mmlu_repro
+- 2026-11-23 20:32:42 — [mmlu scheduler] [rerun] control result: {'cell': 'qwen/base/f0/full', 'items': 14042, 'items_with_any_loglik_difference': 0, 'prediction_changes': 0, 'max_abs_loglik_difference': 0.0, 'bit_identical': True}
+- 2026-11-23 21:01:12 — [mmlu scheduler] [rerun] full analysis exit 0: analysed llama full
+analysed qwen full
+wrote /home/smv5809/projects/quant-noise-floor/results/mmlu/report.md
+ 
+- 2026-11-23 21:01:12 — [mmlu scheduler] [rerun] finished: 48 done, failed []
+
+- 2026-11-23 21:03:49 — MMLU final check: 48/48 done; qwen/awq f0-f2 at batch 4, 0 non-finite, 14,042 items each, no deviation; both controls (qwen/awq/t0, qwen/base/f0) bit-identical on the new driver. Against the 2026-11-21 analysis only Holm p-values (and the variants list) of the Qwen section changed (family 2 -> 3). Every compression-minus-noise median and mean delta-acc recomputed from raw logliks without the analysis code matches (analysis/mmlu_cross_source_check.py).
+- 2026-11-23 21:03:49 — Post hoc caveats added by hand to results/mmlu/report.md (a rerun of mmlu_analyze.py would drop them): 0-shot vs 3-shot switches of the base model flip 16.2-20.2% (Llama) / 12.8-13.9% (Qwen), not in the floors; t2 is close to t0. My interim message of 2026-11-23 said compression's accuracy loss is well outside the base-draw changes; that holds only within a prompt family (Qwen 0-shot -> 3-shot = +2.5 to +2.7 pp).
+
+## v4 (pre-panel strengthening), started 2026-11-24 18:12:02
+- 2026-11-24 18:12:02 — Scoring formats checked in the harness YAMLs (lm-eval ddd6722): mmlu/default scores LETTERS (doc_to_choice A-D, options listed in the prompt); all five commonsense tasks score ANSWER TEXT without listing options (arc_easy choices.text, piqa sol1/sol2, openbookqa choices.text, hellaswag endings); boolq scores the words "no"/"yes" (text, one token, no options listed). mmlu/continuation exists (doc_to_choice = choices, prompt "Question: {q}\nAnswer:", same subject description, reports acc + acc_norm).
+- 2026-11-24 18:12:02 — b2 decision: use the harness mmlu_continuation tasks (docs, choices, gold, metrics), with prompts = t0 / t1 without the option lines ("{q}\nAnswer:" and "Question: {q}\nThe answer is:"), so c0->c1 changes the same thing as t0->t1. Unnormalized (raw) primary as requested, length-normalized as a check. NOTE: the commonsense v2 results are actually token-mean scored (CLAUDE.md / v2_report), so token-mean is reported too.
+- 2026-11-24 18:12:02 — b3 decision: the scored continuation stays the single token " A".." D" for all templates (also when the options are labelled "(A)"), so only the prompt format changes and token-mean = raw still holds. t2 kept, flagged near-duplicate of t0.
+- 2026-11-24 18:37:27 — v4 smoke: 45/45 cells OK (20 items); s0/t0 via the v4 runner bit-identical to the 2026-11-20 smoke t0 for all 8 configs; shifts correct 20/20; launching tmux v4.
+- 2026-11-24 18:37:28 — [v4 scheduler] started; kernel module NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.112.07  Release Build  (dvs-b; expandable_segments:True; projected finish of everything 2026-11-25 12:57:08 vs deadline 2026-11-27 09:00:00
+- 2026-11-24 18:37:28 — [v4 scheduler] run start b1 llama/base/s1
+- 2026-11-24 18:46:28 — [v4 scheduler] run done llama/base/s1: 9.0 min, peak 19.044 GB, non-finite 0
+- 2026-11-24 18:46:28 — [v4 scheduler] run start b1 llama/gptq/s1
+- 2026-11-24 18:58:34 — [v4 scheduler] run done llama/gptq/s1: 12.1 min, peak 8.716 GB, non-finite 0
+- 2026-11-24 18:58:34 — [v4 scheduler] run start b1 llama/awq/s1
+- 2026-11-24 19:07:57 — [v4 scheduler] run done llama/awq/s1: 9.4 min, peak 19.208 GB, non-finite 0
+- 2026-11-24 19:07:57 — [v4 scheduler] run start b1 llama/bnb4/s1
+- 2026-11-24 19:09:04 — v4 analysis code dry-run on synthetic runs (existing MMLU runs relabelled, in a scratch root, deleted afterwards): all steps ran; shifted runs map back exactly (t0-s1 flips = t0-t1 flips; t0-s3 = 0). Existing numbers reproduce (MMLU Llama GPTQ templates +7.61 [7.05, 8.39]). Analysis env: venv-v4 (analysis/v4_requirements.txt; bambi, relplot; matplotlib pinned 3.10.7 for arviz). Watcher tmux v4an reruns the analyses per finished block; GLMM first pass in tmux v4glmm.
+- 2026-11-24 19:09:04 — v4 decisions: pooled excess = mean over noise sources of (mean compression flips - mean noise-pair flips); original median estimator kept next to it. MMLU template pool = t0,t1,t3,t4,t5 once b3 is in (t2 dropped). TOST margins = median |delta| over base pairs (acc, Brier, NLL) and SD of noise-pair flip rates (excess). 'real' = CI excludes 0 and not equivalent. Max-T = joint draw-level sign flip, step-down; second version item-level. GLMM half-normal(1) priors, 3,000 items per benchmark (seed 20261124), 4 x 1000 draws. Comparison papers identified by web search on arXiv abstracts; verify before citing.
+- 2026-11-24 19:20:51 — [v4 scheduler] run done llama/bnb4/s1: 12.9 min, peak 9.011 GB, non-finite 0
+- 2026-11-24 19:20:51 — [v4 scheduler] run start b1 qwen/base/s1
+- 2026-11-24 19:22:19 — [v4 analysis] finished (fail=0, mode noglmm)
+- 2026-11-24 19:29:36 — [v4 scheduler] run done qwen/base/s1: 8.7 min, peak 18.851 GB, non-finite 0
+- 2026-11-24 19:29:36 — [v4 scheduler] run start b1 qwen/gptq/s1
+- 2026-11-24 19:41:04 — [v4 scheduler] run done qwen/gptq/s1: 11.5 min, peak 9.195 GB, non-finite 0
+- 2026-11-24 19:41:04 — [v4 scheduler] run start b1 qwen/awq/s1
+- 2026-11-24 19:49:45 — [v4 scheduler] run done qwen/awq/s1: 8.7 min, peak 19.004 GB, non-finite 0
+- 2026-11-24 19:49:45 — [v4 scheduler] run start b1 qwen/bnb4/s1
+- 2026-11-24 20:01:47 — [v4 scheduler] run done qwen/bnb4/s1: 12.0 min, peak 9.471 GB, non-finite 0
+- 2026-11-24 20:01:47 — [v4 scheduler] run start b1 llama/base/s2
+- 2026-11-24 20:10:54 — [v4 scheduler] run done llama/base/s2: 9.1 min, peak 19.044 GB, non-finite 0
+- 2026-11-24 20:10:54 — [v4 scheduler] run start b1 llama/gptq/s2
+- 2026-11-24 20:22:53 — [v4 scheduler] run done llama/gptq/s2: 12.0 min, peak 8.716 GB, non-finite 0
+- 2026-11-24 20:22:53 — [v4 scheduler] run start b1 llama/awq/s2
+- 2026-11-24 20:32:01 — [v4 scheduler] run done llama/awq/s2: 9.1 min, peak 19.208 GB, non-finite 0
+- 2026-11-24 20:32:02 — [v4 scheduler] run start b1 llama/bnb4/s2
+- 2026-11-24 20:44:40 — [v4 scheduler] run done llama/bnb4/s2: 12.6 min, peak 9.011 GB, non-finite 0
+- 2026-11-24 20:44:40 — [v4 scheduler] run start b1 qwen/base/s2
+- 2026-11-24 20:53:11 — [v4 scheduler] run done qwen/base/s2: 8.5 min, peak 18.851 GB, non-finite 0
+- 2026-11-24 20:53:11 — [v4 scheduler] run start b1 qwen/gptq/s2
+- 2026-11-24 21:04:29 — [v4 scheduler] run done qwen/gptq/s2: 11.3 min, peak 9.195 GB, non-finite 0
+- 2026-11-24 21:04:30 — [v4 scheduler] run start b1 qwen/awq/s2
+- 2026-11-24 21:13:02 — [v4 scheduler] run done qwen/awq/s2: 8.5 min, peak 19.004 GB, non-finite 0
+- 2026-11-24 21:13:02 — [v4 scheduler] run start b1 qwen/bnb4/s2
+- 2026-11-24 21:24:53 — [v4 scheduler] run done qwen/bnb4/s2: 11.8 min, peak 9.471 GB, non-finite 0
+- 2026-11-24 21:24:53 — [v4 scheduler] run start b1 llama/base/s3
+- 2026-11-24 21:33:49 — [v4 scheduler] run done llama/base/s3: 8.9 min, peak 19.044 GB, non-finite 0
+- 2026-11-24 21:33:49 — [v4 scheduler] run start b1 llama/gptq/s3
+- 2026-11-24 21:45:39 — [v4 scheduler] run done llama/gptq/s3: 11.8 min, peak 8.716 GB, non-finite 0
+- 2026-11-24 21:45:40 — [v4 scheduler] run start b1 llama/awq/s3
+- 2026-11-24 21:54:36 — [v4 scheduler] run done llama/awq/s3: 8.9 min, peak 19.208 GB, non-finite 0
+- 2026-11-24 21:54:36 — [v4 scheduler] run start b1 llama/bnb4/s3
+- 2026-11-24 22:07:06 — [v4 scheduler] run done llama/bnb4/s3: 12.5 min, peak 9.011 GB, non-finite 0
+- 2026-11-24 22:07:06 — [v4 scheduler] run start b1 qwen/base/s3
+- 2026-11-24 22:15:37 — [v4 scheduler] run done qwen/base/s3: 8.5 min, peak 18.851 GB, non-finite 0
+- 2026-11-24 22:15:37 — [v4 scheduler] run start b1 qwen/gptq/s3
+- 2026-11-24 22:26:56 — [v4 scheduler] run done qwen/gptq/s3: 11.3 min, peak 9.195 GB, non-finite 0
+- 2026-11-24 22:26:56 — [v4 scheduler] run start b1 qwen/awq/s3
+- 2026-11-24 22:35:28 — [v4 scheduler] run done qwen/awq/s3: 8.5 min, peak 19.004 GB, non-finite 0
+- 2026-11-24 22:35:28 — [v4 scheduler] run start b1 qwen/bnb4/s3
+- 2026-11-24 22:47:18 — [v4 scheduler] run done qwen/bnb4/s3: 11.8 min, peak 9.471 GB, non-finite 0
+- 2026-11-24 22:47:18 — [v4 scheduler] block b1 finished
+- 2026-11-24 22:47:18 — [v4 scheduler] run start b2 llama/base/c0
+- 2026-11-24 23:10:33 — [v4 scheduler] run done llama/base/c0: 23.2 min, peak 18.979 GB, non-finite 0
+- 2026-11-24 23:10:33 — [v4 scheduler] run start b2 llama/gptq/c0
+- 2026-11-24 23:18:25 — [v4 analysis] finished (fail=0, mode full)
+- 2026-11-24 23:45:28 — [v4 scheduler] run done llama/gptq/c0: 34.9 min, peak 8.652 GB, non-finite 0
+- 2026-11-24 23:45:28 — [v4 scheduler] run start b2 llama/awq/c0
+- 2026-11-25 00:08:19 — [v4 scheduler] run done llama/awq/c0: 22.9 min, peak 19.143 GB, non-finite 0
+- 2026-11-25 00:08:19 — [v4 scheduler] run start b2 llama/bnb4/c0
+- 2026-11-25 00:44:33 — [v4 scheduler] run done llama/bnb4/c0: 36.2 min, peak 8.947 GB, non-finite 0
+- 2026-11-25 00:44:33 — [v4 scheduler] run start b2 qwen/base/c0
+- 2026-11-25 01:07:06 — [v4 scheduler] run done qwen/base/c0: 22.6 min, peak 18.774 GB, non-finite 0
+- 2026-11-25 01:07:06 — [v4 scheduler] run start b2 qwen/gptq/c0
+- 2026-11-25 01:39:28 — [v4 scheduler] run done qwen/gptq/c0: 32.4 min, peak 9.119 GB, non-finite 0
+- 2026-11-25 01:39:28 — [v4 scheduler] run start b2 qwen/awq/c0
+- 2026-11-25 02:02:07 — [v4 scheduler] run done qwen/awq/c0: 22.6 min, peak 18.928 GB, non-finite 0
+- 2026-11-25 02:02:07 — [v4 scheduler] run start b2 qwen/bnb4/c0
+- 2026-11-25 02:36:59 — [v4 scheduler] run done qwen/bnb4/c0: 34.9 min, peak 9.394 GB, non-finite 0
+- 2026-11-25 02:36:59 — [v4 scheduler] run start b2 llama/base/c1
+- 2026-11-25 03:00:46 — [v4 scheduler] run done llama/base/c1: 23.8 min, peak 18.992 GB, non-finite 0
+- 2026-11-25 03:00:46 — [v4 scheduler] run start b2 llama/gptq/c1
+- 2026-11-25 03:35:52 — [v4 scheduler] run done llama/gptq/c1: 35.1 min, peak 8.664 GB, non-finite 0
+- 2026-11-25 03:35:52 — [v4 scheduler] run start b2 llama/awq/c1
+- 2026-11-25 03:59:43 — [v4 scheduler] run done llama/awq/c1: 23.8 min, peak 19.155 GB, non-finite 0
+- 2026-11-25 03:59:43 — [v4 scheduler] run start b2 llama/bnb4/c1
+- 2026-11-25 04:36:50 — [v4 scheduler] run done llama/bnb4/c1: 37.1 min, peak 8.959 GB, non-finite 0
+- 2026-11-25 04:36:50 — [v4 scheduler] run start b2 qwen/base/c1
+- 2026-11-25 05:00:04 — [v4 scheduler] run done qwen/base/c1: 23.2 min, peak 18.789 GB, non-finite 0
+- 2026-11-25 05:00:04 — [v4 scheduler] run start b2 qwen/gptq/c1
+- 2026-11-25 05:33:12 — [v4 scheduler] run done qwen/gptq/c1: 33.1 min, peak 9.133 GB, non-finite 0
+- 2026-11-25 05:33:13 — [v4 scheduler] run start b2 qwen/awq/c1
+- 2026-11-25 05:56:30 — [v4 scheduler] run done qwen/awq/c1: 23.3 min, peak 18.942 GB, non-finite 0
+- 2026-11-25 05:56:30 — [v4 scheduler] run start b2 qwen/bnb4/c1
+- 2026-11-25 06:32:09 — [v4 scheduler] run done qwen/bnb4/c1: 35.7 min, peak 9.409 GB, non-finite 0
+- 2026-11-25 06:32:09 — [v4 scheduler] block b2 finished
+- 2026-11-25 06:32:09 — [v4 scheduler] run start b3 llama/base/t3
+- 2026-11-25 06:41:17 — [v4 scheduler] run done llama/base/t3: 9.1 min, peak 19.053 GB, non-finite 0
+- 2026-11-25 06:41:17 — [v4 scheduler] run start b3 llama/gptq/t3
+- 2026-11-25 06:53:18 — [v4 scheduler] run done llama/gptq/t3: 12.0 min, peak 8.726 GB, non-finite 0
+- 2026-11-25 06:53:18 — [v4 scheduler] run start b3 llama/awq/t3
+- 2026-11-25 06:56:16 — [v4 analysis] finished (fail=0, mode full)
+- 2026-11-25 07:02:27 — [v4 scheduler] run done llama/awq/t3: 9.2 min, peak 19.217 GB, non-finite 0
+- 2026-11-25 07:02:27 — [v4 scheduler] run start b3 llama/bnb4/t3
+- 2026-11-25 07:15:05 — [v4 scheduler] run done llama/bnb4/t3: 12.6 min, peak 9.021 GB, non-finite 0
+- 2026-11-25 07:15:05 — [v4 scheduler] run start b3 qwen/base/t3
+- 2026-11-25 07:23:44 — [v4 scheduler] run done qwen/base/t3: 8.6 min, peak 18.862 GB, non-finite 0
+- 2026-11-25 07:23:44 — [v4 scheduler] run start b3 qwen/gptq/t3
+- 2026-11-25 07:35:12 — [v4 scheduler] run done qwen/gptq/t3: 11.5 min, peak 9.206 GB, non-finite 0
+- 2026-11-25 07:35:12 — [v4 scheduler] run start b3 qwen/awq/t3
+- 2026-11-25 07:43:52 — [v4 scheduler] run done qwen/awq/t3: 8.7 min, peak 19.015 GB, non-finite 0
+- 2026-11-25 07:43:52 — [v4 scheduler] run start b3 qwen/bnb4/t3
+- 2026-11-25 07:55:51 — [v4 scheduler] run done qwen/bnb4/t3: 12.0 min, peak 9.482 GB, non-finite 0
+- 2026-11-25 07:55:51 — [v4 scheduler] run start b3 llama/base/t4
+- 2026-11-25 08:05:00 — [v4 scheduler] run done llama/base/t4: 9.2 min, peak 19.066 GB, non-finite 0
+- 2026-11-25 08:05:00 — [v4 scheduler] run start b3 llama/gptq/t4
+- 2026-11-25 08:17:04 — [v4 scheduler] run done llama/gptq/t4: 12.1 min, peak 8.738 GB, non-finite 0
+- 2026-11-25 08:17:04 — [v4 scheduler] run start b3 llama/awq/t4
+- 2026-11-25 08:26:13 — [v4 scheduler] run done llama/awq/t4: 9.2 min, peak 19.229 GB, non-finite 0
+- 2026-11-25 08:26:13 — [v4 scheduler] run start b3 llama/bnb4/t4
+- 2026-11-25 08:38:56 — [v4 scheduler] run done llama/bnb4/t4: 12.7 min, peak 9.033 GB, non-finite 0
+- 2026-11-25 08:38:56 — [v4 scheduler] run start b3 qwen/base/t4
+- 2026-11-25 08:47:38 — [v4 scheduler] run done qwen/base/t4: 8.7 min, peak 18.877 GB, non-finite 0
+- 2026-11-25 08:47:38 — [v4 scheduler] run start b3 qwen/gptq/t4
+- 2026-11-25 08:59:09 — [v4 scheduler] run done qwen/gptq/t4: 11.5 min, peak 9.221 GB, non-finite 0
+- 2026-11-25 08:59:10 — [v4 scheduler] run start b3 qwen/awq/t4
+- 2026-11-25 09:07:53 — [v4 scheduler] run done qwen/awq/t4: 8.7 min, peak 19.03 GB, non-finite 0
+- 2026-11-25 09:07:53 — [v4 scheduler] run start b3 qwen/bnb4/t4
+- 2026-11-25 09:19:55 — [v4 scheduler] run done qwen/bnb4/t4: 12.0 min, peak 9.497 GB, non-finite 0
+- 2026-11-25 09:19:55 — [v4 scheduler] run start b3 llama/base/t5
+- 2026-11-25 09:28:56 — [v4 scheduler] run done llama/base/t5: 9.0 min, peak 19.05 GB, non-finite 0
+- 2026-11-25 09:28:56 — [v4 scheduler] run start b3 llama/gptq/t5
+- 2026-11-25 09:40:51 — [v4 scheduler] run done llama/gptq/t5: 11.9 min, peak 8.723 GB, non-finite 0
+- 2026-11-25 09:40:51 — [v4 scheduler] run start b3 llama/awq/t5
+- 2026-11-25 09:49:54 — [v4 scheduler] run done llama/awq/t5: 9.0 min, peak 19.214 GB, non-finite 0
+- 2026-11-25 09:49:54 — [v4 scheduler] run start b3 llama/bnb4/t5
+- 2026-11-25 10:02:30 — [v4 scheduler] run done llama/bnb4/t5: 12.6 min, peak 9.018 GB, non-finite 0
+- 2026-11-25 10:02:30 — [v4 scheduler] run start b3 qwen/base/t5
+- 2026-11-25 10:11:06 — [v4 scheduler] run done qwen/base/t5: 8.6 min, peak 18.858 GB, non-finite 0
+- 2026-11-25 10:11:06 — [v4 scheduler] run start b3 qwen/gptq/t5
+- 2026-11-25 10:22:31 — [v4 scheduler] run done qwen/gptq/t5: 11.4 min, peak 9.203 GB, non-finite 0
+- 2026-11-25 10:22:31 — [v4 scheduler] run start b3 qwen/awq/t5
+- 2026-11-25 10:31:07 — [v4 scheduler] run done qwen/awq/t5: 8.6 min, peak 19.011 GB, non-finite 0
+- 2026-11-25 10:31:08 — [v4 scheduler] run start b3 qwen/bnb4/t5
+- 2026-11-25 10:43:02 — [v4 scheduler] run done qwen/bnb4/t5: 11.9 min, peak 9.478 GB, non-finite 0
+- 2026-11-25 10:43:03 — [v4 scheduler] block b3 finished
+- 2026-11-25 10:43:03 — [v4 scheduler] run start b4 llama/public/t0
+- 2026-11-25 10:54:56 — [v4 scheduler] run done llama/public/t0: 11.9 min, peak 8.713 GB, non-finite 0
+- 2026-11-25 10:54:56 — [v4 scheduler] run start b4 llama/gptq3/t0
+- 2026-11-25 11:08:09 — [v4 scheduler] run done llama/gptq3/t0: 13.2 min, peak 7.837 GB, non-finite 0
+- 2026-11-25 11:08:09 — [v4 scheduler] run start b4 llama/gptq3/t1
+- 2026-11-25 11:22:21 — [v4 scheduler] run done llama/gptq3/t1: 14.2 min, peak 7.856 GB, non-finite 0
+- 2026-11-25 11:22:21 — [v4 scheduler] block b4 finished
+- 2026-11-25 11:22:21 — [v4 scheduler] all blocks finished; failed [], cut []
+- 2026-11-25 11:23:32 — [v4 analysis] finished (fail=0, mode full)
+- 2026-11-25 11:38:04 — [v4 analysis] finished (fail=0, mode full)
+- 2026-11-25 11:52:29 — [v4 analysis] finished (fail=0, mode full)
+- 2026-11-25 11:52:29 — [v4 watch] ended
+
+## 2026-11-25 12:10 — v4 final check (post hoc)
+- All 67 GPU runs finished 11:22 (none failed, none cut); every run 14,042 items, 0 non-finite, batch 4, one driver, expandable_segments. Backup 67/67.
+- Independent recomputation from raw sample files (answers matched across shifts by option text, no shared code): all MMLU / cloze excesses agree with the report (option order within 0.1 pp = tie-breaking of equal scores).
+- Result reversed against the 11-24 interim: with b1 and b3 in, pooled MMLU excess is -5.0 to +0.2 pp (6-draw value +3.0 to +10.0). Few-shot +3.2 to +10.0 (6/6 crossed CI above 0), templates -4.0 to +0.1 (0/6 above, all include 0), option order -14.3 to -6.4 (6/6 below). d_acc negative, max-T p <= 0.002 in 6/6.
+- Added analysis/v4_sensitivity.py (leave one source / template out, position-referring options). t4 (Llama base 59.7%) and t5 (Qwen base 65.6%) drive the template floor; kept in the main pool, reported as sensitivity.
+- analysis/v4_report.py: summary lines, headline and panel lines rewritten because the templated wording did not fit the final numbers (e.g. "excludes 0 in 0 of 6" counted only positive; letter-prior shares of a near-zero excess); GLMM cloze cells marked not usable (12-392 divergences); figures moved after the tables; original 6-draw excess added to figure 1.
+- Frozen files unchanged (preregistration.md, prereg_analysis.py = 5013c30); no existing results file modified.
+
+## 2026-11-29 — direction analysis (drops vs leapfrogs), POST HOC, CPU only
+- Request: a7-style direction numbers for the panel slide. report.md already had a7 (compression f, noise f with one random orientation, item CIs), but no noise split by source, no crossed CI, no max-T test, no q-vs-q pairs, no W3. Decision: new script analysis/v4_direction.py reproduces a7 exactly (asserted in all 36 W4 cells) and adds those pieces; existing files untouched.
+- Decision: noise pairs have no direction, so two noise versions are reported side by side: original (random orientation, seed 20261119, = a7) and reference-oriented (from each source's first draw; t0 = default template / published order on MMLU). Neither preferred.
+- Tests: per-draw units, joint sign flip, step-down max-T (MMLU 6 cells / 11 draws, floor 0.00098 two-sided; commonsense 30 cells / 10 draws, floor 0.00195; W3 own family).
+- Results: noise f 0.44–0.54 (q-q 0.45–0.54). MMLU compression f 0.37–0.43, clearly below 0.5 in 6/6. Commonsense: 30/30 point estimates below 0.5, clearly below in 15/30. W3 clearly below 10/10. vs arbitrary-direction noise: MMLU test 6/6, CI 3/6; commonsense both 9/30. vs leaving the default MMLU prompt (f 0.41 Llama, 0.44 Qwen): difference −0.038 to −0.007, CI includes 0 in 6/6.
+- Cross-check (analysis/v4_direction_check.py, separate code from raw lm-eval files): 9/9 pairs match exactly (option-shift draws need ties broken in the original option order; shown-order ties change 1–5 counts).
+- Outputs: results/v4/direction.md, results/v4/figures/direction.png/.pdf, results/v4/json/direction.json, direction_check.json.
+
+## 2026-11-29 — GitHub push preparation (user request: put the whole project on github.com/swetha7502/calibration-or-compression)
+- Audit: untracked = analysis/ (v2, mmlu, v4 scripts), scripts/ (mmlu, v2, v3, v4), data/mmlu/, notes/, results/ (v4, mmlu, figures not yet tracked), logs/ (62 files, 120 MB; was hidden by a local .git/info/exclude line, removed).
+- Secrets: grep for hf_ tokens, ghp_/github_pat_, sk-, AWS keys, api_key, password, the user's email, .env/token/key files over the repo, logs and raw outputs: none found (hf_ hits are hf_home / hf_hub_download / hf_xet only).
+- .gitignore: results/, logs/ and .vscode/ no longer ignored; weights, caches, venvs, secrets, results_backup/, raw samples/logliks jsonl stay ignored. logs/full_study_h3godel_20261015_213938.log (56.7 MB) committed as .gz (4.1 MB), original ignored.
+- Raw per-item outputs: $QNF/results (19 GB, 29 directories) packed by scripts/pack_raw_results.sh into results/raw_compressed/ (tar | zstd -19 --long=31, 45 MB parts, 409 MB), plus v4/_cache npz (41 MB). Superseded h3gauss runs from results_backup/ packed into results/raw_compressed/h3gauss_superseded/ (42 MB). Every archive verified against its source: same file count and total bytes. results_backup/ h3godel dirs (amend4, amend5, mmlu, v4, w3) are duplicates of $QNF/results and are not packed again. v3_ppl_diag/ref_ckpt holds symlinks into the HF cache (public model weights); only the links are archived.
+- Added README.md (layout, report locations, CPU rerun), requirements.txt (frozen venv-v4), VP override + direction steps in scripts/v4_analysis.sh. No Git LFS on this host; not needed (no file > 50 MB).

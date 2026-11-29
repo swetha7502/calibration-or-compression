@@ -1,0 +1,107 @@
+== SANITY 18:25:30
+{
+ "bos": {
+  "llama": {
+   "prompts_checked": 228,
+   "failures": [],
+   "bos_token": "<|begin_of_text|>",
+   "pass": true
+  },
+  "qwen": {
+   "prompts_checked": 228,
+   "failures": [],
+   "bos_token": null,
+   "pass": true
+  }
+ },
+ "counts": {
+  "subjects": 57,
+  "total": 14042,
+  "min": 100,
+  "subsample_total": 2850,
+  "pass": true
+ },
+ "identity": {
+  "items": 200,
+  "subject_files": 2,
+  "bit_identical": true,
+  "pass": true
+ },
+ "memory": {
+  "batch": 4,
+  "probes": {
+   "llama_base": {
+    "peak_gb": 20.57
+   },
+   "llama_awq": {
+    "peak_gb": 20.74
+   },
+   "qwen_base": {
+    "peak_gb": 20.64
+   },
+   "qwen_awq": {
+    "peak_gb": 20.87
+   }
+  },
+  "limit_gb": 21.5,
+  "pass": true
+ },
+ "pass": true
+}
+== MMLU SANITY CHECKS PASSED
+== SMOKE 18:29:07
+smoke llama/base/t0: OK {'wall': 29.23024320602417, 'eval': 7.67, 'peak_gb': 16.419, 'attempt': 1}
+smoke llama/base/t1: OK {'wall': 27.94370198249817, 'eval': 7.51, 'peak_gb': 16.438, 'attempt': 1}
+smoke llama/base/t2: OK {'wall': 29.17836093902588, 'eval': 8.32, 'peak_gb': 16.436, 'attempt': 1}
+smoke llama/base/f0: OK {'wall': 29.83535146713257, 'eval': 8.3, 'peak_gb': 16.901, 'attempt': 1}
+smoke llama/base/f1: OK {'wall': 29.01616334915161, 'eval': 8.43, 'peak_gb': 16.948, 'attempt': 1}
+smoke llama/base/f2: OK {'wall': 30.729693174362183, 'eval': 8.24, 'peak_gb': 16.985, 'attempt': 1}
+smoke llama/gptq/t0: OK {'wall': 35.99934411048889, 'eval': 9.82, 'peak_gb': 6.097, 'attempt': 1}
+smoke llama/gptq/t1: OK {'wall': 33.47242832183838, 'eval': 8.75, 'peak_gb': 6.11, 'attempt': 1}
+smoke llama/gptq/t2: OK {'wall': 33.757723331451416, 'eval': 9.86, 'peak_gb': 6.108, 'attempt': 1}
+smoke llama/gptq/f0: OK {'wall': 34.15671968460083, 'eval': 9.45, 'peak_gb': 6.573, 'attempt': 1}
+smoke llama/gptq/f1: OK {'wall': 34.662065505981445, 'eval': 10.57, 'peak_gb': 6.62, 'attempt': 1}
+smoke llama/gptq/f2: OK {'wall': 34.42856454849243, 'eval': 9.53, 'peak_gb': 6.658, 'attempt': 1}
+smoke llama/awq/t0: OK {'wall': 29.267359972000122, 'eval': 9.76, 'peak_gb': 16.665, 'attempt': 1}
+smoke llama/awq/t1: OK {'wall': 28.632203340530396, 'eval': 8.77, 'peak_gb': 16.665, 'attempt': 1}
+smoke llama/awq/t2: OK {'wall': 27.86158537864685, 'eval': 8.72, 'peak_gb': 16.665, 'attempt': 1}
+smoke llama/awq/f0: OK {'wall': 29.773517370224, 'eval': 10.4, 'peak_gb': 17.064, 'attempt': 1}
+smoke llama/awq/f1: OK {'wall': 29.32948088645935, 'eval': 9.47, 'peak_gb': 17.111, 'attempt': 1}
+smoke llama/awq/f2: OK {'wall': 28.597285270690918, 'eval': 9.66, 'peak_gb': 17.149, 'attempt': 1}
+smoke llama/bnb4/t0: OK {'wall': 31.93518376350403, 'eval': 8.5, 'peak_gb': 6.442, 'attempt': 1}
+smoke llama/bnb4/t1: OK {'wall': 30.459826946258545, 'eval': 7.72, 'peak_gb': 6.454, 'attempt': 1}
+smoke llama/bnb4/t2: OK {'wall': 31.88823366165161, 'eval': 8.52, 'peak_gb': 6.452, 'attempt': 1}
+smoke llama/bnb4/f0: OK {'wall': 30.97544813156128, 'eval': 8.43, 'peak_gb': 6.917, 'attempt': 1}
+smoke llama/bnb4/f1: OK {'wall': 32.57100868225098, 'eval': 9.24, 'peak_gb': 6.964, 'attempt': 1}
+smoke llama/bnb4/f2: OK {'wall': 31.305702447891235, 'eval': 8.6, 'peak_gb': 7.001, 'attempt': 1}
+smoke qwen/base/t0: OK {'wall': 28.495044231414795, 'eval': 7.48, 'peak_gb': 15.692, 'attempt': 1}
+smoke qwen/base/t1: OK {'wall': 28.486461639404297, 'eval': 7.46, 'peak_gb': 15.715, 'attempt': 1}
+smoke qwen/base/t2: OK {'wall': 27.38839840888977, 'eval': 7.5, 'peak_gb': 15.71, 'attempt': 1}
+smoke qwen/base/f0: OK {'wall': 29.60989212989807, 'eval': 9.09, 'peak_gb': 16.27, 'attempt': 1}
+smoke qwen/base/f1: OK {'wall': 28.862741708755493, 'eval': 8.41, 'peak_gb': 16.321, 'attempt': 1}
+smoke qwen/base/f2: OK {'wall': 28.368208646774292, 'eval': 8.17, 'peak_gb': 16.365, 'attempt': 1}
+smoke qwen/gptq/t0: OK {'wall': 34.743916749954224, 'eval': 9.79, 'peak_gb': 6.046, 'attempt': 1}
+smoke qwen/gptq/t1: OK {'wall': 32.50477647781372, 'eval': 8.78, 'peak_gb': 6.068, 'attempt': 1}
+smoke qwen/gptq/t2: OK {'wall': 32.62555003166199, 'eval': 9.85, 'peak_gb': 6.065, 'attempt': 1}
+smoke qwen/gptq/f0: OK {'wall': 31.900066137313843, 'eval': 8.77, 'peak_gb': 6.625, 'attempt': 1}
+smoke qwen/gptq/f1: OK {'wall': 30.860634803771973, 'eval': 10.51, 'peak_gb': 6.675, 'attempt': 1}
+smoke qwen/gptq/f2: OK {'wall': 32.02162456512451, 'eval': 8.8, 'peak_gb': 6.719, 'attempt': 1}
+smoke qwen/awq/t0: OK {'wall': 23.965211391448975, 'eval': 7.74, 'peak_gb': 16.017, 'attempt': 1}
+smoke qwen/awq/t1: OK {'wall': 25.924686908721924, 'eval': 9.35, 'peak_gb': 16.017, 'attempt': 1}
+smoke qwen/awq/t2: OK {'wall': 26.647580862045288, 'eval': 7.76, 'peak_gb': 16.016, 'attempt': 1}
+smoke qwen/awq/f0: OK {'wall': 25.083489418029785, 'eval': 9.2, 'peak_gb': 16.5, 'attempt': 1}
+smoke qwen/awq/f1: OK {'wall': 28.467124462127686, 'eval': 10.29, 'peak_gb': 16.551, 'attempt': 1}
+smoke qwen/awq/f2: OK {'wall': 27.356104135513306, 'eval': 8.7, 'peak_gb': 16.595, 'attempt': 1}
+smoke qwen/bnb4/t0: OK {'wall': 26.692489624023438, 'eval': 7.44, 'peak_gb': 6.27, 'attempt': 1}
+smoke qwen/bnb4/t1: OK {'wall': 28.810369729995728, 'eval': 7.67, 'peak_gb': 6.291, 'attempt': 1}
+smoke qwen/bnb4/t2: OK {'wall': 26.729119300842285, 'eval': 6.82, 'peak_gb': 6.288, 'attempt': 1}
+smoke qwen/bnb4/f0: OK {'wall': 29.6244797706604, 'eval': 8.25, 'peak_gb': 6.848, 'attempt': 1}
+smoke qwen/bnb4/f1: OK {'wall': 29.65800642967224, 'eval': 8.25, 'peak_gb': 6.898, 'attempt': 1}
+smoke qwen/bnb4/f2: OK {'wall': 28.101740837097168, 'eval': 8.26, 'peak_gb': 6.942, 'attempt': 1}
+== ANALYSIS TEST 18:53:06
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/smv5809/projects/quant-noise-floor/analysis/mmlu_analyze.py", line 124, in analyze
+    rep = np.concatenate(rep)
+          ^^^^^^^^^^^^^^^^^^^
+ValueError: need at least one array to concatenate
+== PRE-LAUNCH CHECKS DONE 18:53:07

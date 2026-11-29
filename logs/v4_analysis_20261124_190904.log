@@ -1,0 +1,465 @@
+== 2026-11-24 19:09:04 blocks done: start (queue alive=1)
+== 19:09:04 v4_core.py
+orig llama arc_easy ok
+orig llama boolq ok
+orig llama piqa ok
+orig llama openbookqa ok
+orig llama hellaswag ok
+orig llama mmlu ok
+orig qwen arc_easy ok
+orig qwen boolq ok
+orig qwen piqa ok
+orig qwen openbookqa ok
+orig qwen hellaswag ok
+orig qwen mmlu ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_orig.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_orig.json
+main llama arc_easy ok
+main llama boolq ok
+main llama piqa ok
+main llama openbookqa ok
+main llama hellaswag ok
+main llama mmlu ok
+main qwen arc_easy ok
+main qwen boolq ok
+main qwen piqa ok
+main qwen openbookqa ok
+main qwen hellaswag ok
+main qwen mmlu ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_floor_note.json
+== 19:10:20 v4_a2_letters.py
+a2 llama ok
+a2 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a2_letters.json
+== 19:10:25 v4_a3_margin.py
+a3 llama ok
+a3 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a3_margin.json
+== 19:12:44 v4_a6_overlap.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a6_overlap.json
+== 19:12:48 v4_a8_calibration.py
+a8 llama arc_easy
+a8 llama boolq
+a8 llama piqa
+a8 llama openbookqa
+a8 llama hellaswag
+a8 llama mmlu
+a8 qwen arc_easy
+a8 qwen boolq
+a8 qwen piqa
+a8 qwen openbookqa
+a8 qwen hellaswag
+a8 qwen mmlu
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a8_calibration.json
+== 19:16:08 v4_a9_recipe.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a9_recipe.json
+== 19:22:14 v4_figures.py
+figures ok
+== 19:22:18 v4_report.py
+report + panel numbers written; pending: ['b1', 'b2', 'b3', 'b4']
+== 2026-11-24 22:48:25 blocks done: b1 (queue alive=1)
+== 22:48:25 v4_core.py
+orig llama arc_easy ok
+orig llama boolq ok
+orig llama piqa ok
+orig llama openbookqa ok
+orig llama hellaswag ok
+orig llama mmlu ok
+orig qwen arc_easy ok
+orig qwen boolq ok
+orig qwen piqa ok
+orig qwen openbookqa ok
+orig qwen hellaswag ok
+orig qwen mmlu ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_orig.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_orig.json
+main llama arc_easy ok
+main llama boolq ok
+main llama piqa ok
+main llama openbookqa ok
+main llama hellaswag ok
+main llama mmlu ok
+main qwen arc_easy ok
+main qwen boolq ok
+main qwen piqa ok
+main qwen openbookqa ok
+main qwen hellaswag ok
+main qwen mmlu ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_floor_note.json
+== 22:49:22 v4_a2_letters.py
+a2 llama ok
+a2 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a2_letters.json
+== 22:49:24 v4_a3_margin.py
+a3 llama ok
+a3 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a3_margin.json
+== 22:51:29 v4_a6_overlap.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a6_overlap.json
+== 22:51:32 v4_a8_calibration.py
+a8 llama arc_easy
+a8 llama boolq
+a8 llama piqa
+a8 llama openbookqa
+a8 llama hellaswag
+a8 llama mmlu
+a8 qwen arc_easy
+a8 qwen boolq
+a8 qwen piqa
+a8 qwen openbookqa
+a8 qwen hellaswag
+a8 qwen mmlu
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a8_calibration.json
+== 22:54:08 v4_a9_recipe.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a9_recipe.json
+== 22:58:42 v4_figures.py
+figures ok
+== 22:58:47 v4_report.py
+report + panel numbers written; pending: ['b2', 'b3', 'b4']
+== 22:58:47 v4_a4_glmm.py
+Modeling the probability that flip==1
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+llama|mmlu|gptq {'log_odds_ctype': {'est': 0.1530951681088909, 'lo': -0.5446267405752225, 'hi': 0.8615982338492673}, 'diff_pp_marginal': {'est': 1.3885654055013892, 'lo': -4.660938171740082, 'hi': 7.717713153195616}, 'raw_comp': 0.1777037037037037, 'raw_noise': 0.17327777777777778, 'rhat_max': 1.0105457955974908, 'ess_min': 455.8218849646526, 'divergences': 0, 'seconds': 215}
+Modeling the probability that flip==1
+The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+llama|mmlu|awq {'log_odds_ctype': {'est': -0.3450773619047615, 'lo': -1.043350508130218, 'hi': 0.3652026282002084}, 'diff_pp_marginal': {'est': -2.7188638022014575, 'lo': -8.196283936982757, 'hi': 2.950338781052695}, 'raw_comp': 0.12781481481481483, 'raw_noise': 0.17327777777777778, 'rhat_max': 1.0087573193120767, 'ess_min': 469.3326069249912, 'divergences': 0, 'seconds': 192}
+Modeling the probability that flip==1
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+llama|mmlu|bnb4 {'log_odds_ctype': {'est': -0.43585552316848397, 'lo': -1.1703666252350806, 'hi': 0.29258727836870424}, 'diff_pp_marginal': {'est': -3.3625216055178244, 'lo': -8.777616995772767, 'hi': 2.3273592729984345}, 'raw_comp': 0.12037037037037036, 'raw_noise': 0.17327777777777778, 'rhat_max': 1.0102660906501657, 'ess_min': 499.7658843856714, 'divergences': 0, 'seconds': 192}
+Modeling the probability that flip==1
+qwen|mmlu|gptq {'log_odds_ctype': {'est': -0.021973025406303588, 'lo': -0.662564891317298, 'hi': 0.6159293939579059}, 'diff_pp_marginal': {'est': -0.10781883321422966, 'lo': -3.687153956246467, 'hi': 3.622455684315805}, 'raw_comp': 0.09770370370370371, 'raw_noise': 0.10747222222222222, 'rhat_max': 1.0049075881466232, 'ess_min': 746.0207191825825, 'divergences': 0, 'seconds': 194}
+Modeling the probability that flip==1
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+qwen|mmlu|awq {'log_odds_ctype': {'est': -0.19621040737915335, 'lo': -0.8255989279191853, 'hi': 0.44369280034383013}, 'diff_pp_marginal': {'est': -1.0389909696409247, 'lo': -4.36182189724859, 'hi': 2.4195715725136626}, 'raw_comp': 0.08662962962962963, 'raw_noise': 0.10747222222222222, 'rhat_max': 1.005872158640006, 'ess_min': 735.0701110828095, 'divergences': 0, 'seconds': 188}
+Modeling the probability that flip==1
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+qwen|mmlu|bnb4 {'log_odds_ctype': {'est': -0.2349124050121293, 'lo': -0.8664572742538637, 'hi': 0.4047777718341479}, 'diff_pp_marginal': {'est': -1.25582818694142, 'lo': -4.637827474643132, 'hi': 2.2482196150452887}, 'raw_comp': 0.08403703703703704, 'raw_noise': 0.10747222222222222, 'rhat_max': 1.0047268042646633, 'ess_min': 738.0947211339434, 'divergences': 0, 'seconds': 185}
+== 23:18:23 v4_report.py
+report + panel numbers written; pending: ['b2', 'b3', 'b4']
+== 2026-11-25 06:32:38 blocks done: b1 b2 (queue alive=1)
+== 06:32:38 v4_core.py
+orig llama arc_easy ok
+orig llama boolq ok
+orig llama piqa ok
+orig llama openbookqa ok
+orig llama hellaswag ok
+orig llama mmlu ok
+orig llama mmlu_cloze ok
+orig qwen arc_easy ok
+orig qwen boolq ok
+orig qwen piqa ok
+orig qwen openbookqa ok
+orig qwen hellaswag ok
+orig qwen mmlu ok
+orig qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_orig.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_orig.json
+main llama arc_easy ok
+main llama boolq ok
+main llama piqa ok
+main llama openbookqa ok
+main llama hellaswag ok
+main llama mmlu ok
+main llama mmlu_cloze ok
+main qwen arc_easy ok
+main qwen boolq ok
+main qwen piqa ok
+main qwen openbookqa ok
+main qwen hellaswag ok
+main qwen mmlu ok
+main qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_floor_note.json
+== 06:35:56 v4_a2_letters.py
+a2 llama ok
+a2 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a2_letters.json
+== 06:36:02 v4_a3_margin.py
+a3 llama ok
+a3 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a3_margin.json
+== 06:39:08 v4_a6_overlap.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a6_overlap.json
+== 06:39:11 v4_a8_calibration.py
+a8 llama arc_easy
+a8 llama boolq
+a8 llama piqa
+a8 llama openbookqa
+a8 llama hellaswag
+a8 llama mmlu
+a8 llama mmlu_cloze
+a8 qwen arc_easy
+a8 qwen boolq
+a8 qwen piqa
+a8 qwen openbookqa
+a8 qwen hellaswag
+a8 qwen mmlu
+a8 qwen mmlu_cloze
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a8_calibration.json
+== 06:42:20 v4_a9_recipe.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a9_recipe.json
+== 06:46:54 v4_figures.py
+figures ok
+== 06:46:59 v4_report.py
+report + panel numbers written; pending: ['b3', 'b4']
+== 06:47:00 v4_a4_glmm.py
+Modeling the probability that flip==1
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+There were 75 divergences after tuning. Increase `target_accept` or reparameterize.
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+llama|mmlu_cloze|gptq {'log_odds_ctype': {'est': 1.1180205936450016, 'lo': -0.24606647301058507, 'hi': 2.1724050550601883}, 'diff_pp_marginal': {'est': 7.2958724795769845, 'lo': -1.9770666802728958, 'hi': 14.845958497026794}, 'raw_comp': 0.15483333333333332, 'raw_noise': 0.07533333333333334, 'rhat_max': 1.0080795356809704, 'ess_min': 649.2742216517878, 'divergences': 75, 'seconds': 97}
+Modeling the probability that flip==1
+There were 392 divergences after tuning. Increase `target_accept` or reparameterize.
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+llama|mmlu_cloze|awq {'log_odds_ctype': {'est': 0.42618236012412913, 'lo': -0.7825987446588121, 'hi': 1.428964254044952}, 'diff_pp_marginal': {'est': 2.3999056405436145, 'lo': -5.262122660393509, 'hi': 8.318675903424}, 'raw_comp': 0.10116666666666667, 'raw_noise': 0.07533333333333334, 'rhat_max': 1.038792558085403, 'ess_min': 94.47210207576973, 'divergences': 392, 'seconds': 91}
+Modeling the probability that flip==1
+There were 91 divergences after tuning. Increase `target_accept` or reparameterize.
+llama|mmlu_cloze|bnb4 {'log_odds_ctype': {'est': 0.30297034585374893, 'lo': -1.4363560976738217, 'hi': 1.7784384115438387}, 'diff_pp_marginal': {'est': 1.4670240121608449, 'lo': -10.588268135762227, 'hi': 10.901019273602298}, 'raw_comp': 0.09616666666666666, 'raw_noise': 0.07533333333333334, 'rhat_max': 1.005537639788511, 'ess_min': 635.1178246232619, 'divergences': 91, 'seconds': 90}
+Modeling the probability that flip==1
+There were 114 divergences after tuning. Increase `target_accept` or reparameterize.
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+qwen|mmlu_cloze|gptq {'log_odds_ctype': {'est': -0.24719787475114832, 'lo': -1.297113104637927, 'hi': 0.6425356208839949}, 'diff_pp_marginal': {'est': -2.1152470256689315, 'lo': -11.231705437374794, 'hi': 5.322587319660072}, 'raw_comp': 0.13816666666666666, 'raw_noise': 0.15566666666666668, 'rhat_max': 1.01610786498073, 'ess_min': 406.7165321137985, 'divergences': 114, 'seconds': 85}
+Modeling the probability that flip==1
+There were 12 divergences after tuning. Increase `target_accept` or reparameterize.
+qwen|mmlu_cloze|awq {'log_odds_ctype': {'est': -0.3451176143063634, 'lo': -2.0172175140968744, 'hi': 1.5537371336454573}, 'diff_pp_marginal': {'est': -3.339402553057066, 'lo': -20.994410003228033, 'hi': 13.359959593845543}, 'raw_comp': 0.12566666666666668, 'raw_noise': 0.15566666666666668, 'rhat_max': 1.0051054767642646, 'ess_min': 1444.720359592464, 'divergences': 12, 'seconds': 98}
+Modeling the probability that flip==1
+There were 156 divergences after tuning. Increase `target_accept` or reparameterize.
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+qwen|mmlu_cloze|bnb4 {'log_odds_ctype': {'est': -0.6271858129539049, 'lo': -1.6509567345005618, 'hi': 0.37844675650077575}, 'diff_pp_marginal': {'est': -5.220002184916495, 'lo': -16.527444197870928, 'hi': 3.100138246003306}, 'raw_comp': 0.109, 'raw_noise': 0.15566666666666668, 'rhat_max': 1.0223131253799236, 'ess_min': 294.927496432335, 'divergences': 156, 'seconds': 86}
+== 06:56:15 v4_report.py
+report + panel numbers written; pending: ['b3', 'b4']
+== 2026-11-25 10:44:24 blocks done: b1 b2 b3 (queue alive=1)
+== 10:44:24 v4_core.py
+orig llama arc_easy ok
+orig llama boolq ok
+orig llama piqa ok
+orig llama openbookqa ok
+orig llama hellaswag ok
+orig llama mmlu ok
+orig llama mmlu_cloze ok
+orig qwen arc_easy ok
+orig qwen boolq ok
+orig qwen piqa ok
+orig qwen openbookqa ok
+orig qwen hellaswag ok
+orig qwen mmlu ok
+orig qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_orig.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_orig.json
+main llama arc_easy ok
+main llama boolq ok
+main llama piqa ok
+main llama openbookqa ok
+main llama hellaswag ok
+main llama mmlu ok
+main llama mmlu_cloze ok
+main qwen arc_easy ok
+main qwen boolq ok
+main qwen piqa ok
+main qwen openbookqa ok
+main qwen hellaswag ok
+main qwen mmlu ok
+main qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_floor_note.json
+== 10:45:36 v4_a2_letters.py
+a2 llama ok
+a2 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a2_letters.json
+== 10:45:43 v4_a3_margin.py
+a3 llama ok
+a3 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a3_margin.json
+== 10:49:10 v4_a6_overlap.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a6_overlap.json
+== 10:49:14 v4_a8_calibration.py
+a8 llama arc_easy
+a8 llama boolq
+a8 llama piqa
+a8 llama openbookqa
+a8 llama hellaswag
+a8 llama mmlu
+a8 llama mmlu_cloze
+a8 qwen arc_easy
+a8 qwen boolq
+a8 qwen piqa
+a8 qwen openbookqa
+a8 qwen hellaswag
+a8 qwen mmlu
+a8 qwen mmlu_cloze
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a8_calibration.json
+== 10:52:21 v4_a9_recipe.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a9_recipe.json
+== 10:57:02 v4_figures.py
+figures ok
+== 10:57:07 v4_report.py
+report + panel numbers written; pending: ['b4']
+== 10:57:08 v4_a4_glmm.py
+Modeling the probability that flip==1
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+llama|mmlu|gptq {'log_odds_ctype': {'est': -0.08287542806810175, 'lo': -0.5043855056138551, 'hi': 0.35549463552485666}, 'diff_pp_marginal': {'est': -0.7709335293957665, 'lo': -4.717010878297471, 'hi': 3.418051939799117}, 'raw_comp': 0.18375757575757576, 'raw_noise': 0.19789473684210526, 'rhat_max': 1.0052568557834218, 'ess_min': 570.295328766847, 'divergences': 0, 'seconds': 254}
+Modeling the probability that flip==1
+llama|mmlu|awq {'log_odds_ctype': {'est': -0.49985863307424827, 'lo': -0.9502038056915348, 'hi': -0.05097735099829074}, 'diff_pp_marginal': {'est': -4.387266357259284, 'lo': -8.294248173330057, 'hi': -0.4594217690303691}, 'raw_comp': 0.14142424242424242, 'raw_noise': 0.19789473684210526, 'rhat_max': 1.0074001533457773, 'ess_min': 533.9064245402792, 'divergences': 0, 'seconds': 255}
+Modeling the probability that flip==1
+llama|mmlu|bnb4 {'log_odds_ctype': {'est': -0.5992564872970365, 'lo': -1.0491018602428182, 'hi': -0.1412682635872023}, 'diff_pp_marginal': {'est': -5.117370120322295, 'lo': -8.797219760247874, 'hi': -1.2354552249019892}, 'raw_comp': 0.13221212121212123, 'raw_noise': 0.19789473684210526, 'rhat_max': 1.0085393627287853, 'ess_min': 541.9200085012023, 'divergences': 0, 'seconds': 261}
+Modeling the probability that flip==1
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+qwen|mmlu|gptq {'log_odds_ctype': {'est': -0.2664286281390698, 'lo': -0.8342461831133984, 'hi': 0.2959484237921168}, 'diff_pp_marginal': {'est': -1.7396793699155193, 'lo': -5.437010939684509, 'hi': 1.9477448102815091}, 'raw_comp': 0.11545454545454545, 'raw_noise': 0.14150877192982456, 'rhat_max': 1.0139375852569703, 'ess_min': 419.62662352509454, 'divergences': 0, 'seconds': 263}
+Modeling the probability that flip==1
+qwen|mmlu|awq {'log_odds_ctype': {'est': -0.45750040710579765, 'lo': -1.0229862063351565, 'hi': 0.11343602805843434}, 'diff_pp_marginal': {'est': -2.7961376879481277, 'lo': -6.151786821173341, 'hi': 0.7084163360784237}, 'raw_comp': 0.10115151515151515, 'raw_noise': 0.14150877192982456, 'rhat_max': 1.0054812934542252, 'ess_min': 449.8944516205708, 'divergences': 0, 'seconds': 273}
+Modeling the probability that flip==1
+The rhat statistic is larger than 1.01 for some parameters. This indicates problems during sampling. See https://arxiv.org/abs/1903.08008 for details
+The effective sample size per chain is smaller than 100 for some parameters.  A higher number is needed for reliable rhat and ess computation. See https://arxiv.org/abs/1903.08008 for details
+qwen|mmlu|bnb4 {'log_odds_ctype': {'est': -0.41453501435803153, 'lo': -1.018588864256176, 'hi': 0.17990009974216}, 'diff_pp_marginal': {'est': -2.6975895680017095, 'lo': -6.525346726915366, 'hi': 1.2179883493866597}, 'raw_comp': 0.10706060606060606, 'raw_noise': 0.14150877192982456, 'rhat_max': 1.0119900737492975, 'ess_min': 393.2956121864154, 'divergences': 0, 'seconds': 267}
+== 11:23:30 v4_report.py
+report + panel numbers written; pending: []
+== 2026-11-25 11:25:32 blocks done: b1 b2 b3 b4 (queue alive=1)
+== 11:25:32 v4_core.py
+orig llama arc_easy ok
+orig llama boolq ok
+orig llama piqa ok
+orig llama openbookqa ok
+orig llama hellaswag ok
+orig llama mmlu ok
+orig llama mmlu_cloze ok
+orig qwen arc_easy ok
+orig qwen boolq ok
+orig qwen piqa ok
+orig qwen openbookqa ok
+orig qwen hellaswag ok
+orig qwen mmlu ok
+orig qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_orig.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_orig.json
+main llama arc_easy ok
+main llama boolq ok
+main llama piqa ok
+main llama openbookqa ok
+main llama hellaswag ok
+main llama mmlu ok
+main llama mmlu_cloze ok
+main qwen arc_easy ok
+main qwen boolq ok
+main qwen piqa ok
+main qwen openbookqa ok
+main qwen hellaswag ok
+main qwen mmlu ok
+main qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_floor_note.json
+== 11:26:40 v4_a2_letters.py
+a2 llama ok
+a2 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a2_letters.json
+== 11:26:47 v4_a3_margin.py
+a3 llama ok
+a3 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a3_margin.json
+== 11:30:12 v4_a6_overlap.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a6_overlap.json
+== 11:30:16 v4_a8_calibration.py
+a8 llama arc_easy
+a8 llama boolq
+a8 llama piqa
+a8 llama openbookqa
+a8 llama hellaswag
+a8 llama mmlu
+a8 llama mmlu_cloze
+a8 qwen arc_easy
+a8 qwen boolq
+a8 qwen piqa
+a8 qwen openbookqa
+a8 qwen hellaswag
+a8 qwen mmlu
+a8 qwen mmlu_cloze
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a8_calibration.json
+== 11:33:19 v4_a9_recipe.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a9_recipe.json
+== 11:37:49 v4_figures.py
+figures ok
+== 11:37:55 v4_report.py
+report + panel numbers written; pending: []
+== 11:37:55 v4_a4_glmm.py
+== 11:38:03 v4_report.py
+report + panel numbers written; pending: []
+== 2026-11-25 11:40:04 blocks done: b1 b2 b3 b4 (queue alive=0)
+== 11:40:04 v4_core.py
+orig llama arc_easy ok
+orig llama boolq ok
+orig llama piqa ok
+orig llama openbookqa ok
+orig llama hellaswag ok
+orig llama mmlu ok
+orig llama mmlu_cloze ok
+orig qwen arc_easy ok
+orig qwen boolq ok
+orig qwen piqa ok
+orig qwen openbookqa ok
+orig qwen hellaswag ok
+orig qwen mmlu ok
+orig qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_orig.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_orig.json
+main llama arc_easy ok
+main llama boolq ok
+main llama piqa ok
+main llama openbookqa ok
+main llama hellaswag ok
+main llama mmlu ok
+main llama mmlu_cloze ok
+main qwen arc_easy ok
+main qwen boolq ok
+main qwen piqa ok
+main qwen openbookqa ok
+main qwen hellaswag ok
+main qwen mmlu ok
+main qwen mmlu_cloze ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/core_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_main.json
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a1_floor_note.json
+== 11:41:07 v4_a2_letters.py
+a2 llama ok
+a2 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a2_letters.json
+== 11:41:13 v4_a3_margin.py
+a3 llama ok
+a3 qwen ok
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a3_margin.json
+== 11:44:36 v4_a6_overlap.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a6_overlap.json
+== 11:44:40 v4_a8_calibration.py
+a8 llama arc_easy
+a8 llama boolq
+a8 llama piqa
+a8 llama openbookqa
+a8 llama hellaswag
+a8 llama mmlu
+a8 llama mmlu_cloze
+a8 qwen arc_easy
+a8 qwen boolq
+a8 qwen piqa
+a8 qwen openbookqa
+a8 qwen hellaswag
+a8 qwen mmlu
+a8 qwen mmlu_cloze
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a8_calibration.json
+== 11:47:44 v4_a9_recipe.py
+wrote /home/smv5809/projects/quant-noise-floor/results/v4/json/a9_recipe.json
+== 11:52:13 v4_figures.py
+figures ok
+== 11:52:19 v4_report.py
+report + panel numbers written; pending: []
+== 11:52:20 v4_a4_glmm.py
+== 11:52:28 v4_report.py
+report + panel numbers written; pending: []

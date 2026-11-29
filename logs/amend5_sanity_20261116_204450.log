@@ -1,0 +1,80 @@
+== alloc conf: max_split_size_mb:256
+registered Llama base arc_easy, allocator ON vs registered (OFF): ALL BIT-IDENTICAL: True
+registered Llama GPTQ openbookqa, allocator ON vs OFF: ALL BIT-IDENTICAL: True
+{"run_dir": "t1/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_arc_easy_t1": 0.8}, "nonfinite":
+{"run_dir": "t1/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"amend4_boolq_t1": 0.85}, "nonfinite": {"ame
+{"run_dir": "t1/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_piqa_t1": 0.85}, "nonfinite": {"amen
+{"run_dir": "t1/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_openbookqa_t1": 0.3}, "nonfini
+{"run_dir": "t1/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_hellaswag_t1": 0.4}, "nonfinite
+{"run_dir": "t2/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_arc_easy_t2": 0.75}, "nonfinite"
+{"run_dir": "t2/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"amend4_boolq_t2": 0.85}, "nonfinite": {"ame
+{"run_dir": "t2/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_piqa_t2": 0.8}, "nonfinite": {"amend
+{"run_dir": "t2/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_openbookqa_t2": 0.3}, "nonfini
+{"run_dir": "t2/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_hellaswag_t2": 0.4}, "nonfinite
+{"run_dir": "t3/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_arc_easy_t3": 0.8}, "nonfinite":
+{"run_dir": "t3/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"amend4_boolq_t3": 0.9}, "nonfinite": {"amen
+{"run_dir": "t3/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_piqa_t3": 0.75}, "nonfinite": {"amen
+{"run_dir": "t3/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_openbookqa_t3": 0.25}, "nonfin
+{"run_dir": "t3/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_hellaswag_t3": 0.45}, "nonfinit
+{"run_dir": "t4/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_arc_easy_t4": 0.9}, "nonfinite":
+{"run_dir": "t4/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"amend4_boolq_t4": 0.8}, "nonfinite": {"amen
+{"run_dir": "t4/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_piqa_t4": 0.85}, "nonfinite": {"amen
+{"run_dir": "t4/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_openbookqa_t4": 0.35}, "nonfin
+{"run_dir": "t4/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_hellaswag_t4": 0.45}, "nonfinit
+{"run_dir": "f1/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 1.0}, "nonfinite": {"arc_eas
+{"run_dir": "f1/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.8}, "nonfinite": {"boolq": 0}, "w
+{"run_dir": "f1/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.85}, "nonfinite": {"piqa": 0}, "wa
+{"run_dir": "f1/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.2}, "nonfinite": {"ope
+{"run_dir": "f1/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.4}, "nonfinite": {"hella
+{"run_dir": "f2/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 0.95}, "nonfinite": {"arc_ea
+{"run_dir": "f2/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.85}, "nonfinite": {"boolq": 0}, "
+{"run_dir": "f2/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.8}, "nonfinite": {"piqa": 0}, "wal
+{"run_dir": "f2/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.2}, "nonfinite": {"ope
+{"run_dir": "f2/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.45}, "nonfinite": {"hell
+{"run_dir": "f3/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 0.9}, "nonfinite": {"arc_eas
+{"run_dir": "f3/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.85}, "nonfinite": {"boolq": 0}, "
+{"run_dir": "f3/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.8}, "nonfinite": {"piqa": 0}, "wal
+{"run_dir": "f3/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.3}, "nonfinite": {"ope
+{"run_dir": "f3/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.45}, "nonfinite": {"hell
+{"run_dir": "f4/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 0.95}, "nonfinite": {"arc_ea
+{"run_dir": "f4/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.85}, "nonfinite": {"boolq": 0}, "
+{"run_dir": "f4/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.8}, "nonfinite": {"piqa": 0}, "wal
+{"run_dir": "f4/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.25}, "nonfinite": {"op
+{"run_dir": "f4/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.45}, "nonfinite": {"hell
+{"run_dir": "f5/arc_easy/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 0.9}, "nonfinite": {"arc_eas
+{"run_dir": "f5/boolq/meta-llama__Llama-3.1-8B-Instruct/fp/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.85}, "nonfinite": {"boolq": 0}, "
+{"run_dir": "f5/piqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.8}, "nonfinite": {"piqa": 0}, "wal
+{"run_dir": "f5/openbookqa/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.35}, "nonfinite": {"op
+{"run_dir": "f5/hellaswag/meta-llama__Llama-3.1-8B-Instruct/fp/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.45}, "nonfinite": {"hell
+{"run_dir": "t1/arc_easy/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_arc_easy_t1": 0.85}, "nonfinite":
+{"run_dir": "t1/boolq/llama3.1-8b-gptq_s0/prequant_triton/bs4_fp16_sdpa_limit20/run1", "acc": {"amend4_boolq_t1": 0.9}, "nonfinite": {"amend
+{"run_dir": "t1/piqa/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_piqa_t1": 0.85}, "nonfinite": {"amend
+{"run_dir": "t1/openbookqa/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_openbookqa_t1": 0.3}, "nonfinit
+{"run_dir": "t1/hellaswag/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_hellaswag_t1": 0.4}, "nonfinite"
+{"run_dir": "f1/arc_easy/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 0.95}, "nonfinite": {"arc_eas
+{"run_dir": "f1/boolq/llama3.1-8b-gptq_s0/prequant_triton/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.9}, "nonfinite": {"boolq": 0}, "wa
+{"run_dir": "f1/piqa/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.8}, "nonfinite": {"piqa": 0}, "wall
+{"run_dir": "f1/openbookqa/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.2}, "nonfinite": {"open
+{"run_dir": "f1/hellaswag/llama3.1-8b-gptq_s0/prequant_triton/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.4}, "nonfinite": {"hellas
+{"run_dir": "t1/arc_easy/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_arc_easy_t1": 0.85}, "nonfinite": {"amend
+{"run_dir": "t1/boolq/llama3.1-8b-awq_s0/prequant/bs4_fp16_sdpa_limit20/run1", "acc": {"amend4_boolq_t1": 0.85}, "nonfinite": {"amend4_boolq
+{"run_dir": "t1/piqa/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_piqa_t1": 0.85}, "nonfinite": {"amend4_piqa_t
+{"run_dir": "t1/openbookqa/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_openbookqa_t1": 0.3}, "nonfinite": {"am
+{"run_dir": "t1/hellaswag/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_hellaswag_t1": 0.4}, "nonfinite": {"amen
+{"run_dir": "f1/arc_easy/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 0.85}, "nonfinite": {"arc_easy": 0}, 
+{"run_dir": "f1/boolq/llama3.1-8b-awq_s0/prequant/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.75}, "nonfinite": {"boolq": 0}, "wallclock
+{"run_dir": "f1/piqa/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.85}, "nonfinite": {"piqa": 0}, "wallclock_e
+{"run_dir": "f1/openbookqa/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.25}, "nonfinite": {"openbookqa"
+{"run_dir": "f1/hellaswag/llama3.1-8b-awq_s0/prequant/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.4}, "nonfinite": {"hellaswag": 0}
+{"run_dir": "t1/arc_easy/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_arc_easy_t1": 0.8}, "nonfinite
+{"run_dir": "t1/boolq/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs4_fp16_sdpa_limit20/run1", "acc": {"amend4_boolq_t1": 0.9}, "nonfinite": {"am
+{"run_dir": "t1/piqa/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_piqa_t1": 0.9}, "nonfinite": {"ame
+{"run_dir": "t1/openbookqa/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_openbookqa_t1": 0.35}, "nonf
+{"run_dir": "t1/hellaswag/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"amend4_hellaswag_t1": 0.45}, "nonfin
+{"run_dir": "f1/arc_easy/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"arc_easy": 0.85}, "nonfinite": {"arc_
+{"run_dir": "f1/boolq/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs4_fp16_sdpa_limit20/run1", "acc": {"boolq": 0.85}, "nonfinite": {"boolq": 0},
+{"run_dir": "f1/piqa/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"piqa": 0.8}, "nonfinite": {"piqa": 0}, "w
+{"run_dir": "f1/openbookqa/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"openbookqa": 0.3}, "nonfinite": {"o
+{"run_dir": "f1/hellaswag/meta-llama__Llama-3.1-8B-Instruct/bnb4/bs16_fp16_sdpa_limit20/run1", "acc": {"hellaswag": 0.4}, "nonfinite": {"hel
+determinism (base, T2, openbookqa, full, twice): ALL BIT-IDENTICAL: True
+== SANITY DONE

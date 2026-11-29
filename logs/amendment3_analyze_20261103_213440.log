@@ -1,0 +1,4 @@
+== amendment3_analyze  started 2026-11-03 21:34:40  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/amendment3_analyze_20261103_213440.log
+== repo commit a2bfe24
+Quadro RTX 6000, 595.91.07, 15593 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel

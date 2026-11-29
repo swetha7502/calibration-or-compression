@@ -1,0 +1,10 @@
+== prereg_decide  started 2026-10-17 14:22:55  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/prereg_decide_20261017_142255.log
+== repo commit a784460
+Quadro RTX 6000, 595.91.07, 667 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+== pre-registration: docs/preregistration.md at commit 5013c30
+wrote /var/tmp/smv5809/qnf/results/prereg_decision/decision.{md,json}
+== SYNC OK results/prereg_decision  files=2  manifest=1d9b3e2bee67c67a  1s
+== SYNC OK results  files=1262  manifest=e30463b3280a190c  45s
+== prereg_decide finished 2026-10-17 14:23:46  done=0 skipped=0 failed_oom=0 failed=0 sync_failed=0
+== log: /home/smv5809/projects/quant-noise-floor/logs/prereg_decide_20261017_142255.log

@@ -1,0 +1,445 @@
+
+INFO  LogBar: headless/CI mode; progress animations disabled.                   
+WARN  Python GIL is enabled: Multi-gpu quant acceleration for MoE models is sub-optimal and multi-core accelerated cpu packing is also disabled. We recommend Python >= 3.13.3t with Pytorch > 2.8 for mult-gpu quantization and multi-cpu packing with env `PYTHON_GIL=0`.
+/var/tmp/smv5809/qnf/venv/lib/python3.11/site-packages/torch/cuda/__init__.py:1174: UserWarning: Can't initialize NVML
+  raw_cnt = _raw_device_count_nvml()
+W1119 21:08:42.727000 1450667 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1119 21:08:42.751000 1450667 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+/var/tmp/smv5809/qnf/venv/lib/python3.11/site-packages/torch/cuda/__init__.py:1174: UserWarning: Can't initialize NVML
+  raw_cnt = _raw_device_count_nvml()
+INFO  ENV: Auto setting PYTORCH_ALLOC_CONF='expandable_segments:True,max_split_size_mb:256,garbage_collection_threshold:0.7' for memory saving.
+INFO  ENV: Auto setting CUDA_DEVICE_ORDER=PCI_BUS_ID for correctness.           
+INFO  
+
+┌─────────────┐    ┌────────────────────────┐    ┌────────────┐    ┌─────────┐
+│ GPT-QModel  │ -> │ ▓▓▓▓▓▓▓▓▓▓▓▓ 16bit     │ -> │ ▒▒▒▒ 8bit  │ -> │ ░░ 4bit │
+└─────────────┘    └────────────────────────┘    └────────────┘    └─────────┘
+GPT-QModel   : 7.5.0
+Transformers : 5.19.0
+Torch        : 2.14.1+cu130
+Triton       : 3.8.0
+[W1119 21:08:47.619422087 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 33554432 bytes (free: 52232192, total: 25166086144).
+base|nobos {'128': 22.057, '512': 13.628, '1024': 11.603, '2048': 10.807}
+base|bos {'128': 21.059, '512': 14.19, '1024': 12.219, '2048': 11.121}
+from_quantized: adapter: None
+INFO  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  The layer model.embed_tokens is not quantized.                            
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  Kernel: candidates -> `[TritonV2Linear]`                                  
+INFO  Kernel: per-module selections -> `[TritonV2Linear=224]`                   
+INFO  Kernel: selected -> `TritonV2Linear`.                                     
+INFO  Loader: device = cuda:0                                                   
+INFO  Loader: honoring explicit device_map request: {'': 'cuda:0'}              
+INFO  Loader: device_map = {'': 'cuda:0'}                                       
+INFO  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.
+INFO  Format: Converting GPTQ v1 to v2                                          
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  Optimize: `TritonV2Linear` compilation triggered.                         
+INFO  gc.collect() reclaimed 60 objects in 0.231s                               
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 128004,
+  "use_cache": true
+}
+
+INFO  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.
+INFO  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "do_sample": true,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "pad_token_id": 128004,
+  "temperature": 0.6,
+  "top_p": 0.9
+}
+
+INFO  Kernel: loaded -> `[TritonV2Linear]`                                      
+gptq_s0|nobos {'128': 29.367, '512': 19.7, '1024': 17.971, '2048': 17.25}
+gptq_s0|bos {'128': 23.182, '512': 15.192, '1024': 13.057, '2048': 11.881}
+from_quantized: adapter: None
+INFO  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  The layer model.embed_tokens is not quantized.                            
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  Kernel: candidates -> `[TritonV2Linear]`                                  
+INFO  Kernel: per-module selections -> `[TritonV2Linear=224]`                   
+INFO  Kernel: selected -> `TritonV2Linear`.                                     
+INFO  Loader: device = cuda:0                                                   
+INFO  Loader: honoring explicit device_map request: {'': 'cuda:0'}              
+INFO  Loader: device_map = {'': 'cuda:0'}                                       
+INFO  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  gc.collect() reclaimed 60 objects in 0.247s                               
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 128004,
+  "use_cache": true
+}
+
+INFO  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.
+INFO  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "do_sample": true,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "pad_token_id": 128004,
+  "temperature": 0.6,
+  "top_p": 0.9
+}
+
+INFO  Kernel: loaded -> `[TritonV2Linear]`                                      
+gptq_s1|nobos {'128': 25.91, '512': 16.773, '1024': 14.384, '2048': 13.269}
+gptq_s1|bos {'128': 23.49, '512': 15.419, '1024': 13.181, '2048': 11.979}
+from_quantized: adapter: None
+INFO  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  The layer model.embed_tokens is not quantized.                            
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  Kernel: candidates -> `[TritonV2Linear]`                                  
+INFO  Kernel: per-module selections -> `[TritonV2Linear=224]`                   
+INFO  Kernel: selected -> `TritonV2Linear`.                                     
+INFO  Loader: device = cuda:0                                                   
+INFO  Loader: honoring explicit device_map request: {'': 'cuda:0'}              
+INFO  Loader: device_map = {'': 'cuda:0'}                                       
+INFO  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  gc.collect() reclaimed 84 objects in 0.237s                               
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 128004,
+  "use_cache": true
+}
+
+INFO  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.
+INFO  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "do_sample": true,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "pad_token_id": 128004,
+  "temperature": 0.6,
+  "top_p": 0.9
+}
+
+INFO  Kernel: loaded -> `[TritonV2Linear]`                                      
+gptq_s2|nobos {'128': 32.924, '512': 22.234, '1024': 20.984, '2048': 20.645}
+gptq_s2|bos {'128': 23.145, '512': 15.224, '1024': 12.989, '2048': 11.806}
+from_quantized: adapter: None
+INFO  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  The layer model.embed_tokens is not quantized.                            
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  Kernel: candidates -> `[TritonV2Linear]`                                  
+INFO  Kernel: per-module selections -> `[TritonV2Linear=224]`                   
+INFO  Kernel: selected -> `TritonV2Linear`.                                     
+INFO  Loader: device = cuda:0                                                   
+INFO  Loader: honoring explicit device_map request: {'': 'cuda:0'}              
+INFO  Loader: device_map = {'': 'cuda:0'}                                       
+INFO  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  gc.collect() reclaimed 96 objects in 0.281s                               
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 128004,
+  "use_cache": true
+}
+
+INFO  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.
+INFO  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "do_sample": true,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "pad_token_id": 128004,
+  "temperature": 0.6,
+  "top_p": 0.9
+}
+
+INFO  Kernel: loaded -> `[TritonV2Linear]`                                      
+gptq_s3|nobos {'128': 28.841, '512': 19.293, '1024': 17.596, '2048': 17.768}
+gptq_s3|bos {'128': 23.067, '512': 15.32, '1024': 13.062, '2048': 11.859}
+from_quantized: adapter: None
+INFO  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  The layer model.embed_tokens is not quantized.                            
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  Kernel: candidates -> `[TritonV2Linear]`                                  
+INFO  Kernel: per-module selections -> `[TritonV2Linear=224]`                   
+INFO  Kernel: selected -> `TritonV2Linear`.                                     
+INFO  Loader: device = cuda:0                                                   
+INFO  Loader: honoring explicit device_map request: {'': 'cuda:0'}              
+INFO  Loader: device_map = {'': 'cuda:0'}                                       
+INFO  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.
+INFO  Kernel: selected: `TritonV2Linear`                                        
+INFO  gc.collect() reclaimed 72 objects in 0.240s                               
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 128004,
+  "use_cache": true
+}
+
+INFO  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.
+INFO  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "do_sample": true,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "pad_token_id": 128004,
+  "temperature": 0.6,
+  "top_p": 0.9
+}
+
+INFO  Kernel: loaded -> `[TritonV2Linear]`                                      
+gptq_s4|nobos {'128': 25.92, '512': 16.469, '1024': 14.032, '2048': 13.049}
+gptq_s4|bos {'128': 23.311, '512': 15.557, '1024': 13.261, '2048': 11.997}
+from_quantized: adapter: None
+INFO  Estimated Quantization BPW (bits per weight): 3.2796875 bpw, based on [bits: 3, group_size: 128]
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  The layer model.embed_tokens is not quantized.                            
+INFO  Kernel: selected: `TorchLinear`                                           
+INFO  Kernel: candidates -> `[TorchLinear]`                                     
+INFO  Kernel: per-module selections -> `[TorchLinear=224]`                      
+INFO  Kernel: selected -> `TorchLinear`.                                        
+INFO  Loader: device = cuda:0                                                   
+INFO  Loader: honoring explicit device_map request: {'': 'cuda:0'}              
+INFO  Loader: device_map = {'': 'cuda:0'}                                       
+INFO  Format: Converting `format` from `FORMAT.GPTQ` to internal `FORMAT.GPTQ_V2`.
+INFO  Kernel: selected: `TorchLinear`                                           
+INFO  Optimize: `TorchLinear` compilation triggered.                            
+INFO  gc.collect() reclaimed 72 objects in 0.223s                               
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  Model: Loaded `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 128004,
+  "use_cache": true
+}
+
+INFO  Model: Auto-fixed `generation_config` mismatch between model and `generation_config.json`.
+INFO  Model: Updated `generation_config`: GenerationConfig {
+  "bos_token_id": 128000,
+  "do_sample": true,
+  "eos_token_id": [
+    128001,
+    128008,
+    128009
+  ],
+  "pad_token_id": 128004,
+  "temperature": 0.6,
+  "top_p": 0.9
+}
+
+INFO  Kernel: loaded -> `[TorchLinear]`                                         
+gptq3_s0|nobos {'128': 29.005, '512': 18.101, '1024': 15.306, '2048': 13.801}
+gptq3_s0|bos {'128': 46.939, '512': 39.774, '1024': 36.985, '2048': 33.917}
+Applying quantization config:   0%|          | 0/224 [00:00<?, ?it/s]Applying quantization config: 100%|██████████| 224/224 [00:00<00:00, 8527.02it/s]
+Compressing model:   0%|          | 0/224 [00:00<?, ?it/s]Compressing model: 100%|██████████| 224/224 [00:00<00:00, 14142.22it/s]
+Dispatching model:   0%|          | 0/423 [00:00<?, ?it/s]Dispatching model: 100%|██████████| 423/423 [00:00<00:00, 19450.22it/s]
+Decompressing model:   0%|          | 0/224 [00:00<?, ?it/s]Decompressing model:   5%|▌         | 12/224 [00:00<00:01, 111.16it/s]Decompressing model:  15%|█▍        | 33/224 [00:00<00:01, 167.23it/s]Decompressing model:  25%|██▌       | 57/224 [00:00<00:00, 196.41it/s]Decompressing model:  37%|███▋      | 83/224 [00:00<00:00, 220.54it/s]Decompressing model:  49%|████▊     | 109/224 [00:00<00:00, 233.88it/s]Decompressing model:  59%|█████▉    | 133/224 [00:00<00:00, 233.62it/s][W1119 21:17:20.643589675 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 234881024 bytes (free: 167968768, total: 25166086144).
+Decompressing model:  70%|███████   | 157/224 [00:00<00:00, 179.61it/s]Decompressing model:  81%|████████▏ | 182/224 [00:00<00:00, 195.11it/s]Decompressing model:  93%|█████████▎| 208/224 [00:01<00:00, 210.12it/s][W1119 21:17:20.047262507 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 2097152 bytes (free: 27983872, total: 25166086144).
+Decompressing model: 100%|██████████| 224/224 [00:01<00:00, 195.43it/s]
+[W1119 21:17:27.966780966 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 564658176, total: 25166086144).
+[W1119 21:17:27.341192722 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 58720256 bytes (free: 55246848, total: 25166086144).
+[W1119 21:17:28.518725636 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 522452992, total: 25166086144).
+[W1119 21:17:28.858231709 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1046740992, total: 25166086144).
+[W1119 21:17:28.077351660 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535035904, total: 25166086144).
+[W1119 21:17:29.395086356 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059651584, total: 25166086144).
+[W1119 21:17:29.609279697 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:29.933057356 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:29.155256011 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:30.486333574 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:30.693751007 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:30.018153112 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:30.228712433 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:31.550092505 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:31.756014531 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:31.078361336 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:31.285056559 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:32.606294164 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:32.812660031 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:32.134015001 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:32.342970206 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:33.666291626 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:33.871988163 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:33.194367688 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:34.402640243 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:34.726117670 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:34.931687627 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:34.254971902 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:35.461703023 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:35.786273244 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:35.993137385 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:35.314034094 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:36.520577571 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:36.846046605 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:36.052040365 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:36.374098728 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:37.581705133 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:37.898344159 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:37.106845821 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:38.430272742 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:38.638212593 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:38.954093267 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:38.160800526 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:39.486052682 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:39.696876374 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:39.013852900 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:39.220606229 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:40.546113725 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:40.752330751 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:40.073914138 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:40.278179413 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:41.601694394 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:41.813161376 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:41.134426726 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:41.340452962 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:42.661052724 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:42.870235052 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:42.194140970 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:43.398295256 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:43.722109928 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:43.928610602 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:43.250056540 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+[W1119 21:17:44.454191161 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 535298048, total: 25166086144).
+[W1119 21:17:44.778029793 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1059586048, total: 25166086144).
+awq_s0|nobos {'128': 23.162, '512': 14.488, '1024': 12.343, '2048': 11.394}
+[W1119 21:17:45.814398771 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 264241152 bytes (free: 172490752, total: 25166086144).
+[W1119 21:17:47.220111906 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 432537600, total: 25166086144).
+[W1119 21:17:51.321413361 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1052770304 bytes (free: 956825600, total: 25166086144).
+[W1119 21:17:52.699663258 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 60817408 bytes (free: 65536000, total: 25166086144).
+[W1119 21:17:52.865939528 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:52.196661162 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:53.404520948 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:53.738220543 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:53.954268494 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:53.290058357 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:54.506173098 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:54.842069387 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:54.057585629 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:55.390063146 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:55.603947231 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:55.938063646 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:55.153455922 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:56.486073760 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:56.701160616 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:56.029985469 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:56.249900818 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:57.582051261 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:57.797706132 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:57.130105753 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:57.345653676 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:58.678164166 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:58.893532543 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:58.226134229 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:59.442346386 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:59.774055130 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:17:59.989465038 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:17:59.322059976 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:00.539276147 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:00.874137254 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:00.090938865 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:01.426077846 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:01.641604205 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:01.974083447 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:01.189470009 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:02.522205362 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:02.738267837 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:02.074066539 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:02.290520912 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:03.618116908 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:03.834556032 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:03.170037973 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:04.384549528 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:04.718120048 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:04.934441317 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:04.270034553 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:05.485917715 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:05.822027638 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:05.039115956 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:05.374028088 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:06.590703789 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:06.926259187 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:06.142128303 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:07.478120343 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:07.694626157 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:07.029521420 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:07.245432218 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:08.581739180 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:08.796471499 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:08.130336588 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+[W1119 21:18:08.346699614 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 526385152 bytes (free: 531103744, total: 25166086144).
+[W1119 21:18:09.682063984 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1050673152 bytes (free: 1055391744, total: 25166086144).
+awq_s0|bos {'128': 22.275, '512': 14.969, '1024': 12.82, '2048': 11.661}
+[W1119 21:18:44.677016861 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 23878172672 bytes (free: 2758279168, total: 25166086144).
+[W1119 21:18:44.677421430 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 23878172672 bytes (free: 2758279168, total: 25166086144).
+/var/tmp/smv5809/qnf/venv/lib/python3.11/site-packages/transformers/modeling_utils.py:5106: UserWarning: nvmlInit_v2 failed; omitting per-process memory info from CUDA out-of-memory messages. (Triggered internally at /__w/pytorch/pytorch/c10/cuda/CUDACachingAllocator.cpp:1348.)
+  _ = torch.empty(int(byte_count // 2), dtype=torch.float16, device=device, requires_grad=False)
+fp32 base failed OutOfMemoryError: CUDA out of memory. Tried to allocate 22.24 GiB. GPU 0 has a total capacity of 23.44 GiB of which 2.57 GiB is free. Of the allocated memory 19.04 GiB is allocated by PyTorch, and 739.00 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_A
+from_quantized: adapter: None
+INFO  Estimated Quantization BPW (bits per weight): 4.2875 bpw, based on [bits: 4, group_size: 128]
+INFO:tokenicer.tokenicer:Tokenicer: Auto fixed pad_token_id=128004 (token='<|finetune_right_pad_id|>').
+INFO  The layer model.embed_tokens is not quantized.                            
+INFO  Kernel: selected: `TorchLinear`                                           
+fp32 gptq_s0 failed ValueError: <class 'gptqmodel.nn_modules.qlinear.torch.TorchLinear'> only supports `[torch.float16, torch.bfloat16]` dtype: actual dtype = `torch.float32`

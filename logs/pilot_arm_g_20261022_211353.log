@@ -1,0 +1,85 @@
+== pilot_arm_g  started 2026-10-22 21:13:53  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/pilot_arm_g_20261022_211353.log
+== repo commit c92e3e3
+Quadro RTX 6000, 595.91.07, 772 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+== prefetch Qwen/Qwen2.5-7B-Instruct  21:13:53
+/var/tmp/smv5809/qnf/hf_home/hub/models--Qwen--Qwen2.5-7B-Instruct/snapshots/a09a35458c702b33eeacc393d103063234e8bc28
+-- START pilot bs1 limit50  21:13:58
+W1022 21:14:06.171000 2871784 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1022 21:14:06.196000 2871784 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[transformers] The following generation flags are not valid and may be ignored: ['top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[transformers] The following generation flags are not valid and may be ignored: ['temperature', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+  batch 1/50  6s  acc_boxed so far 1.000
+  batch 2/50  17s  acc_boxed so far 0.500
+  batch 3/50  25s  acc_boxed so far 0.667
+  batch 4/50  34s  acc_boxed so far 0.750
+  batch 5/50  46s  acc_boxed so far 0.800
+  batch 6/50  54s  acc_boxed so far 0.833
+  batch 7/50  63s  acc_boxed so far 0.857
+  batch 8/50  72s  acc_boxed so far 0.875
+  batch 9/50  84s  acc_boxed so far 0.778
+  batch 10/50  102s  acc_boxed so far 0.800
+  batch 11/50  109s  acc_boxed so far 0.818
+  batch 12/50  118s  acc_boxed so far 0.833
+  batch 13/50  131s  acc_boxed so far 0.846
+  batch 14/50  137s  acc_boxed so far 0.857
+  batch 15/50  144s  acc_boxed so far 0.867
+  batch 16/50  150s  acc_boxed so far 0.875
+  batch 17/50  160s  acc_boxed so far 0.882
+  batch 18/50  168s  acc_boxed so far 0.889
+  batch 19/50  175s  acc_boxed so far 0.895
+  batch 20/50  183s  acc_boxed so far 0.900
+  batch 21/50  188s  acc_boxed so far 0.905
+  batch 22/50  195s  acc_boxed so far 0.909
+  batch 23/50  200s  acc_boxed so far 0.913
+  batch 24/50  209s  acc_boxed so far 0.917
+  batch 25/50  218s  acc_boxed so far 0.920
+  batch 26/50  228s  acc_boxed so far 0.923
+  batch 27/50  239s  acc_boxed so far 0.926
+  batch 28/50  254s  acc_boxed so far 0.929
+  batch 29/50  260s  acc_boxed so far 0.931
+  batch 30/50  273s  acc_boxed so far 0.933
+  batch 31/50  278s  acc_boxed so far 0.935
+  batch 32/50  283s  acc_boxed so far 0.938
+  batch 33/50  293s  acc_boxed so far 0.939
+  batch 34/50  298s  acc_boxed so far 0.941
+  batch 35/50  314s  acc_boxed so far 0.914
+  batch 36/50  321s  acc_boxed so far 0.917
+  batch 37/50  330s  acc_boxed so far 0.919
+  batch 38/50  338s  acc_boxed so far 0.921
+  batch 39/50  346s  acc_boxed so far 0.923
+  batch 40/50  351s  acc_boxed so far 0.925
+  batch 41/50  360s  acc_boxed so far 0.927
+  batch 42/50  367s  acc_boxed so far 0.929
+  batch 43/50  377s  acc_boxed so far 0.930
+  batch 44/50  384s  acc_boxed so far 0.932
+  batch 45/50  390s  acc_boxed so far 0.933
+  batch 46/50  404s  acc_boxed so far 0.913
+  batch 47/50  409s  acc_boxed so far 0.915
+  batch 48/50  419s  acc_boxed so far 0.917
+  batch 49/50  424s  acc_boxed so far 0.918
+  batch 50/50  432s  acc_boxed so far 0.920
+{"acc_boxed": 0.92, "acc_flex": 0.84, "n_truncated": 0, "n_nonfinite_items": 0, "wallclock_gen_s": 432.1, "tokens_per_s": 33.6, "peak_gpu_mem_gb": 15.308}
+run_dir /var/tmp/smv5809/qnf/results/arm_g_pilot/Qwen__Qwen2.5-7B-Instruct/fp_greedy/bs1_fp16_sdpa_limit50/run1
+== SYNC OK results/arm_g_pilot/Qwen__Qwen2.5-7B-Instruct/fp_greedy/bs1_fp16_sdpa_limit50/run1  files=2  manifest=111a136b660e57eb  1s
+-- START pilot bs64 limit64  21:21:27
+W1022 21:21:38.349000 2872883 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1022 21:21:38.374000 2872883 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+[transformers] The following generation flags are not valid and may be ignored: ['top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[transformers] The following generation flags are not valid and may be ignored: ['temperature', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[W1022 21:22:30.376674843 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 262144000 bytes (free: 255197184, total: 25166086144).
+  batch 1/1  80s  acc_boxed so far 0.938
+{"acc_boxed": 0.9375, "acc_flex": 0.859375, "n_truncated": 0, "n_nonfinite_items": 0, "wallclock_gen_s": 79.9, "tokens_per_s": 231.5, "peak_gpu_mem_gb": 18.777}
+run_dir /var/tmp/smv5809/qnf/results/arm_g_pilot/Qwen__Qwen2.5-7B-Instruct/fp_greedy/bs64_fp16_sdpa_limit64/run1
+== SYNC OK results/arm_g_pilot/Qwen__Qwen2.5-7B-Instruct/fp_greedy/bs64_fp16_sdpa_limit64/run1  files=2  manifest=e9673807449142a7  0s
+== pilot report and projection
+  pilot bs1 greedy, 50 items: gen 432 s, load 8 s, 14518 tokens (33.6 tok/s), mean/median/max length 290/270/585, truncated at 1024: 0, items with NaN/inf logits: 0, acc (boxed) 0.920, peak mem 15.308 GB
+  projection basis: bs1 measured; bs16/bs64: measured bs64 batch (80 s for 64 items, NaN/inf items 0)
+    7B one cell bs1: 1.20 h   x4 decodings = 4.80 h
+    7B one cell bs16: 0.25 h   x4 decodings = 1.00 h
+    7B one cell bs64: 0.17 h   x4 decodings = 0.69 h
+  ARM G total (12 cells, 7B fp16): ~6.5 GPU-h (+ ~1 min model load per cell)
+  G2 (optional, 1.5B fp16 vs fp32, greedy, bs 1/64): ~1.0 GPU-h (ASSUMED 1.5B = 0.25x 7B per token, fp32 = 2x fp16)
+== SYNC OK results  files=1268  manifest=ecc4fb8f70d191d8  82s
+== pilot_arm_g finished 2026-10-22 21:24:29  done=0 skipped=0 failed_oom=0 failed=0 sync_failed=0
+== log: /home/smv5809/projects/quant-noise-floor/logs/pilot_arm_g_20261022_211353.log

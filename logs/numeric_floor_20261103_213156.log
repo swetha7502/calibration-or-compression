@@ -1,0 +1,11 @@
+qwen arc_easy done
+qwen boolq done
+qwen piqa done
+qwen openbookqa done
+qwen hellaswag done
+llama arc_easy done
+llama boolq done
+llama piqa done
+llama openbookqa done
+llama hellaswag done
+wrote /var/tmp/smv5809/qnf/results/numeric_floor

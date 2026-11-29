@@ -1,0 +1,163 @@
+{
+ "label": "POST HOC (v4, chosen after seeing results; exploratory)",
+ "doc": "POST HOC cross-check of v4_direction.py: drops / leapfrogs recomputed from the raw per-item logs with separate code.\nShares only the run-directory lookup (v4_lib.run_specs) with the pipeline; scoring, alignment and counting are re-implemented here:\nMMLU letters = argmax of the raw loglik over the shown options, read from samples_mmlu_*.jsonl (lm-eval filtered_resps),\ncorrect = argmax == target as shown; items matched by (subject, doc_id). Ties: first index; for option-shift draws the\npipeline breaks ties in the ORIGINAL option order, so both rules are reported there and the match uses the original-order rule.\nCommonsense = token-mean argmax, from logliks_{task}.jsonl and samples_{task}.jsonl; continuation token counts from the\nmodel tokenizer (len(tok(context + continuation)) - len(tok(context)), lm-eval's whitespace rule). First index wins ties.",
+ "all_match": true,
+ "rows": [
+  {
+   "cell": "llama mmlu base:t0 -> gptq:t0",
+   "independent": {
+    "n": 14042,
+    "drops": 1239,
+    "leaps": 619,
+    "f": 0.33315392895586654
+   },
+   "pipeline": {
+    "n": 14042,
+    "drops": 1239,
+    "leaps": 619,
+    "f": 0.33315392895586654
+   },
+   "match": true
+  },
+  {
+   "cell": "llama mmlu base:s2 -> gptq:s2",
+   "independent": {
+    "n": 14042,
+    "drops": 1043,
+    "leaps": 609,
+    "f": 0.3686440677966102
+   },
+   "pipeline": {
+    "n": 14042,
+    "drops": 1043,
+    "leaps": 609,
+    "f": 0.3686440677966102
+   },
+   "match": true,
+   "independent_ties_in_shown_order": {
+    "n": 14042,
+    "drops": 1038,
+    "leaps": 607,
+    "f": 0.3689969604863222
+   }
+  },
+  {
+   "cell": "llama mmlu base:t0 -> base:s2",
+   "independent": {
+    "n": 14042,
+    "drops": 1787,
+    "leaps": 1167,
+    "f": 0.3950575490859851
+   },
+   "pipeline": {
+    "n": 14042,
+    "drops": 1787,
+    "leaps": 1167,
+    "f": 0.3950575490859851
+   },
+   "match": true,
+   "independent_ties_in_shown_order": {
+    "n": 14042,
+    "drops": 1788,
+    "leaps": 1168,
+    "f": 0.395128552097429
+   }
+  },
+  {
+   "cell": "llama mmlu base:t0 -> base:t4",
+   "independent": {
+    "n": 14042,
+    "drops": 1988,
+    "leaps": 766,
+    "f": 0.27814088598402326
+   },
+   "pipeline": {
+    "n": 14042,
+    "drops": 1988,
+    "leaps": 766,
+    "f": 0.27814088598402326
+   },
+   "match": true
+  },
+  {
+   "cell": "qwen mmlu base:f1 -> bnb4:f1",
+   "independent": {
+    "n": 14042,
+    "drops": 481,
+    "leaps": 382,
+    "f": 0.4426419466975666
+   },
+   "pipeline": {
+    "n": 14042,
+    "drops": 481,
+    "leaps": 382,
+    "f": 0.4426419466975666
+   },
+   "match": true
+  },
+  {
+   "cell": "qwen mmlu awq:t1 -> awq:t3",
+   "independent": {
+    "n": 14042,
+    "drops": 793,
+    "leaps": 523,
+    "f": 0.3974164133738602
+   },
+   "pipeline": {
+    "n": 14042,
+    "drops": 793,
+    "leaps": 523,
+    "f": 0.3974164133738602
+   },
+   "match": true
+  },
+  {
+   "cell": "qwen arc_easy base:t0 -> awq:t0",
+   "independent": {
+    "n": 2376,
+    "drops": 114,
+    "leaps": 69,
+    "f": 0.3770491803278688
+   },
+   "pipeline": {
+    "n": 2376,
+    "drops": 114,
+    "leaps": 69,
+    "f": 0.3770491803278688
+   },
+   "match": true
+  },
+  {
+   "cell": "qwen arc_easy base:t1 -> base:t3",
+   "independent": {
+    "n": 2376,
+    "drops": 215,
+    "leaps": 90,
+    "f": 0.29508196721311475
+   },
+   "pipeline": {
+    "n": 2376,
+    "drops": 215,
+    "leaps": 90,
+    "f": 0.29508196721311475
+   },
+   "match": true
+  },
+  {
+   "cell": "llama hellaswag base:f2 -> gptq3:f2",
+   "independent": {
+    "n": 10042,
+    "drops": 4410,
+    "leaps": 131,
+    "f": 0.02884827130587976
+   },
+   "pipeline": {
+    "n": 10042,
+    "drops": 4410,
+    "leaps": 131,
+    "f": 0.02884827130587976
+   },
+   "match": true
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+== arm_t  started 2026-11-03 21:29:00  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/arm_t_20261103_212900.log
+== repo commit 719020c
+Quadro RTX 6000, 595.91.07, 16887 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+qwen arc_easy: 24 runs scaled, invariance asserted
+qwen boolq: 16 runs scaled, invariance asserted
+qwen piqa: 24 runs scaled, invariance asserted
+qwen openbookqa: 24 runs scaled, invariance asserted
+qwen hellaswag: 24 runs scaled, invariance asserted
+wrote /var/tmp/smv5809/qnf/results/posthoc_calibration_correction/posthoc_calibration_correction_qwen.{md,json}
+llama arc_easy: 28 runs scaled, invariance asserted
+llama boolq: 18 runs scaled, invariance asserted
+llama piqa: 28 runs scaled, invariance asserted
+llama openbookqa: 28 runs scaled, invariance asserted
+llama hellaswag: 28 runs scaled, invariance asserted
+wrote /var/tmp/smv5809/qnf/results/posthoc_calibration_correction/posthoc_calibration_correction_llama.{md,json}
+== SYNC OK results/posthoc_calibration_correction  files=4  manifest=dbd54350bfac483d  0s
+== arm_t finished 2026-11-03 21:36:52  done=0 skipped=0 failed_oom=0 failed=0 sync_failed=0
+== log: /home/smv5809/projects/quant-noise-floor/logs/arm_t_20261103_212900.log

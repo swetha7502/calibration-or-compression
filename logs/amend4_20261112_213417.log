@@ -1,0 +1,371 @@
+== amend4 queue started 2026-11-12 21:34:17 host=h3godel log=logs/amend4_20261112_213417.log
+== kernel module: NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.91.07  Release Build  (dvs-builder@U22-I3-B08-02-2)  Wed Jul 29 03:01:16 UTC 2026
+-- START base t2 openbookqa bs16 try1 21:34:17
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/openbookqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t2": 0.34}, "nonfinite": {"amend4_openbookqa_t2": 0}, "wallclock_eval_s": 17.51}
+-- DONE  base t2 openbookqa 37s
+-- START base t2 piqa bs16 try1 21:34:54
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/piqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t2": 0.7910772578890098}, "nonfinite": {"amend4_piqa_t2": 0}, "wallclock_eval_s": 46.7}
+-- DONE  base t2 piqa 64s
+-- START base t2 arc_easy bs16 try1 21:35:58
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/arc_easy/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t2": 0.7920875420875421}, "nonfinite": {"amend4_arc_easy_t2": 0}, "wallclock_eval_s": 89.85}
+-- DONE  base t2 arc_easy 110s
+-- START base t2 boolq bs4 try1 21:37:48
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/boolq/Qwen__Qwen2.5-7B-Instruct/fp/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t2": 0.8556574923547401}, "nonfinite": {"amend4_boolq_t2": 0}, "wallclock_eval_s": 135.73}
+-- DONE  base t2 boolq 155s
+-- START base t2 hellaswag bs16 try1 21:40:23
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/hellaswag/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t2": 0.6258713403704441}, "nonfinite": {"amend4_hellaswag_t2": 0}, "wallclock_eval_s": 766.46}
+-- DONE  base t2 hellaswag 789s
+-- START base t3 openbookqa bs16 try1 21:53:32
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/openbookqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t3": 0.436}, "nonfinite": {"amend4_openbookqa_t3": 0}, "wallclock_eval_s": 16.43}
+-- DONE  base t3 openbookqa 36s
+-- START base t3 piqa bs16 try1 21:54:08
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/piqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t3": 0.8003264417845484}, "nonfinite": {"amend4_piqa_t3": 0}, "wallclock_eval_s": 42.73}
+-- DONE  base t3 piqa 59s
+-- START base t3 arc_easy bs16 try1 21:55:07
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/arc_easy/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t3": 0.8005050505050505}, "nonfinite": {"amend4_arc_easy_t3": 0}, "wallclock_eval_s": 81.07}
+-- DONE  base t3 arc_easy 101s
+-- START base t3 boolq bs4 try1 21:56:48
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/boolq/Qwen__Qwen2.5-7B-Instruct/fp/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t3": 0.8614678899082568}, "nonfinite": {"amend4_boolq_t3": 0}, "wallclock_eval_s": 133.98}
+-- DONE  base t3 boolq 153s
+-- START base t3 hellaswag bs16 try1 21:59:21
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/hellaswag/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t3": 0.6262696673969329}, "nonfinite": {"amend4_hellaswag_t3": 0}, "wallclock_eval_s": 736.11}
+-- DONE  base t3 hellaswag 758s
+-- START base t4 openbookqa bs16 try1 22:11:59
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/openbookqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t4": 0.408}, "nonfinite": {"amend4_openbookqa_t4": 0}, "wallclock_eval_s": 15.93}
+-- DONE  base t4 openbookqa 36s
+-- START base t4 piqa bs16 try1 22:12:35
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/piqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t4": 0.7829162132752993}, "nonfinite": {"amend4_piqa_t4": 0}, "wallclock_eval_s": 41.5}
+-- DONE  base t4 piqa 58s
+-- START base t4 arc_easy bs16 try1 22:13:33
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/arc_easy/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t4": 0.8468013468013468}, "nonfinite": {"amend4_arc_easy_t4": 0}, "wallclock_eval_s": 78.74}
+-- DONE  base t4 arc_easy 98s
+-- START base t4 boolq bs4 try1 22:15:11
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/boolq/Qwen__Qwen2.5-7B-Instruct/fp/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t4": 0.8584097859327217}, "nonfinite": {"amend4_boolq_t4": 0}, "wallclock_eval_s": 128.9}
+-- DONE  base t4 boolq 149s
+-- START base t4 hellaswag bs16 try1 22:17:40
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/hellaswag/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t4": 0.6283608842859988}, "nonfinite": {"amend4_hellaswag_t4": 0}, "wallclock_eval_s": 761.63}
+-- DONE  base t4 hellaswag 784s
+-- START base f3 openbookqa bs16 try1 22:30:44
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/openbookqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.372}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 31.48}
+-- DONE  base f3 openbookqa 51s
+-- START base f3 piqa bs16 try1 22:31:35
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/piqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.8035908596300326}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 172.58}
+-- DONE  base f3 piqa 191s
+-- START base f3 arc_easy bs16 try1 22:34:46
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/arc_easy/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8707912457912458}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 188.73}
+-- DONE  base f3 arc_easy 208s
+-- START base f3 boolq bs4 try1 22:38:14
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/boolq/Qwen__Qwen2.5-7B-Instruct/fp/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8593272171253823}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 367.46}
+-- DONE  base f3 boolq 388s
+-- START base f3 hellaswag bs16 try1 22:44:42
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/hellaswag/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6186018721370244}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3118.48}
+-- DONE  base f3 hellaswag 3140s
+-- START base f4 openbookqa bs16 try1 23:37:02
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/openbookqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.336}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 27.65}
+-- DONE  base f4 openbookqa 48s
+-- START base f4 piqa bs16 try1 23:37:50
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/piqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.794885745375408}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 105.1}
+-- DONE  base f4 piqa 123s
+-- START base f4 arc_easy bs16 try1 23:39:54
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/arc_easy/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8623737373737373}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 220.87}
+-- DONE  base f4 arc_easy 240s
+-- START base f4 boolq bs4 try1 23:43:54
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/boolq/Qwen__Qwen2.5-7B-Instruct/fp/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8694189602446483}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 326.93}
+-- DONE  base f4 boolq 346s
+-- START base f4 hellaswag bs16 try1 23:49:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/hellaswag/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6199960167297351}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 2355.72}
+-- DONE  base f4 hellaswag 2377s
+-- START base f5 openbookqa bs16 try1 00:29:18
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/openbookqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.4}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 35.4}
+-- DONE  base f5 openbookqa 55s
+-- START base f5 piqa bs16 try1 00:30:13
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/piqa/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.8014145810663765}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 115.55}
+-- DONE  base f5 piqa 134s
+-- START base f5 arc_easy bs16 try1 00:32:27
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/arc_easy/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.877104377104377}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 233.96}
+-- DONE  base f5 arc_easy 254s
+-- START base f5 boolq bs4 try1 00:36:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/boolq/Qwen__Qwen2.5-7B-Instruct/fp/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8721712538226299}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 325.66}
+-- DONE  base f5 boolq 346s
+-- START base f5 hellaswag bs16 try1 00:42:27
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/hellaswag/Qwen__Qwen2.5-7B-Instruct/fp/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6271659032065325}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3402.9}
+-- DONE  base f5 hellaswag 3425s
+== variant base finished 2026-11-13 01:39:32, elapsed 245 min
+-- START bnb4 t2 openbookqa bs16 try1 01:39:32
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/openbookqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t2": 0.342}, "nonfinite": {"amend4_openbookqa_t2": 0}, "wallclock_eval_s": 22.0}
+-- DONE  bnb4 t2 openbookqa 44s
+-- START bnb4 t2 piqa bs16 try1 01:40:16
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/piqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t2": 0.7763873775843307}, "nonfinite": {"amend4_piqa_t2": 0}, "wallclock_eval_s": 57.15}
+-- DONE  bnb4 t2 piqa 78s
+-- START bnb4 t2 arc_easy bs16 try1 01:41:34
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/arc_easy/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t2": 0.7622053872053872}, "nonfinite": {"amend4_arc_easy_t2": 0}, "wallclock_eval_s": 113.73}
+-- DONE  bnb4 t2 arc_easy 136s
+-- START bnb4 t2 boolq bs4 try1 01:43:50
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/boolq/Qwen__Qwen2.5-7B-Instruct/bnb4/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t2": 0.8501529051987767}, "nonfinite": {"amend4_boolq_t2": 0}, "wallclock_eval_s": 175.66}
+-- DONE  bnb4 t2 boolq 198s
+-- START bnb4 t2 hellaswag bs16 try1 01:47:08
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/hellaswag/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t2": 0.6150169288986258}, "nonfinite": {"amend4_hellaswag_t2": 0}, "wallclock_eval_s": 891.02}
+-- DONE  bnb4 t2 hellaswag 915s
+-- START bnb4 t3 openbookqa bs16 try1 02:02:23
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/openbookqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t3": 0.422}, "nonfinite": {"amend4_openbookqa_t3": 0}, "wallclock_eval_s": 21.87}
+-- DONE  bnb4 t3 openbookqa 44s
+-- START bnb4 t3 piqa bs16 try1 02:03:07
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/piqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t3": 0.7899891186071817}, "nonfinite": {"amend4_piqa_t3": 0}, "wallclock_eval_s": 53.63}
+-- DONE  bnb4 t3 piqa 73s
+-- START bnb4 t3 arc_easy bs16 try1 02:04:20
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/arc_easy/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t3": 0.8106060606060606}, "nonfinite": {"amend4_arc_easy_t3": 0}, "wallclock_eval_s": 105.57}
+-- DONE  bnb4 t3 arc_easy 128s
+-- START bnb4 t3 boolq bs4 try1 02:06:28
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/boolq/Qwen__Qwen2.5-7B-Instruct/bnb4/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t3": 0.8605504587155963}, "nonfinite": {"amend4_boolq_t3": 0}, "wallclock_eval_s": 174.12}
+-- DONE  bnb4 t3 boolq 197s
+-- START bnb4 t3 hellaswag bs16 try1 02:09:45
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/hellaswag/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t3": 0.6165106552479586}, "nonfinite": {"amend4_hellaswag_t3": 0}, "wallclock_eval_s": 865.15}
+-- DONE  bnb4 t3 hellaswag 889s
+-- START bnb4 t4 openbookqa bs16 try1 02:24:34
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/openbookqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t4": 0.398}, "nonfinite": {"amend4_openbookqa_t4": 0}, "wallclock_eval_s": 21.9}
+-- DONE  bnb4 t4 openbookqa 45s
+-- START bnb4 t4 piqa bs16 try1 02:25:19
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/piqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t4": 0.7818280739934712}, "nonfinite": {"amend4_piqa_t4": 0}, "wallclock_eval_s": 53.73}
+-- DONE  bnb4 t4 piqa 74s
+-- START bnb4 t4 arc_easy bs16 try1 02:26:33
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/arc_easy/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t4": 0.8417508417508418}, "nonfinite": {"amend4_arc_easy_t4": 0}, "wallclock_eval_s": 105.59}
+-- DONE  bnb4 t4 arc_easy 128s
+-- START bnb4 t4 boolq bs4 try1 02:28:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/boolq/Qwen__Qwen2.5-7B-Instruct/bnb4/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t4": 0.8599388379204893}, "nonfinite": {"amend4_boolq_t4": 0}, "wallclock_eval_s": 172.35}
+-- DONE  bnb4 t4 boolq 195s
+-- START bnb4 t4 hellaswag bs16 try1 02:31:56
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/hellaswag/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t4": 0.616211909978092}, "nonfinite": {"amend4_hellaswag_t4": 0}, "wallclock_eval_s": 893.19}
+-- DONE  bnb4 t4 hellaswag 917s
+-- START bnb4 f3 openbookqa bs16 try1 02:47:13
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/openbookqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.368}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 36.99}
+-- DONE  bnb4 f3 openbookqa 59s
+-- START bnb4 f3 piqa bs16 try1 02:48:12
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/piqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.7986942328618063}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 184.51}
+-- DONE  bnb4 f3 piqa 207s
+-- START bnb4 f3 arc_easy bs16 try1 02:51:39
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/arc_easy/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8661616161616161}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 215.48}
+-- DONE  bnb4 f3 arc_easy 237s
+-- START bnb4 f3 boolq bs4 try1 02:55:36
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/boolq/Qwen__Qwen2.5-7B-Instruct/bnb4/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8532110091743119}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 409.65}
+-- DONE  bnb4 f3 boolq 432s
+-- START bnb4 f3 hellaswag bs16 try1 03:02:48
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/hellaswag/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.608743278231428}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3258.8}
+-- DONE  bnb4 f3 hellaswag 3283s
+-- START bnb4 f4 openbookqa bs16 try1 03:57:31
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/openbookqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.354}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 32.22}
+-- DONE  bnb4 f4 openbookqa 55s
+-- START bnb4 f4 piqa bs16 try1 03:58:26
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/piqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.7981501632208923}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 116.98}
+-- DONE  bnb4 f4 piqa 135s
+-- START bnb4 f4 arc_easy bs16 try1 04:00:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/arc_easy/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8539562289562289}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 246.98}
+-- DONE  bnb4 f4 arc_easy 269s
+-- START bnb4 f4 boolq bs4 try1 04:05:10
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/boolq/Qwen__Qwen2.5-7B-Instruct/bnb4/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8636085626911315}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 369.39}
+-- DONE  bnb4 f4 boolq 391s
+-- START bnb4 f4 hellaswag bs16 try1 04:11:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/hellaswag/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.611929894443338}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 2492.02}
+-- DONE  bnb4 f4 hellaswag 2516s
+-- START bnb4 f5 openbookqa bs16 try1 04:53:38
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/openbookqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.402}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 41.57}
+-- DONE  bnb4 f5 openbookqa 63s
+-- START bnb4 f5 piqa bs16 try1 04:54:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/piqa/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.8014145810663765}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 127.67}
+-- DONE  bnb4 f5 piqa 150s
+-- START bnb4 f5 arc_easy bs16 try1 04:57:11
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/arc_easy/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8602693602693603}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 260.09}
+-- DONE  bnb4 f5 arc_easy 282s
+-- START bnb4 f5 boolq bs4 try1 05:01:53
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/boolq/Qwen__Qwen2.5-7B-Instruct/bnb4/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8663608562691132}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 368.36}
+-- DONE  bnb4 f5 boolq 391s
+-- START bnb4 f5 hellaswag bs16 try1 05:08:24
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/hellaswag/Qwen__Qwen2.5-7B-Instruct/bnb4/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6167098187612029}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3547.6}
+-- DONE  bnb4 f5 hellaswag 3572s
+== variant bnb4 finished 2026-11-13 06:07:56, elapsed 513 min
+-- START gptq t2 openbookqa bs16 try1 06:07:56
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/openbookqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t2": 0.334}, "nonfinite": {"amend4_openbookqa_t2": 0}, "wallclock_eval_s": 21.46}
+-- DONE  gptq t2 openbookqa 45s
+-- START gptq t2 piqa bs16 try1 06:08:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/piqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t2": 0.779107725788901}, "nonfinite": {"amend4_piqa_t2": 0}, "wallclock_eval_s": 56.91}
+-- DONE  gptq t2 piqa 76s
+-- START gptq t2 arc_easy bs16 try1 06:09:57
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/arc_easy/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t2": 0.7866161616161617}, "nonfinite": {"amend4_arc_easy_t2": 0}, "wallclock_eval_s": 111.9}
+-- DONE  gptq t2 arc_easy 135s
+-- START gptq t2 boolq bs4 try1 06:12:12
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/boolq/qwen2.5-7b-gptq_s0/prequant_triton/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t2": 0.844954128440367}, "nonfinite": {"amend4_boolq_t2": 0}, "wallclock_eval_s": 171.05}
+-- DONE  gptq t2 boolq 195s
+-- START gptq t2 hellaswag bs16 try1 06:15:27
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/hellaswag/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t2": 0.6091416052579167}, "nonfinite": {"amend4_hellaswag_t2": 0}, "wallclock_eval_s": 859.99}
+-- DONE  gptq t2 hellaswag 886s
+-- START gptq t3 openbookqa bs16 try1 06:30:13
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/openbookqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t3": 0.408}, "nonfinite": {"amend4_openbookqa_t3": 0}, "wallclock_eval_s": 21.95}
+-- DONE  gptq t3 openbookqa 45s
+-- START gptq t3 piqa bs16 try1 06:30:58
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/piqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t3": 0.794885745375408}, "nonfinite": {"amend4_piqa_t3": 0}, "wallclock_eval_s": 53.09}
+-- DONE  gptq t3 piqa 75s
+-- START gptq t3 arc_easy bs16 try1 06:32:13
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/arc_easy/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t3": 0.8152356902356902}, "nonfinite": {"amend4_arc_easy_t3": 0}, "wallclock_eval_s": 103.33}
+-- DONE  gptq t3 arc_easy 127s
+-- START gptq t3 boolq bs4 try1 06:34:20
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/boolq/qwen2.5-7b-gptq_s0/prequant_triton/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t3": 0.8470948012232415}, "nonfinite": {"amend4_boolq_t3": 0}, "wallclock_eval_s": 169.28}
+-- DONE  gptq t3 boolq 193s
+-- START gptq t3 hellaswag bs16 try1 06:37:33
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/hellaswag/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t3": 0.6155148376817368}, "nonfinite": {"amend4_hellaswag_t3": 0}, "wallclock_eval_s": 834.6}
+-- DONE  gptq t3 hellaswag 861s
+-- START gptq t4 openbookqa bs16 try1 06:51:54
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/openbookqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t4": 0.398}, "nonfinite": {"amend4_openbookqa_t4": 0}, "wallclock_eval_s": 21.77}
+-- DONE  gptq t4 openbookqa 45s
+-- START gptq t4 piqa bs16 try1 06:52:39
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/piqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t4": 0.779107725788901}, "nonfinite": {"amend4_piqa_t4": 0}, "wallclock_eval_s": 52.4}
+-- DONE  gptq t4 piqa 72s
+-- START gptq t4 arc_easy bs16 try1 06:53:51
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/arc_easy/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t4": 0.8367003367003367}, "nonfinite": {"amend4_arc_easy_t4": 0}, "wallclock_eval_s": 103.22}
+-- DONE  gptq t4 arc_easy 125s
+-- START gptq t4 boolq bs4 try1 06:55:56
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/boolq/qwen2.5-7b-gptq_s0/prequant_triton/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t4": 0.8440366972477065}, "nonfinite": {"amend4_boolq_t4": 0}, "wallclock_eval_s": 167.6}
+-- DONE  gptq t4 boolq 191s
+-- START gptq t4 hellaswag bs16 try1 06:59:07
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/hellaswag/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t4": 0.6139215295757817}, "nonfinite": {"amend4_hellaswag_t4": 0}, "wallclock_eval_s": 860.53}
+-- DONE  gptq t4 hellaswag 887s
+-- START gptq f3 openbookqa bs16 try1 07:13:54
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/openbookqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.354}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 37.38}
+-- DONE  gptq f3 openbookqa 60s
+-- START gptq f3 piqa bs16 try1 07:14:54
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/piqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.795429815016322}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 179.19}
+-- DONE  gptq f3 piqa 203s
+-- START gptq f3 arc_easy bs16 try1 07:18:17
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/arc_easy/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8619528619528619}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 208.9}
+-- DONE  gptq f3 arc_easy 232s
+-- START gptq f3 boolq bs4 try1 07:22:09
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/boolq/qwen2.5-7b-gptq_s0/prequant_triton/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8535168195718654}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 395.3}
+-- DONE  gptq f3 boolq 418s
+-- START gptq f3 hellaswag bs16 try1 07:29:07
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/hellaswag/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6073491336387173}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3226.47}
+-- DONE  gptq f3 hellaswag 3252s
+-- START gptq f4 openbookqa bs16 try1 08:23:19
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/openbookqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.35}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 31.81}
+-- DONE  gptq f4 openbookqa 55s
+-- START gptq f4 piqa bs16 try1 08:24:14
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/piqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.7927094668117519}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 113.72}
+-- DONE  gptq f4 piqa 133s
+-- START gptq f4 arc_easy bs16 try1 08:26:27
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/arc_easy/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8501683501683501}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 239.41}
+-- DONE  gptq f4 arc_easy 263s
+-- START gptq f4 boolq bs4 try1 08:30:50
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/boolq/qwen2.5-7b-gptq_s0/prequant_triton/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8685015290519877}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 356.6}
+-- DONE  gptq f4 boolq 379s
+-- START gptq f4 hellaswag bs16 try1 08:37:09
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/hellaswag/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6062537343158734}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 2501.08}
+-- DONE  gptq f4 hellaswag 2527s
+-- START gptq f5 openbookqa bs16 try1 09:19:16
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/openbookqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.376}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 41.26}
+-- DONE  gptq f5 openbookqa 65s
+-- START gptq f5 piqa bs16 try1 09:20:21
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/piqa/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.794885745375408}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 123.68}
+-- DONE  gptq f5 piqa 147s
+-- START gptq f5 arc_easy bs16 try1 09:22:48
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/arc_easy/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8678451178451179}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 251.13}
+-- DONE  gptq f5 arc_easy 274s
+-- START gptq f5 boolq bs4 try1 09:27:22
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/boolq/qwen2.5-7b-gptq_s0/prequant_triton/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8584097859327217}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 355.5}
+-- DONE  gptq f5 boolq 379s
+-- START gptq f5 hellaswag bs16 try1 09:33:41
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/hellaswag/qwen2.5-7b-gptq_s0/prequant_triton/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6126269667396933}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3543.59}
+-- DONE  gptq f5 hellaswag 3569s
+== variant gptq finished 2026-11-13 10:33:10, elapsed 778 min
+-- START awq t2 openbookqa bs16 try1 10:33:10
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/openbookqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t2": 0.328}, "nonfinite": {"amend4_openbookqa_t2": 0}, "wallclock_eval_s": 17.67}
+-- DONE  awq t2 openbookqa 37s
+-- START awq t2 piqa bs16 try1 10:33:47
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/piqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t2": 0.7758433079434167}, "nonfinite": {"amend4_piqa_t2": 0}, "wallclock_eval_s": 46.38}
+-- DONE  awq t2 piqa 63s
+-- START awq t2 arc_easy bs16 try1 10:34:50
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/arc_easy/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t2": 0.765993265993266}, "nonfinite": {"amend4_arc_easy_t2": 0}, "wallclock_eval_s": 87.97}
+-- DONE  awq t2 arc_easy 107s
+-- START awq t2 boolq bs4 try1 10:36:37
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/boolq/qwen2.5-7b-awq_s0/prequant/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t2": 0.8513761467889909}, "nonfinite": {"amend4_boolq_t2": 0}, "wallclock_eval_s": 133.78}
+-- DONE  awq t2 boolq 152s
+-- START awq t2 hellaswag bs16 try1 10:39:09
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t2/hellaswag/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t2": 0.6202947619996017}, "nonfinite": {"amend4_hellaswag_t2": 0}, "wallclock_eval_s": 764.22}
+-- DONE  awq t2 hellaswag 785s
+-- START awq t3 openbookqa bs16 try1 10:52:14
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/openbookqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t3": 0.418}, "nonfinite": {"amend4_openbookqa_t3": 0}, "wallclock_eval_s": 16.89}
+-- DONE  awq t3 openbookqa 36s
+-- START awq t3 piqa bs16 try1 10:52:50
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/piqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t3": 0.7823721436343852}, "nonfinite": {"amend4_piqa_t3": 0}, "wallclock_eval_s": 42.79}
+-- DONE  awq t3 piqa 57s
+-- START awq t3 arc_easy bs16 try1 10:53:47
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/arc_easy/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t3": 0.7929292929292929}, "nonfinite": {"amend4_arc_easy_t3": 0}, "wallclock_eval_s": 79.97}
+-- DONE  awq t3 arc_easy 99s
+-- START awq t3 boolq bs4 try1 10:55:26
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/boolq/qwen2.5-7b-awq_s0/prequant/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t3": 0.8532110091743119}, "nonfinite": {"amend4_boolq_t3": 0}, "wallclock_eval_s": 132.31}
+-- DONE  awq t3 boolq 151s
+-- START awq t3 hellaswag bs16 try1 10:57:57
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t3/hellaswag/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t3": 0.6187014538936467}, "nonfinite": {"amend4_hellaswag_t3": 0}, "wallclock_eval_s": 737.9}
+-- DONE  awq t3 hellaswag 758s
+-- START awq t4 openbookqa bs16 try1 11:10:35
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/openbookqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_openbookqa_t4": 0.39}, "nonfinite": {"amend4_openbookqa_t4": 0}, "wallclock_eval_s": 17.61}
+-- DONE  awq t4 openbookqa 37s
+-- START awq t4 piqa bs16 try1 11:11:12
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/piqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_piqa_t4": 0.7671381936887922}, "nonfinite": {"amend4_piqa_t4": 0}, "wallclock_eval_s": 42.94}
+-- DONE  awq t4 piqa 60s
+-- START awq t4 arc_easy bs16 try1 11:12:12
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/arc_easy/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_arc_easy_t4": 0.8371212121212122}, "nonfinite": {"amend4_arc_easy_t4": 0}, "wallclock_eval_s": 79.76}
+-- DONE  awq t4 arc_easy 99s
+-- START awq t4 boolq bs4 try1 11:13:51
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/boolq/qwen2.5-7b-awq_s0/prequant/bs4_fp16_sdpa/run1", "acc": {"amend4_boolq_t4": 0.8510703363914373}, "nonfinite": {"amend4_boolq_t4": 0}, "wallclock_eval_s": 130.39}
+-- DONE  awq t4 boolq 149s
+-- START awq t4 hellaswag bs16 try1 11:16:20
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/t4/hellaswag/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"amend4_hellaswag_t4": 0.6231826329416451}, "nonfinite": {"amend4_hellaswag_t4": 0}, "wallclock_eval_s": 765.51}
+-- DONE  awq t4 hellaswag 786s
+-- START awq f3 openbookqa bs16 try1 11:29:26
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/openbookqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.348}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 32.62}
+-- DONE  awq f3 openbookqa 51s
+-- START awq f3 piqa bs16 try1 11:30:17
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/piqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.7932535364526659}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 174.66}
+-- DONE  awq f3 piqa 192s
+-- START awq f3 arc_easy bs16 try1 11:33:29
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/arc_easy/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8602693602693603}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 190.81}
+-- DONE  awq f3 arc_easy 209s
+-- START awq f3 boolq bs4 try1 11:36:58
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/boolq/qwen2.5-7b-awq_s0/prequant/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8617737003058104}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 369.62}
+-- DONE  awq f3 boolq 388s
+-- START awq f3 hellaswag bs16 try1 11:43:26
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f3/hellaswag/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6101374228241386}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 3122.31}
+-- DONE  awq f3 hellaswag 3143s
+-- START awq f4 openbookqa bs16 try1 12:35:49
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/openbookqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.342}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 28.6}
+-- DONE  awq f4 openbookqa 47s
+-- START awq f4 piqa bs16 try1 12:36:36
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/piqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.7965179542981502}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 106.55}
+-- DONE  awq f4 piqa 124s
+-- START awq f4 arc_easy bs16 try1 12:38:40
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/arc_easy/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8581649831649831}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 222.52}
+-- DONE  awq f4 arc_easy 240s
+-- START awq f4 boolq bs4 try1 12:42:40
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/boolq/qwen2.5-7b-awq_s0/prequant/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8718654434250764}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 329.78}
+-- DONE  awq f4 boolq 349s
+-- START awq f4 hellaswag bs16 try1 12:48:29
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f4/hellaswag/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"hellaswag": 0.6125273849830711}, "nonfinite": {"hellaswag": 0}, "wallclock_eval_s": 2364.37}
+-- DONE  awq f4 hellaswag 2385s
+-- START awq f5 openbookqa bs16 try1 13:28:14
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/openbookqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"openbookqa": 0.398}, "nonfinite": {"openbookqa": 0}, "wallclock_eval_s": 36.61}
+-- DONE  awq f5 openbookqa 55s
+-- START awq f5 piqa bs16 try1 13:29:09
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/piqa/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"piqa": 0.7872687704026116}, "nonfinite": {"piqa": 0}, "wallclock_eval_s": 117.26}
+-- DONE  awq f5 piqa 134s
+-- START awq f5 arc_easy bs16 try1 13:31:23
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/arc_easy/qwen2.5-7b-awq_s0/prequant/bs16_fp16_sdpa/run1", "acc": {"arc_easy": 0.8695286195286195}, "nonfinite": {"arc_easy": 0}, "wallclock_eval_s": 235.23}
+-- DONE  awq f5 arc_easy 254s
+-- START awq f5 boolq bs4 try1 13:35:37
+{"run_dir": "/var/tmp/smv5809/qnf/results/amendment_4/f5/boolq/qwen2.5-7b-awq_s0/prequant/bs4_fp16_sdpa/run1", "acc": {"boolq": 0.8657492354740061}, "nonfinite": {"boolq": 0}, "wallclock_eval_s": 327.72}
+-- DONE  awq f5 boolq 346s
+-- START awq f5 hellaswag bs16 try1 13:41:23
+!! FAILED awq f5 hellaswag try1 (103s)
+-- START awq f5 hellaswag bs16 try2 13:43:06
+!! FAILED awq f5 hellaswag try2 (107s)
+== variant awq finished 2026-11-13 13:44:53, elapsed 970 min
+== backup to results_backup/amend4 done
+== amend4 queue finished 2026-11-13 13:45:54 done=119 skipped=0 failed=1 elapsed=971 min
+== failures:
+2026-11-13 13:44:53 awq f5 hellaswag

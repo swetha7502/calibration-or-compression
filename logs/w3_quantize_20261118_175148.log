@@ -1,0 +1,19 @@
+== qwen2.5-7b: calibration /var/tmp/smv5809/qnf/calib/c4_qwen2.5-7b_n128_l2048_s0.json tokens_sha256 prefix 056aedb55123b9e3 (registered)
+INFO  | Capture ... | 1     | 0.908  | 0.908 | 0.908   | 0.0%   | cache_inp... |
+INFO  +-------------+-------+--------+-------+---------+--------+--------------+
+INFO  | Process ... | 1     | 0.000  | 0.000 | 0.000   | 0.0%   | gptq         |
+INFO  +-------------+-------+--------+-------+---------+--------+--------------+
+/var/tmp/smv5809/qnf/checkpoints/gptq3_s0: gptq seed 0 done in 17.2 min
+  VALID gptq gptq3_s0: {'num_hidden_layers': 28, 'max_seq_len': 2048, 'gptq_samples_per_module': [262144], 'gptq_modules': 196, 'gptq_max_loss': 0.0103288954}
+== qwen2.5-7b W3 check_quant: VALID
+== qwen2.5-7b config bits 3 group 128 sym True desc_act False
+== llama3.1-8b: calibration /var/tmp/smv5809/qnf/calib/c4_llama3.1-8b_n128_l2048_s0.json tokens_sha256 prefix 2be3aa1288f1b2ee (registered)
+INFO  | Capture ... | 1     | 1.117  | 1.117 | 1.117   | 0.0%   | cache_inp... |
+INFO  +-------------+-------+--------+-------+---------+--------+--------------+
+INFO  | Process ... | 1     | 0.000  | 0.000 | 0.000   | 0.0%   | gptq         |
+INFO  +-------------+-------+--------+-------+---------+--------+--------------+
+/var/tmp/smv5809/qnf/checkpoints/llama3.1-8b/gptq3_s0: gptq seed 0 done in 14.5 min
+  VALID gptq gptq3_s0: {'num_hidden_layers': 32, 'max_seq_len': 2048, 'gptq_samples_per_module': [262144], 'gptq_modules': 224, 'gptq_max_loss': 0.0004371237}
+== llama3.1-8b W3 check_quant: VALID
+== llama3.1-8b config bits 3 group 128 sym True desc_act False
+== W3 QUANTIZATION DONE 2026-11-18 18:23:58

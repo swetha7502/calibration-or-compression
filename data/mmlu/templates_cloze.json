@@ -1,0 +1,7 @@
+{
+ "note": "harness mmlu_continuation tasks, prompt = t0 / t1 without the option lines",
+ "templates": {
+  "c0": "{{question.strip()}}\nAnswer:",
+  "c1": "Question: {{question.strip()}}\nThe answer is:"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "bos": {
+  "llama": {
+   "prompts_checked": 228,
+   "failures": [],
+   "bos_token": "<|begin_of_text|>",
+   "pass": true
+  },
+  "qwen": {
+   "prompts_checked": 228,
+   "failures": [],
+   "bos_token": null,
+   "pass": true
+  }
+ },
+ "counts": {
+  "subjects": 57,
+  "total": 14042,
+  "min": 100,
+  "subsample_total": 2850,
+  "pass": true
+ },
+ "identity": {
+  "items": 200,
+  "subject_files": 2,
+  "bit_identical": true,
+  "pass": true
+ },
+ "memory": {
+  "batch": 4,
+  "probes": {
+   "llama_base": {
+    "peak_gb": 20.57
+   },
+   "llama_awq": {
+    "peak_gb": 20.74
+   },
+   "qwen_base": {
+    "peak_gb": 20.64
+   },
+   "qwen_awq": {
+    "peak_gb": 20.87
+   }
+  },
+  "limit_gb": 21.5,
+  "pass": true
+ },
+ "pass": true
+}

@@ -1,0 +1,173 @@
+== v4 started 2026-11-24 18:37:27 EST host=h3godel
+llama base s0 bit-identical to mmlu_smoke t0: True
+llama base t0 bit-identical to mmlu_smoke t0: True
+llama base s1 shift correct on 20 of 20
+llama base s2 shift correct on 20 of 20
+llama base s3 shift correct on 20 of 20
+llama gptq s0 bit-identical to mmlu_smoke t0: True
+llama gptq s1 shift correct on 20 of 20
+llama awq s0 bit-identical to mmlu_smoke t0: True
+llama awq s1 shift correct on 20 of 20
+llama bnb4 s0 bit-identical to mmlu_smoke t0: True
+llama bnb4 s1 shift correct on 20 of 20
+qwen base s0 bit-identical to mmlu_smoke t0: True
+qwen base t0 bit-identical to mmlu_smoke t0: True
+qwen base s1 shift correct on 20 of 20
+qwen base s2 shift correct on 20 of 20
+qwen base s3 shift correct on 20 of 20
+qwen gptq s0 bit-identical to mmlu_smoke t0: True
+qwen gptq s1 shift correct on 20 of 20
+qwen awq s0 bit-identical to mmlu_smoke t0: True
+qwen awq s1 shift correct on 20 of 20
+qwen bnb4 s0 bit-identical to mmlu_smoke t0: True
+qwen bnb4 s1 shift correct on 20 of 20
+CLOZE c0 'The following are questions (with answers) about abstract algebra.\n\nFind the degree for the given field extension Q(sqrt(2), sqrt(3), sqrt(18)) over Q.\nAnswer:' [' 0', ' 4', ' 2', ' 6'] target 1
+CLOZE c1 'The following are questions (with answers) about abstract algebra.\n\nQuestion: Find the degree for the given field extension Q(sqrt(2), sqrt(3), sqrt(18)) over Q.\nThe answer is:' [' 0', ' 4', ' 2', ' 6'] target 1
+t3 ['The following are multiple choice questions (with answers) about abstract algebra.\n\nQUESTION: Find the degree for the given field extension Q(sqrt(2), sqrt(3), sqrt(18)) over Q.\n(A) 0\n(B) 4\n(C) 2\n(D) 6\nANSWER:', ' A']
+t4 ['The following are multiple choice questions (with answers) about abstract algebra.\n\nQ: Find the degree for the given field extension Q(sqrt(2), sqrt(3), sqrt(18)) over Q. || A) 0 | B) 4 | C) 2 | D) 6 || A:', ' A']
+t5 ['The following are multiple choice questions (with answers) about abstract algebra.\n\nquestion :: Find the degree for the given field extension Q(sqrt(2), sqrt(3), sqrt(18)) over Q.\n\n[A] 0\n\n[B] 4\n\n[C] 2\n\n[D] 6\n\nanswer ::', ' A']
+public {'Linear:float16': 1, 'TritonV2Linear:int4-packed': 224} triton
+gptq3 {'Linear:float16': 1, 'TorchLinear:int3-packed': 224} torch
+ALL OK []
+- 2026-11-24 18:37:28 — [v4 scheduler] started; kernel module NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.112.07  Release Build  (dvs-b; expandable_segments:True; projected finish of everything 2026-11-25 12:57:08 vs deadline 2026-11-27 09:00:00
+- 2026-11-24 18:37:28 — [v4 scheduler] run start b1 llama/base/s1
+- 2026-11-24 18:46:28 — [v4 scheduler] run done llama/base/s1: 9.0 min, peak 19.044 GB, non-finite 0
+- 2026-11-24 18:46:28 — [v4 scheduler] run start b1 llama/gptq/s1
+- 2026-11-24 18:58:34 — [v4 scheduler] run done llama/gptq/s1: 12.1 min, peak 8.716 GB, non-finite 0
+- 2026-11-24 18:58:34 — [v4 scheduler] run start b1 llama/awq/s1
+- 2026-11-24 19:07:57 — [v4 scheduler] run done llama/awq/s1: 9.4 min, peak 19.208 GB, non-finite 0
+- 2026-11-24 19:07:57 — [v4 scheduler] run start b1 llama/bnb4/s1
+- 2026-11-24 19:20:51 — [v4 scheduler] run done llama/bnb4/s1: 12.9 min, peak 9.011 GB, non-finite 0
+- 2026-11-24 19:20:51 — [v4 scheduler] run start b1 qwen/base/s1
+- 2026-11-24 19:29:36 — [v4 scheduler] run done qwen/base/s1: 8.7 min, peak 18.851 GB, non-finite 0
+- 2026-11-24 19:29:36 — [v4 scheduler] run start b1 qwen/gptq/s1
+- 2026-11-24 19:41:04 — [v4 scheduler] run done qwen/gptq/s1: 11.5 min, peak 9.195 GB, non-finite 0
+- 2026-11-24 19:41:04 — [v4 scheduler] run start b1 qwen/awq/s1
+- 2026-11-24 19:49:45 — [v4 scheduler] run done qwen/awq/s1: 8.7 min, peak 19.004 GB, non-finite 0
+- 2026-11-24 19:49:45 — [v4 scheduler] run start b1 qwen/bnb4/s1
+- 2026-11-24 20:01:47 — [v4 scheduler] run done qwen/bnb4/s1: 12.0 min, peak 9.471 GB, non-finite 0
+- 2026-11-24 20:01:47 — [v4 scheduler] run start b1 llama/base/s2
+- 2026-11-24 20:10:54 — [v4 scheduler] run done llama/base/s2: 9.1 min, peak 19.044 GB, non-finite 0
+- 2026-11-24 20:10:54 — [v4 scheduler] run start b1 llama/gptq/s2
+- 2026-11-24 20:22:53 — [v4 scheduler] run done llama/gptq/s2: 12.0 min, peak 8.716 GB, non-finite 0
+- 2026-11-24 20:22:53 — [v4 scheduler] run start b1 llama/awq/s2
+- 2026-11-24 20:32:01 — [v4 scheduler] run done llama/awq/s2: 9.1 min, peak 19.208 GB, non-finite 0
+- 2026-11-24 20:32:02 — [v4 scheduler] run start b1 llama/bnb4/s2
+- 2026-11-24 20:44:40 — [v4 scheduler] run done llama/bnb4/s2: 12.6 min, peak 9.011 GB, non-finite 0
+- 2026-11-24 20:44:40 — [v4 scheduler] run start b1 qwen/base/s2
+- 2026-11-24 20:53:11 — [v4 scheduler] run done qwen/base/s2: 8.5 min, peak 18.851 GB, non-finite 0
+- 2026-11-24 20:53:11 — [v4 scheduler] run start b1 qwen/gptq/s2
+- 2026-11-24 21:04:29 — [v4 scheduler] run done qwen/gptq/s2: 11.3 min, peak 9.195 GB, non-finite 0
+- 2026-11-24 21:04:30 — [v4 scheduler] run start b1 qwen/awq/s2
+- 2026-11-24 21:13:02 — [v4 scheduler] run done qwen/awq/s2: 8.5 min, peak 19.004 GB, non-finite 0
+- 2026-11-24 21:13:02 — [v4 scheduler] run start b1 qwen/bnb4/s2
+- 2026-11-24 21:24:53 — [v4 scheduler] run done qwen/bnb4/s2: 11.8 min, peak 9.471 GB, non-finite 0
+- 2026-11-24 21:24:53 — [v4 scheduler] run start b1 llama/base/s3
+- 2026-11-24 21:33:49 — [v4 scheduler] run done llama/base/s3: 8.9 min, peak 19.044 GB, non-finite 0
+- 2026-11-24 21:33:49 — [v4 scheduler] run start b1 llama/gptq/s3
+- 2026-11-24 21:45:39 — [v4 scheduler] run done llama/gptq/s3: 11.8 min, peak 8.716 GB, non-finite 0
+- 2026-11-24 21:45:40 — [v4 scheduler] run start b1 llama/awq/s3
+- 2026-11-24 21:54:36 — [v4 scheduler] run done llama/awq/s3: 8.9 min, peak 19.208 GB, non-finite 0
+- 2026-11-24 21:54:36 — [v4 scheduler] run start b1 llama/bnb4/s3
+- 2026-11-24 22:07:06 — [v4 scheduler] run done llama/bnb4/s3: 12.5 min, peak 9.011 GB, non-finite 0
+- 2026-11-24 22:07:06 — [v4 scheduler] run start b1 qwen/base/s3
+- 2026-11-24 22:15:37 — [v4 scheduler] run done qwen/base/s3: 8.5 min, peak 18.851 GB, non-finite 0
+- 2026-11-24 22:15:37 — [v4 scheduler] run start b1 qwen/gptq/s3
+- 2026-11-24 22:26:56 — [v4 scheduler] run done qwen/gptq/s3: 11.3 min, peak 9.195 GB, non-finite 0
+- 2026-11-24 22:26:56 — [v4 scheduler] run start b1 qwen/awq/s3
+- 2026-11-24 22:35:28 — [v4 scheduler] run done qwen/awq/s3: 8.5 min, peak 19.004 GB, non-finite 0
+- 2026-11-24 22:35:28 — [v4 scheduler] run start b1 qwen/bnb4/s3
+- 2026-11-24 22:47:18 — [v4 scheduler] run done qwen/bnb4/s3: 11.8 min, peak 9.471 GB, non-finite 0
+- 2026-11-24 22:47:18 — [v4 scheduler] block b1 finished
+- 2026-11-24 22:47:18 — [v4 scheduler] run start b2 llama/base/c0
+- 2026-11-24 23:10:33 — [v4 scheduler] run done llama/base/c0: 23.2 min, peak 18.979 GB, non-finite 0
+- 2026-11-24 23:10:33 — [v4 scheduler] run start b2 llama/gptq/c0
+- 2026-11-24 23:45:28 — [v4 scheduler] run done llama/gptq/c0: 34.9 min, peak 8.652 GB, non-finite 0
+- 2026-11-24 23:45:28 — [v4 scheduler] run start b2 llama/awq/c0
+- 2026-11-25 00:08:19 — [v4 scheduler] run done llama/awq/c0: 22.9 min, peak 19.143 GB, non-finite 0
+- 2026-11-25 00:08:19 — [v4 scheduler] run start b2 llama/bnb4/c0
+- 2026-11-25 00:44:33 — [v4 scheduler] run done llama/bnb4/c0: 36.2 min, peak 8.947 GB, non-finite 0
+- 2026-11-25 00:44:33 — [v4 scheduler] run start b2 qwen/base/c0
+- 2026-11-25 01:07:06 — [v4 scheduler] run done qwen/base/c0: 22.6 min, peak 18.774 GB, non-finite 0
+- 2026-11-25 01:07:06 — [v4 scheduler] run start b2 qwen/gptq/c0
+- 2026-11-25 01:39:28 — [v4 scheduler] run done qwen/gptq/c0: 32.4 min, peak 9.119 GB, non-finite 0
+- 2026-11-25 01:39:28 — [v4 scheduler] run start b2 qwen/awq/c0
+- 2026-11-25 02:02:07 — [v4 scheduler] run done qwen/awq/c0: 22.6 min, peak 18.928 GB, non-finite 0
+- 2026-11-25 02:02:07 — [v4 scheduler] run start b2 qwen/bnb4/c0
+- 2026-11-25 02:36:59 — [v4 scheduler] run done qwen/bnb4/c0: 34.9 min, peak 9.394 GB, non-finite 0
+- 2026-11-25 02:36:59 — [v4 scheduler] run start b2 llama/base/c1
+- 2026-11-25 03:00:46 — [v4 scheduler] run done llama/base/c1: 23.8 min, peak 18.992 GB, non-finite 0
+- 2026-11-25 03:00:46 — [v4 scheduler] run start b2 llama/gptq/c1
+- 2026-11-25 03:35:52 — [v4 scheduler] run done llama/gptq/c1: 35.1 min, peak 8.664 GB, non-finite 0
+- 2026-11-25 03:35:52 — [v4 scheduler] run start b2 llama/awq/c1
+- 2026-11-25 03:59:43 — [v4 scheduler] run done llama/awq/c1: 23.8 min, peak 19.155 GB, non-finite 0
+- 2026-11-25 03:59:43 — [v4 scheduler] run start b2 llama/bnb4/c1
+- 2026-11-25 04:36:50 — [v4 scheduler] run done llama/bnb4/c1: 37.1 min, peak 8.959 GB, non-finite 0
+- 2026-11-25 04:36:50 — [v4 scheduler] run start b2 qwen/base/c1
+- 2026-11-25 05:00:04 — [v4 scheduler] run done qwen/base/c1: 23.2 min, peak 18.789 GB, non-finite 0
+- 2026-11-25 05:00:04 — [v4 scheduler] run start b2 qwen/gptq/c1
+- 2026-11-25 05:33:12 — [v4 scheduler] run done qwen/gptq/c1: 33.1 min, peak 9.133 GB, non-finite 0
+- 2026-11-25 05:33:13 — [v4 scheduler] run start b2 qwen/awq/c1
+- 2026-11-25 05:56:30 — [v4 scheduler] run done qwen/awq/c1: 23.3 min, peak 18.942 GB, non-finite 0
+- 2026-11-25 05:56:30 — [v4 scheduler] run start b2 qwen/bnb4/c1
+- 2026-11-25 06:32:09 — [v4 scheduler] run done qwen/bnb4/c1: 35.7 min, peak 9.409 GB, non-finite 0
+- 2026-11-25 06:32:09 — [v4 scheduler] block b2 finished
+- 2026-11-25 06:32:09 — [v4 scheduler] run start b3 llama/base/t3
+- 2026-11-25 06:41:17 — [v4 scheduler] run done llama/base/t3: 9.1 min, peak 19.053 GB, non-finite 0
+- 2026-11-25 06:41:17 — [v4 scheduler] run start b3 llama/gptq/t3
+- 2026-11-25 06:53:18 — [v4 scheduler] run done llama/gptq/t3: 12.0 min, peak 8.726 GB, non-finite 0
+- 2026-11-25 06:53:18 — [v4 scheduler] run start b3 llama/awq/t3
+- 2026-11-25 07:02:27 — [v4 scheduler] run done llama/awq/t3: 9.2 min, peak 19.217 GB, non-finite 0
+- 2026-11-25 07:02:27 — [v4 scheduler] run start b3 llama/bnb4/t3
+- 2026-11-25 07:15:05 — [v4 scheduler] run done llama/bnb4/t3: 12.6 min, peak 9.021 GB, non-finite 0
+- 2026-11-25 07:15:05 — [v4 scheduler] run start b3 qwen/base/t3
+- 2026-11-25 07:23:44 — [v4 scheduler] run done qwen/base/t3: 8.6 min, peak 18.862 GB, non-finite 0
+- 2026-11-25 07:23:44 — [v4 scheduler] run start b3 qwen/gptq/t3
+- 2026-11-25 07:35:12 — [v4 scheduler] run done qwen/gptq/t3: 11.5 min, peak 9.206 GB, non-finite 0
+- 2026-11-25 07:35:12 — [v4 scheduler] run start b3 qwen/awq/t3
+- 2026-11-25 07:43:52 — [v4 scheduler] run done qwen/awq/t3: 8.7 min, peak 19.015 GB, non-finite 0
+- 2026-11-25 07:43:52 — [v4 scheduler] run start b3 qwen/bnb4/t3
+- 2026-11-25 07:55:51 — [v4 scheduler] run done qwen/bnb4/t3: 12.0 min, peak 9.482 GB, non-finite 0
+- 2026-11-25 07:55:51 — [v4 scheduler] run start b3 llama/base/t4
+- 2026-11-25 08:05:00 — [v4 scheduler] run done llama/base/t4: 9.2 min, peak 19.066 GB, non-finite 0
+- 2026-11-25 08:05:00 — [v4 scheduler] run start b3 llama/gptq/t4
+- 2026-11-25 08:17:04 — [v4 scheduler] run done llama/gptq/t4: 12.1 min, peak 8.738 GB, non-finite 0
+- 2026-11-25 08:17:04 — [v4 scheduler] run start b3 llama/awq/t4
+- 2026-11-25 08:26:13 — [v4 scheduler] run done llama/awq/t4: 9.2 min, peak 19.229 GB, non-finite 0
+- 2026-11-25 08:26:13 — [v4 scheduler] run start b3 llama/bnb4/t4
+- 2026-11-25 08:38:56 — [v4 scheduler] run done llama/bnb4/t4: 12.7 min, peak 9.033 GB, non-finite 0
+- 2026-11-25 08:38:56 — [v4 scheduler] run start b3 qwen/base/t4
+- 2026-11-25 08:47:38 — [v4 scheduler] run done qwen/base/t4: 8.7 min, peak 18.877 GB, non-finite 0
+- 2026-11-25 08:47:38 — [v4 scheduler] run start b3 qwen/gptq/t4
+- 2026-11-25 08:59:09 — [v4 scheduler] run done qwen/gptq/t4: 11.5 min, peak 9.221 GB, non-finite 0
+- 2026-11-25 08:59:10 — [v4 scheduler] run start b3 qwen/awq/t4
+- 2026-11-25 09:07:53 — [v4 scheduler] run done qwen/awq/t4: 8.7 min, peak 19.03 GB, non-finite 0
+- 2026-11-25 09:07:53 — [v4 scheduler] run start b3 qwen/bnb4/t4
+- 2026-11-25 09:19:55 — [v4 scheduler] run done qwen/bnb4/t4: 12.0 min, peak 9.497 GB, non-finite 0
+- 2026-11-25 09:19:55 — [v4 scheduler] run start b3 llama/base/t5
+- 2026-11-25 09:28:56 — [v4 scheduler] run done llama/base/t5: 9.0 min, peak 19.05 GB, non-finite 0
+- 2026-11-25 09:28:56 — [v4 scheduler] run start b3 llama/gptq/t5
+- 2026-11-25 09:40:51 — [v4 scheduler] run done llama/gptq/t5: 11.9 min, peak 8.723 GB, non-finite 0
+- 2026-11-25 09:40:51 — [v4 scheduler] run start b3 llama/awq/t5
+- 2026-11-25 09:49:54 — [v4 scheduler] run done llama/awq/t5: 9.0 min, peak 19.214 GB, non-finite 0
+- 2026-11-25 09:49:54 — [v4 scheduler] run start b3 llama/bnb4/t5
+- 2026-11-25 10:02:30 — [v4 scheduler] run done llama/bnb4/t5: 12.6 min, peak 9.018 GB, non-finite 0
+- 2026-11-25 10:02:30 — [v4 scheduler] run start b3 qwen/base/t5
+- 2026-11-25 10:11:06 — [v4 scheduler] run done qwen/base/t5: 8.6 min, peak 18.858 GB, non-finite 0
+- 2026-11-25 10:11:06 — [v4 scheduler] run start b3 qwen/gptq/t5
+- 2026-11-25 10:22:31 — [v4 scheduler] run done qwen/gptq/t5: 11.4 min, peak 9.203 GB, non-finite 0
+- 2026-11-25 10:22:31 — [v4 scheduler] run start b3 qwen/awq/t5
+- 2026-11-25 10:31:07 — [v4 scheduler] run done qwen/awq/t5: 8.6 min, peak 19.011 GB, non-finite 0
+- 2026-11-25 10:31:08 — [v4 scheduler] run start b3 qwen/bnb4/t5
+- 2026-11-25 10:43:02 — [v4 scheduler] run done qwen/bnb4/t5: 11.9 min, peak 9.478 GB, non-finite 0
+- 2026-11-25 10:43:03 — [v4 scheduler] block b3 finished
+- 2026-11-25 10:43:03 — [v4 scheduler] run start b4 llama/public/t0
+- 2026-11-25 10:54:56 — [v4 scheduler] run done llama/public/t0: 11.9 min, peak 8.713 GB, non-finite 0
+- 2026-11-25 10:54:56 — [v4 scheduler] run start b4 llama/gptq3/t0
+- 2026-11-25 11:08:09 — [v4 scheduler] run done llama/gptq3/t0: 13.2 min, peak 7.837 GB, non-finite 0
+- 2026-11-25 11:08:09 — [v4 scheduler] run start b4 llama/gptq3/t1
+- 2026-11-25 11:22:21 — [v4 scheduler] run done llama/gptq3/t1: 14.2 min, peak 7.856 GB, non-finite 0
+- 2026-11-25 11:22:21 — [v4 scheduler] block b4 finished
+- 2026-11-25 11:22:21 — [v4 scheduler] all blocks finished; failed [], cut []
+== backup to results_backup/v4 done
+== v4 finished 2026-11-25 11:28:14 EST

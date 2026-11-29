@@ -1,0 +1,23 @@
+{
+ "kernel_module": "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.112.07  Release Build  (dvs-builder@U22-I3-AL23-31-2)  Tue Oct 20 09:16:38 UTC 2026",
+ "original_kernel_module": "595.91.07 (launcher log header; not in metadata)",
+ "alloc_conf": "expandable_segments:True",
+ "controls": [
+  {
+   "cell": "qwen/awq/t0/full",
+   "items": 14042,
+   "items_with_any_loglik_difference": 0,
+   "prediction_changes": 0,
+   "max_abs_loglik_difference": 0.0,
+   "bit_identical": true
+  },
+  {
+   "cell": "qwen/base/f0/full",
+   "items": 14042,
+   "items_with_any_loglik_difference": 0,
+   "prediction_changes": 0,
+   "max_abs_loglik_difference": 0.0,
+   "bit_identical": true
+  }
+ ]
+}

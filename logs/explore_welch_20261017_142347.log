@@ -1,0 +1,9 @@
+== explore_welch  started 2026-10-17 14:23:47  host=h3godel  log=/home/smv5809/projects/quant-noise-floor/logs/explore_welch_20261017_142347.log
+== repo commit a784460
+Quadro RTX 6000, 595.91.07, 667 MiB, 24576 MiB
+== host h3godel  CUDA toolkit: release 13.4  NFS mirror: /home/smv5809/qnf_nfs/h3godel  kernel caches: /var/tmp/smv5809/qnf/kernel_cache/h3godel
+wrote /var/tmp/smv5809/qnf/results/exploratory_welch/welch_satterthwaite.{md,json} (40 units)
+== SYNC OK results/exploratory_welch  files=2  manifest=4cf4a554c75c3b49  1s
+== SYNC OK results  files=1264  manifest=5d019046332d9e64  38s
+== explore_welch finished 2026-10-17 14:24:28  done=0 skipped=0 failed_oom=0 failed=0 sync_failed=0
+== log: /home/smv5809/projects/quant-noise-floor/logs/explore_welch_20261017_142347.log

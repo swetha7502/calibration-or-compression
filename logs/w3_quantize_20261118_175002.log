@@ -1,0 +1,21 @@
+== qwen2.5-7b: calibration /var/tmp/smv5809/qnf/calib/c4_qwen2.5-7b_n128_l2048_s0.json tokens_sha256 prefix 056aedb55123b9e3 (registered)
+  File "/var/tmp/smv5809/qnf/venv-quant/lib/python3.11/site-packages/httpx/_client.py", line 977, in _send_handling_redirects
+    hook(request)
+  File "/var/tmp/smv5809/qnf/venv-quant/lib/python3.11/site-packages/huggingface_hub/utils/_http.py", line 284, in hf_request_event_hook
+    raise OfflineModeIsEnabled(
+huggingface_hub.errors.OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/models/Qwen/Qwen2.5-7B-Instruct/tree/main?recursive=true&expand=false: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.
+  !! INVALID gptq gptq3_s0: no recipe.json (quantization did not finish) | GPTQ quantized 0 modules, expected 7 x None
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/smv5809/qnf/checkpoints/gptq3_s0/config.json'
+== llama3.1-8b: calibration /var/tmp/smv5809/qnf/calib/c4_llama3.1-8b_n128_l2048_s0.json tokens_sha256 prefix 2be3aa1288f1b2ee (registered)
+  File "/var/tmp/smv5809/qnf/venv-quant/lib/python3.11/site-packages/httpx/_client.py", line 977, in _send_handling_redirects
+    hook(request)
+  File "/var/tmp/smv5809/qnf/venv-quant/lib/python3.11/site-packages/huggingface_hub/utils/_http.py", line 284, in hf_request_event_hook
+    raise OfflineModeIsEnabled(
+huggingface_hub.errors.OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/models/meta-llama/Llama-3.1-8B-Instruct/tree/main?recursive=true&expand=false: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.
+  !! INVALID gptq gptq3_s0: no recipe.json (quantization did not finish) | GPTQ quantized 0 modules, expected 7 x None
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/smv5809/qnf/checkpoints/llama3.1-8b/gptq3_s0/config.json'
+== W3 QUANTIZATION DONE 2026-11-18 17:50:24

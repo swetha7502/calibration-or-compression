@@ -1,0 +1,17 @@
+{
+ "note": "FormatSpread-style (Sclar et al. 2024) 0-shot variants; each differs from t0 in separator, casing, answer prefix, spacing and option label style. The scored continuation is ' A'..' D' for every template. t2 (templates.json) is a near-duplicate of t0 (one added instruction line) and is kept but flagged.",
+ "near_duplicates": {
+  "t2": "t0"
+ },
+ "templates": {
+  "t3": "QUESTION: {{question.strip()}}\n(A) {{choices[0]}}\n(B) {{choices[1]}}\n(C) {{choices[2]}}\n(D) {{choices[3]}}\nANSWER:",
+  "t4": "Q: {{question.strip()}} || A) {{choices[0]}} | B) {{choices[1]}} | C) {{choices[2]}} | D) {{choices[3]}} || A:",
+  "t5": "question :: {{question.strip()}}\n\n[A] {{choices[0]}}\n\n[B] {{choices[1]}}\n\n[C] {{choices[2]}}\n\n[D] {{choices[3]}}\n\nanswer ::"
+ },
+ "features": {
+  "t0": "newline separator; no question label; 'A. '; 'Answer:'",
+  "t3": "newline; upper-case 'QUESTION:'; '(A) '; 'ANSWER:'",
+  "t4": "one line, ' | ' and ' || ' separators; 'Q:'; 'A) '; 'A:'",
+  "t5": "blank-line separator; lower-case 'question ::'; '[A] '; 'answer ::'"
+ }
+}

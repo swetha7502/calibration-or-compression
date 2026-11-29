@@ -1,0 +1,18 @@
+- 2026-11-23 18:39:08 — [mmlu scheduler] [rerun] started; NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  595.112.07  Release Build  (dvs-builder@U22; PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+- 2026-11-23 18:39:08 — [mmlu scheduler] [rerun] control start qwen/awq/t0 (new driver + expandable_segments), into results/mmlu_repro
+- 2026-11-23 18:47:42 — [mmlu scheduler] [rerun] control result: {'cell': 'qwen/awq/t0/full', 'items': 14042, 'items_with_any_loglik_difference': 0, 'prediction_changes': 0, 'max_abs_loglik_difference': 0.0, 'bit_identical': True}
+- 2026-11-23 18:47:42 — [mmlu scheduler] [rerun] run start qwen/awq/f0/full
+- 2026-11-23 19:14:07 — [mmlu scheduler] [rerun] run done qwen/awq/f0/full: 26.4 min, peak 23.119 GB, bs4_fp16_sdpa
+- 2026-11-23 19:14:08 — [mmlu scheduler] [rerun] run start qwen/awq/f1/full
+- 2026-11-23 19:40:12 — [mmlu scheduler] [rerun] run done qwen/awq/f1/full: 26.1 min, peak 23.261 GB, bs4_fp16_sdpa
+- 2026-11-23 19:40:12 — [mmlu scheduler] [rerun] run start qwen/awq/f2/full
+- 2026-11-23 20:06:23 — [mmlu scheduler] [rerun] run done qwen/awq/f2/full: 26.2 min, peak 23.162 GB, bs4_fp16_sdpa
+- 2026-11-23 20:06:24 — [mmlu scheduler] [rerun] control start qwen/base/f0 (new driver + expandable_segments), into results/mmlu_repro
+- 2026-11-23 20:32:42 — [mmlu scheduler] [rerun] control result: {'cell': 'qwen/base/f0/full', 'items': 14042, 'items_with_any_loglik_difference': 0, 'prediction_changes': 0, 'max_abs_loglik_difference': 0.0, 'bit_identical': True}
+- 2026-11-23 21:01:12 — [mmlu scheduler] [rerun] full analysis exit 0: analysed llama full
+analysed qwen full
+wrote /home/smv5809/projects/quant-noise-floor/results/mmlu/report.md
+ 
+- 2026-11-23 21:01:12 — [mmlu scheduler] [rerun] finished: 48 done, failed []
+== backup to results_backup/mmlu done
+== mmlu rerun finished 2026-11-23 21:01:44 EST

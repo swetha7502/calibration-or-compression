@@ -1,0 +1,38 @@
+{
+ "deadline": "2026-11-26T23:59:00-05:00",
+ "buffer_h": 12,
+ "decisions": {
+  "llama": {
+   "mode": "full",
+   "decided_at": "2026-11-20T19:24:25.065649-05:00",
+   "T_min": 27.09,
+   "overhead_s": 18.8,
+   "rest_llama_full_h": 14.45,
+   "all_qwen_sub_h": 3.16,
+   "projected_finish": "2026-11-21T13:00:58.075379-05:00",
+   "limit": "2026-11-26T11:59:00-05:00",
+   "rule": "full iff T <= 45 min and now + rest of Llama full + all Qwen subsampled <= deadline - 12 h"
+  },
+  "qwen": {
+   "mode": "full",
+   "decided_at": "2026-11-21T02:44:29.803194-05:00",
+   "all_qwen_full_h": 7.79,
+   "projected_finish_if_full": "2026-11-21T10:31:36.838834-05:00",
+   "limit": "2026-11-26T11:59:00-05:00",
+   "measured_mean_wall_s": {
+    "llama|base|full": 1074.8,
+    "llama|gptq|full": 1242.3,
+    "llama|awq|full": 1078.6,
+    "llama|bnb4|full": 1275.5
+   },
+   "rule": "full iff now + all Qwen full (measured times) <= deadline - 12 h"
+  }
+ },
+ "timing_run": {
+  "run": "llama/base/f0/full",
+  "started": "2026-11-20T18:57:19.665048-05:00",
+  "finished": "2026-11-20T19:24:25.064043-05:00",
+  "T_s": 1625.4,
+  "eval_s": 1606.52
+ }
+}

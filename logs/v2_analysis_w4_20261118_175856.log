@@ -1,0 +1,11 @@
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_qwen_openbookqa.json variants=['base', 'gptq', 'awq', 'bnb4'] n=500
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_llama_openbookqa.json variants=['base', 'gptq', 'awq', 'bnb4'] n=500
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_qwen_piqa.json variants=['base', 'gptq', 'awq', 'bnb4'] n=1838
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_llama_piqa.json variants=['base', 'gptq', 'awq', 'bnb4'] n=1838
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_qwen_arc_easy.json variants=['base', 'gptq', 'awq', 'bnb4'] n=2376
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_llama_arc_easy.json variants=['base', 'gptq', 'awq', 'bnb4'] n=2376
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_llama_boolq.json variants=['base', 'gptq', 'awq', 'bnb4'] n=3270
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_qwen_boolq.json variants=['base', 'gptq', 'awq', 'bnb4'] n=3270
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_llama_hellaswag.json variants=['base', 'gptq', 'awq', 'bnb4'] n=10042
+wrote /var/tmp/smv5809/qnf/results/v2_analysis/w4only/v2_qwen_hellaswag.json variants=['base', 'gptq', 'awq', 'bnb4'] n=10042
+== W4 PASS DONE
